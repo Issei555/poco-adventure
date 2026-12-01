@@ -277,6 +277,13 @@ let WORLD_W = 2500, GOAL_X = 2360;
 let solids, coinsArr, enemies, particles, floaters, items, flags, pinks;
 let camX = 0, shake = 0;
 let boss = null, goalActive = true, coinMax = 0, checkpointX = 60;
+/* ボスアリーナ（マリオラン方式）：区間に入ったら入口が閉じ、撃破まで出口は開かない。
+   ミスしたら泡でボス直前チェックポイントへ戻り、ボスは初期状態にリセットされる */
+let arenaLocked = false, arenaEntryGate = null, arenaExitGate = null;
+const ARENA_CP_X = 2300;      // ボス直前チェックポイント
+const ARENA_ENTRY_X = 2388;   // 入口門の位置（侵入後に背後で閉じる）
+const ARENA_EXIT_X = 2840;    // 出口門の位置（現行どおり）
+const ARENA_TRIGGER_X = 2440; // ここを通過したら入口門が閉じてアリーナがロックされる
 
 /* 面ごとのテーマ（景色をガラッと変える） */
 const THEMES = [
@@ -288,6 +295,7 @@ const THEMES = [
 function buildLevel(n){
   solids = []; coinsArr = []; enemies = []; particles = []; floaters = []; items = []; flags = []; pinks = [];
   boss = null; goalActive = true;
+  arenaLocked = false; arenaEntryGate = null; arenaExitGate = null;
   const foeSpeed = [0.62, 0.75, 0.85][n-1]; // 敵は遅め（面ごとに少しだけ速く）
   const G = (x,w)=> solids.push({x, y:GROUND_Y, w, h:200, type:'ground'});
   const B = (x,y,w,type)=> solids.push({x, y, w, h:36, type:type||'block'});
@@ -383,8 +391,11 @@ function buildLevel(n){
     // ボスアリーナ（平地）。高台は踏みつけの助け＋ピンクコイン置き場
     B(2500, 318, 96);
     coin(2515, 278); pink(2560, 276);
-    // アリーナの門：ボスを倒すまで開かない高い壁（ジャンプでは越えられない高さ）
-    solids.push({x:2840, y:GROUND_Y-260, w:34, h:260, type:'gate', noWall:true});
+    // アリーナの出口門：ボスを倒すまで開かない。旧仕様（高さ260）は高台 B(2500,318) から
+    // ジャンプで飛び越えられて詰みの原因になったため、地面から天井近くまでの全高＋幅40にする。
+    // さらに stepPlayer 側でもハードクランプするので、すり抜け・飛び越しは物理的に起きない
+    arenaExitGate = {x:ARENA_EXIT_X, y:GROUND_Y-400, w:40, h:400, type:'gate', noWall:true};
+    solids.push(arenaExitGate);
     // オリジナルの大型ボス「マグマゴーレム」：遅い巡回パターン、踏んで3回で倒せる
     boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, alive:true, defeated:false, deadT:0, min:2400, max:2744 };
     goalActive = false; // ボスを倒すまで旗は上がらない
@@ -523,6 +534,38 @@ window.addEventListener('keyup', e=>{ const k = KEYMAP[e.code]; if(k){ jumpSrc.k
 /* ---------- 物理 ---------- */
 function overlaps(a,b){ return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
 
+/* ---------- ボスアリーナ制御（マリオラン方式） ---------- */
+/* アリーナに入ったら入口門が背後で閉じる。入口門も出口門と同じ全高で、飛び越え不可 */
+function lockArena(){
+  if(arenaLocked || stageNum !== 3) return;
+  arenaLocked = true;
+  if(!arenaEntryGate){
+    arenaEntryGate = {x:ARENA_ENTRY_X, y:GROUND_Y-400, w:40, h:400, type:'gate', noWall:true};
+    solids.push(arenaEntryGate);
+  }
+  puff(arenaEntryGate.x + arenaEntryGate.w/2, GROUND_Y - 70, 12);
+}
+/* ボスを初期状態に戻し、アリーナを未ロックに戻す（出口門は閉じたまま、入口門だけ消える） */
+function resetBossFight(){
+  if(!boss || boss.defeated) return;
+  boss.hp = 3; boss.x = 2620; boss.y = GROUND_Y - boss.h;
+  boss.dir = -1; boss.t = 0; boss.pause = 0; boss.inv = 0; boss.alive = true;
+  goalActive = false;
+  if(arenaEntryGate){ solids = solids.filter(s=>s!==arenaEntryGate); arenaEntryGate = null; }
+  arenaLocked = false;
+  if(!arenaExitGate){
+    arenaExitGate = {x:ARENA_EXIT_X, y:GROUND_Y-400, w:40, h:400, type:'gate', noWall:true};
+    solids.push(arenaExitGate);
+  }
+}
+/* アリーナ内でミスした／万一アリーナ外へ出てしまったときの共通処理：
+   泡でボス直前チェックポイントまで戻し、ボスをリセットしてそのまま再戦できるようにする */
+function arenaBubbleReturn(cause){
+  safeX = ARENA_CP_X; checkpointX = ARENA_CP_X;
+  resetBossFight();
+  startBubble(cause);
+}
+
 const RUN = 228, GRAV = 1500;
 
 function stepPlayer(dt){
@@ -586,6 +629,13 @@ function stepPlayer(dt){
   P.wallSliding = wallContact && P.vy >= 0;
   if(P.wallSliding && Math.random() < dt * 18) puff(P.x + (P.wallKick < 0 ? P.w : 0), P.y + P.h - 6, 1);
   P.x = Math.max(0, Math.min(P.x, WORLD_W - P.w));
+  /* ボスアリーナのハードクランプ：通常の当たり判定に加えて座標自体を区間内に固定する。
+     壁ジャンプ・空中ストール・高台ジャンプ・フレーム落ちなど、どの経路でもすり抜けられない */
+  if(stageNum === 3 && boss && boss.alive){
+    if(!arenaLocked && P.x >= ARENA_TRIGGER_X) lockArena();
+    if(arenaLocked && arenaEntryGate) P.x = Math.max(P.x, arenaEntryGate.x + arenaEntryGate.w);
+    if(arenaExitGate && P.x < arenaExitGate.x) P.x = Math.min(P.x, arenaExitGate.x - P.w);
+  }
   // Y移動＆衝突
   P.y += P.vy * dt;
   P.onGround = false; P.onStop = false;
@@ -702,6 +752,12 @@ function stepPlayer(dt){
       if(P.big) shrink(); else hurt(false);
     }
   }
+  /* 保険（詰み防止）：万一ボス未撃破のまま出口門の外へ出てしまっていたら、
+     その場で詰ませず、泡でボス直前まで戻してボス戦をやり直せるようにする */
+  if(stageNum === 3 && boss && boss.alive && P.x > ARENA_EXIT_X + 44){
+    arenaBubbleReturn('arena');
+    return;
+  }
   // ゴール（3面はボスを倒すまで旗が無効）
   if(P.x + P.w >= GOAL_X && state==='play' && goalActive){
     if(stageNum < 3) stageClear(); else gameClear();
@@ -733,6 +789,9 @@ function hurt(fell){
   if(lives <= 0){
     P.dead = true; state = 'over';
     setTimeout(()=> document.getElementById('overOverlay').classList.remove('hidden'), 500);
+  } else if(stageNum === 3 && boss && boss.alive && P.x >= ARENA_CP_X){
+    // アリーナ内でのミス：泡でボス直前チェックポイントへ戻り、ボスは初期状態にリセット（再戦可能）
+    arenaBubbleReturn(fell ? 'fall' : 'hit');
   } else {
     startBubble(fell ? 'fall' : 'hit');
   }
@@ -773,6 +832,9 @@ function timeUp(){
   if(lives <= 0){
     P.dead = true; state = 'over';
     setTimeout(()=> document.getElementById('overOverlay').classList.remove('hidden'), 500);
+  } else if(stageNum === 3 && boss && boss.alive && P.x >= ARENA_CP_X){
+    // 時間切れがアリーナ内なら、ボス直前からボスリセットで再戦（タイマーは popBubble で戻る）
+    arenaBubbleReturn('time');
   } else {
     startBubble('time');
   }
@@ -832,12 +894,12 @@ function defeatBoss(){
   goalActive = true; shake = 14; sClear();
   puff(boss.x + boss.w/2, boss.y + boss.h/2, 26);
   floaters.push({x:boss.x + boss.w/2, y:boss.y - 30, t:0, txt:'🎉'});
-  // アリーナの門が開く
+  // 撃破した瞬間にアリーナが開く：出口門・入口門の両方を取り除き、ゴールまで一本道にする
   const gate = solids.find(s=>s.type==='gate');
-  if(gate){
-    puff(gate.x + gate.w/2, GROUND_Y - 60, 22);
-    solids = solids.filter(s=>s.type!=='gate');
-  }
+  if(gate) puff(gate.x + gate.w/2, GROUND_Y - 60, 22);
+  puff(ARENA_ENTRY_X + 20, GROUND_Y - 60, 12);
+  solids = solids.filter(s=>s.type!=='gate');
+  arenaEntryGate = null; arenaExitGate = null; arenaLocked = false;
 }
 
 /* ---------- パーティクル ---------- */
