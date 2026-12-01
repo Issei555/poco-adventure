@@ -34,6 +34,9 @@
   .howto{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
   .howto span{background:#eef4f8;border:2px solid #c9d8e2;border-radius:10px;padding:5px 10px;font-size:12.5px;font-weight:700;color:#3c4c5a}
   #clearStats{font-size:17px;font-weight:800;color:#e2543e}
+  /* ステージ開始バナー */
+  #stageBanner{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(8,22,38,.8);color:#fff;font-weight:900;font-size:17px;letter-spacing:.06em;padding:8px 22px;border-radius:999px;border:2px solid rgba(255,255,255,.55);opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,10,25,.4)}
+  #stageBanner.show{opacity:1}
   .stars{font-size:34px;letter-spacing:6px;color:#ffb52e;text-shadow:0 2px 0 #b97e06}
   /* Touch controls：ゲーム画面とは完全に分けた下部パネル */
   #controls{flex:0 0 auto;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#27435f,#142636);border-top:3px solid #0a1622;box-shadow:inset 0 2px 0 rgba(255,255,255,.14)}
@@ -43,8 +46,9 @@
   .tbtn.on{background:rgba(255,181,46,.75);color:#22303e;transform:scale(.93)}
   .tbtn.jump.on{background:rgba(255,181,46,.85)}
   @media (orientation:portrait) and (max-width:640px){
-    #hud{gap:6px;padding-left:8px;padding-right:8px}
-    .pill{font-size:13px;padding:4px 10px;gap:4px}
+    #hud{gap:5px;padding-left:8px;padding-right:8px}
+    .pill{font-size:13px;padding:4px 8px;gap:4px}
+    #stageBanner{top:56px;font-size:15px;padding:7px 18px}
     .hud-btn{width:36px;height:36px;font-size:15px}
     .tbtn{width:72px;height:72px;font-size:28px}
     .tbtn.jump{width:86px;height:86px;font-size:17px}
@@ -68,6 +72,7 @@
       <div class="pill"><span class="coin-ic"></span><span id="coinCount">× 0</span></div>
       <div class="pill">⏱ <span id="timeLabel">0:00</span></div>
       <div class="pill" id="lifePill">❤️❤️❤️</div>
+      <div class="pill" id="stagePill">1面</div>
       <div class="spacer"></div>
       <button class="hud-btn" id="soundBtn" aria-label="サウンド ON/OFF">🔊</button>
       <button class="hud-btn" id="restartBtn" aria-label="最初から">↺</button>
@@ -77,7 +82,7 @@
     <div class="overlay" id="startOverlay">
       <div class="card">
         <h1><span class="sub">2D アクション・サンプル</span>ポコのぼうけん</h1>
-        <p>コインをあつめて、てきをふんで、<br>おしろの旗（はた）をめざそう！<br>スマホは縦画面のままでOK。落ちないように気をつけてね。</p>
+        <p>コインをあつめて、てきをふんで、ゴールをめざそう！<br>ぜんぶで3ステージ。景色は面ごとにガラッと変わるよ。<br>さいごの面には大きなボスがいるから気をつけて！</p>
         <button class="big-btn" id="startBtn">▶ タップしてスタート</button>
         <div class="howto">
           <span>📱 下のパネル ← → で移動</span>
@@ -87,16 +92,29 @@
       </div>
     </div>
 
+    <!-- Stage clear overlay -->
+    <div class="overlay hidden" id="stageOverlay">
+      <div class="card">
+        <div class="stars">★</div>
+        <h1 id="stageTitle">ステージ1 クリア！</h1>
+        <p id="stageNext">つぎは ステージ2だよ</p>
+        <p id="stageHeal"></p>
+        <button class="big-btn" id="nextBtn">▶ つぎのステージへ</button>
+      </div>
+    </div>
+
     <!-- Clear overlay -->
     <div class="overlay hidden" id="clearOverlay">
       <div class="card">
         <div class="stars" id="clearStars">★★★</div>
-        <h1>🎉 ゴール！！</h1>
+        <h1>🎉 ぜんぶクリア！！</h1>
         <p id="clearStats">コイン 0まい ・ 0:00</p>
         <p>さいごまで遊んでくれてありがとう！<br>ポコの大冒険、クリアです✨</p>
         <button class="big-btn" id="againBtn">↺ もういちど遊ぶ</button>
       </div>
     </div>
+
+    <div id="stageBanner">ステージ1 そうげん</div>
 
     <!-- Game over overlay -->
     <div class="overlay hidden" id="overOverlay">
@@ -129,15 +147,19 @@ const ctx = canvas.getContext('2d');
 const screenEl = document.getElementById('screen');
 
 let VW = 430, VH = 680, viewOffY = 0; // 論理解像度（スマホ縦画面が基準）
+let lastRectW = -1, lastRectH = -1; // resize()が最後に使ったキャンバス実寸
 const WORLD_BOTTOM = 580; // 画面下端に映すワールド座標。地面の上面だけでなく下側まで見せ、下が切れた感じをなくす
 function resize(){
-  // キャンバスの実寸（CSSサイズ）から測るので、枠やパディングの影響を受けない
-  const r = canvas.getBoundingClientRect();
+  // 測るのは枠（#screen）の矩形。canvas自体の矩形は環境によってデフォルト寸法(300x150)を
+  // 返し続けることがあるため使わない（旧版がstage矩形で正しく描けていた実績に倣う）
+  const r = screenEl.getBoundingClientRect();
+  lastRectW = r.width; lastRectH = r.height;
+  const cw = Math.max(1, r.width - 6), ch = Math.max(1, r.height - 6); // 枠の内側＝キャンバスの表示サイズ
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  const w = Math.max(1, Math.round(cw * dpr)), h = Math.max(1, Math.round(ch * dpr));
   if(canvas.width !== w) canvas.width = w;
   if(canvas.height !== h) canvas.height = h;
-  const aspect = r.width / Math.max(r.height, 1);
+  const aspect = cw / Math.max(ch, 1);
   if(aspect < 1){
     // 縦画面：横の見える範囲を約430pxに固定。高さには上限を設け、空ばかり広がって足元が下端に押し込まれないようにする
     VW = 430; VH = VW / aspect;
@@ -187,83 +209,135 @@ const sPop   = ()=> tone(700, 1200, .08, 'triangle', .12);
 const sClear = ()=>{ [523,659,784,1047,784,1047,1319].forEach((f,i)=> tone(f, f, .18, 'square', .11, i*.13)); };
 const sSpring= ()=> tone(300, 1100, .2, 'sine', .14);
 
-/* ---------- レベル定義 ---------- */
+/* ---------- レベル定義（全3面） ---------- */
 const TILE = 48, GROUND_Y = 468;
-const WORLD_W = 4300;
+let WORLD_W = 2500, GOAL_X = 2360;
 let solids, coinsArr, enemies, particles, floaters, flagWave;
 let camX = 0, shake = 0;
+let boss = null, goalActive = true, coinMax = 0, checkpointX = 60;
 
-function buildLevel(){
+/* 面ごとのテーマ（景色をガラッと変える） */
+const THEMES = [
+  { name:'そうげん', sky:['#5db9f5','#a5dcff','#dff4ff'], hill:'#8ed081', grass:'#57a639', grassTop:'#6fbf4d', dirt:'#8a5a33', mark:'rgba(0,0,0,.13)', block:'#e8875a', blockTop:'#c96a3f', foe:'#8b5fd6', foeDark:'#6d3fb8', foeLight:'#a87fe8' },
+  { name:'どうくつ', sky:['#141a30','#232c4a','#323e5e'], hill:'#1c2440', grass:'#5d6b82', grassTop:'#7b8ca3', dirt:'#333d55', mark:'rgba(255,255,255,.07)', block:'#77839a', blockTop:'#5a657c', foe:'#3fa8a0', foeDark:'#2b7a74', foeLight:'#6fc7be' },
+  { name:'かざん', sky:['#2e0f16','#5e1a1a','#96421e'], hill:'#401d1e', grass:'#6b4238', grassTop:'#8a5a44', dirt:'#2e1d18', mark:'rgba(255,122,46,.16)', block:'#7a4a38', blockTop:'#5e382a', foe:'#d65a4e', foeDark:'#a03a30', foeLight:'#f08a76' }
+];
+
+function buildLevel(n){
   solids = []; coinsArr = []; enemies = []; particles = []; floaters = [];
+  boss = null; goalActive = true;
+  const foeSpeed = [0.62, 0.75, 0.85][n-1]; // 敵は遅め（面ごとに少しだけ速く）
   const G = (x,w)=> solids.push({x, y:GROUND_Y, w, h:200, type:'ground'});
   const B = (x,y,w,type)=> solids.push({x, y, w, h:36, type:type||'block'});
   const Q = (x,y)=> solids.push({x, y, w:44, h:44, type:'q', used:false, bounce:0});
   const coin = (x,y)=> coinsArr.push({x, y, got:false, ph: Math.random()*6.28});
-  const coinRow = (x,y,n,gap)=>{ for(let i=0;i<n;i++) coin(x+i*(gap||40), y); };
+  const coinRow = (x,y,nn,gap)=>{ for(let i=0;i<nn;i++) coin(x+i*(gap||40), y); };
   // 穴の上にジャンプの目安になるコインのアーチ（縦画面で先が見えにくい分のガイド）
   const coinArc = (x,y)=>{ coin(x,y); coin(x+32,y-26); coin(x+64,y-34); coin(x+96,y-26); coin(x+128,y); };
-  const foe = (x, min, max)=> enemies.push({x, y:GROUND_Y-34, w:36, h:34, vx:-0.9, min, max, alive:true, squish:0});
+  const foe = (x, min, max)=> enemies.push({x, y:GROUND_Y-34, w:36, h:34, vx:-foeSpeed, min, max, alive:true, squish:0});
 
-  // 地面（穴あき）
-  G(0, 700); G(790, 620); G(1500, 700); G(2290, 640); G(3020, 620); G(3730, 570);
-
-  // 序盤：やさしい足場と？ブロック
-  B(300, 350, 96); Q(430, 330); B(560, 262, 96);
-  coinRow(310, 310, 3); coinRow(575, 222, 2);
-  foe(520, 470, 660);
-
-  // 中盤：段差と谷
-  B(880, 356, 90); B(1030, 290, 90); Q(1180, 330); B(1300, 250, 120);
-  coinRow(890, 316, 2); coinRow(1320, 210, 3);
-  foe(1000, 820, 1380); foe(1250, 1150, 1390);
-
-  // 空中足場ゾーン（穴の上）
-  B(1520, 360, 84); B(1700, 300, 84); B(1880, 360, 84); Q(2050, 300);
-  coinRow(1535, 320, 2); coinRow(1715, 260, 2); coinRow(1895, 320, 2); coin(2072, 258);
-  foe(1750, 1560, 2140);
-
-  // 後半：階段と敵ラッシュ
-  B(2380, 384, 80); B(2460, 312, 80); B(2540, 240, 110); Q(2700, 320);
-  coinRow(2560, 200, 3);
-  foe(2450, 2330, 2880); foe(2720, 2600, 2900);
-
-  // 谷わたり：穴の上に渡り足場＋アーチ（縦画面向けのガイド）
-  B(2946, 336, 84); coin(2976, 296);
-  coinArc(688, 420); coinArc(1398, 420); coinArc(2188, 420); coinArc(3628, 420);
-
-  // ラスト：大ジャンプ台地
-  B(3100, 356, 90); B(3280, 290, 90); B(3460, 356, 90);
-  coinRow(3115, 316, 2); coinRow(3295, 250, 2); coinRow(3475, 316, 2);
-  foe(3300, 3080, 3600);
-
-  // ゴール台
-  B(3840, 384, 80); B(3920, 312, 80); B(4000, 240, 130);
-  coinRow(4020, 200, 3);
+  if(n === 1){
+    /* ===== 1面：昼の草原（いちばん易しい・短め） ===== */
+    WORLD_W = 2500; GOAL_X = 2360;
+    G(0, 780); G(870, 690); G(1650, 850);
+    B(300, 350, 96); Q(430, 330); B(560, 262, 96);
+    coinRow(310, 310, 3); coinRow(575, 222, 2);
+    foe(540, 480, 700);
+    coinArc(778, 420);
+    B(950, 356, 90); Q(1120, 330);
+    coinRow(960, 316, 2);
+    foe(1200, 900, 1500);
+    coinArc(1558, 420);
+    B(1780, 356, 90); B(1960, 290, 90);
+    coinRow(1795, 316, 2); coinRow(1975, 250, 2);
+    foe(2050, 1700, 2280);
+    B(2240, 368, 84);
+  } else if(n === 2){
+    /* ===== 2面：洞窟（少しだけ難しく） ===== */
+    WORLD_W = 2900; GOAL_X = 2740;
+    G(0, 640); G(730, 560); G(1380, 620); G(2090, 810);
+    B(280, 350, 96); Q(420, 320);
+    coinRow(290, 310, 3);
+    foe(470, 430, 600);
+    coinArc(638, 420);
+    B(820, 356, 90); B(990, 290, 90); Q(1160, 330);
+    coinRow(830, 316, 2); coinRow(1005, 250, 2);
+    foe(930, 760, 1240); foe(1150, 1020, 1210);
+    coinArc(1288, 420);
+    B(1470, 360, 84); B(1650, 300, 84); B(1830, 360, 84); Q(1930, 300);
+    coinRow(1485, 320, 2); coinRow(1665, 260, 2); coinRow(1845, 320, 2);
+    foe(1700, 1420, 1960);
+    coinArc(1998, 420);
+    B(2180, 384, 80); B(2260, 312, 80); B(2340, 240, 110); Q(2540, 320);
+    coinRow(2360, 200, 3); coin(2562, 278);
+    foe(2400, 2330, 2560); foe(2620, 2560, 2700);
+  } else {
+    /* ===== 3面：火山と城（最後に大型ボス） ===== */
+    WORLD_W = 3050; GOAL_X = 2920;
+    G(0, 700); G(790, 620); G(1500, 690); G(2280, 770);
+    B(300, 350, 96); Q(430, 330);
+    coinRow(310, 310, 3);
+    foe(540, 480, 680);
+    coinArc(698, 420);
+    B(880, 356, 90); B(1050, 290, 90); Q(1210, 330);
+    coinRow(890, 316, 2); coinRow(1065, 250, 2);
+    foe(1080, 830, 1360);
+    coinArc(1408, 420);
+    B(1580, 356, 90); B(1760, 290, 90); Q(1960, 330);
+    coinRow(1595, 316, 2); coinRow(1775, 250, 2); coin(1982, 288);
+    foe(1750, 1540, 2140); foe(2050, 1900, 2160);
+    coinArc(2188, 420);
+    // ボスアリーナ（平地）。高台は踏みつけの助け
+    B(2500, 318, 96);
+    coinRow(2515, 278, 2);
+    // オリジナルの大型ボス「マグマゴーレム」：遅い巡回パターン、踏んで3回で倒せる
+    boss = { x:2720, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, alive:true, defeated:false, deadT:0, min:2400, max:2780 };
+    goalActive = false; // ボスを倒すまで旗は上がらない
+  }
+  coinMax += coinsArr.length + solids.filter(s=>s.type==='q').length;
 }
-const GOAL_X = 4180;
 
 /* ---------- プレイヤー ---------- */
 const P = {
   x:60, y:GROUND_Y-44, w:34, h:44, vx:0, vy:0,
   face:1, onGround:false, coyote:0, jbuf:0, squash:1, runPh:0, inv:0, dead:false
 };
-let lives = 3, coinTotal = 0, startTime = 0, elapsed = 0, state = 'title'; // title|play|clear|over
-let goalT = 0;
+let lives = 3, coinTotal = 0, startTime = 0, elapsed = 0, state = 'title'; // title|play|stageclear|clear|over
+let stageNum = 1, goalT = 0;
 
 function resetGame(){
-  buildLevel();
+  stageNum = 1; coinMax = 0; checkpointX = 60;
+  buildLevel(1);
   lives = 3; coinTotal = 0; elapsed = 0; camX = 0; goalT = 0;
   respawn(true);
   updateHUD();
+  showBanner();
+}
+function startStage(n){
+  stageNum = n; checkpointX = 60;
+  buildLevel(n);
+  respawn(false);
+  updateHUD();
+  showBanner();
 }
 function respawn(full){
-  P.x = 60; P.y = GROUND_Y - 46; P.vx = 0; P.vy = 0; P.dead = false; P.inv = 1.2;
-  camX = 0;
+  P.x = checkpointX; P.y = GROUND_Y - 46; P.vx = 0; P.vy = 0; P.dead = false; P.inv = 1.2;
+  camX = Math.max(0, Math.min(P.x + P.w/2 - VW*.38, Math.max(0, WORLD_W - VW)));
   if(full) startTime = performance.now();
+}
+let bannerTimer = 0;
+function showBanner(){
+  if(state !== 'play') return;
+  const b = document.getElementById('stageBanner');
+  b.textContent = 'ステージ' + stageNum + '　' + THEMES[stageNum-1].name;
+  b.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(()=> b.classList.remove('show'), 1900);
 }
 function updateHUD(){
   document.getElementById('coinCount').textContent = '× ' + coinTotal;
   document.getElementById('lifePill').textContent = '❤️'.repeat(Math.max(lives,0)) + '🖤'.repeat(Math.max(3-lives,0));
+  document.getElementById('stagePill').textContent = stageNum + '面';
   const s = Math.max(0, Math.floor(elapsed));
   document.getElementById('timeLabel').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
 }
@@ -288,6 +362,7 @@ window.addEventListener('keydown', e=>{
   e.preventDefault();
   if(k==='jump' && !keys.jump) jumpPressedEdge = true;
   keys[k]=true; ac();
+  if(state==='stageclear' && k==='jump'){ document.getElementById('nextBtn').click(); return; }
   if(state==='title') startGame();
 });
 window.addEventListener('keyup', e=>{ const k = KEYMAP[e.code]; if(k) keys[k]=false; });
@@ -366,14 +441,26 @@ function stepPlayer(dt){
       } else if(P.inv <= 0) hurt(false);
     }
   }
-  // ゴール
-  if(P.x + P.w >= GOAL_X && state==='play'){
-    state = 'clear'; goalT = 0; sClear(); confetti(); firework();
-    const s = Math.floor(elapsed);
-    const starN = coinTotal >= 46 ? 3 : coinTotal >= 30 ? 2 : 1;
-    document.getElementById('clearStars').textContent = '★'.repeat(starN) + '☆'.repeat(3 - starN);
-    document.getElementById('clearStats').textContent = 'コイン ' + coinTotal + 'まい ・ タイム ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
-    setTimeout(()=> document.getElementById('clearOverlay').classList.remove('hidden'), 900);
+  // 3面：ボス前まで来たらチェックポイント（やられてもアリーナ入口から再開）
+  if(stageNum === 3 && P.x > 2300) checkpointX = 2300;
+  // ボスとの当たり判定（踏むとダメージ、横から当たるとこちらがダメージ）
+  if(boss && boss.alive && overlaps(P, boss)){
+    const stomp = P.vy > 60 && (P.y + P.h - boss.y) < 34;
+    if(stomp){
+      if(boss.inv <= 0){
+        boss.hp--; boss.inv = 1.0; shake = 9;
+        P.vy = keys.jump ? -560 : -430; sStomp();
+        puff(boss.x + boss.w/2, boss.y + 10, 12);
+        floaters.push({x:boss.x + boss.w/2, y:boss.y - 12, t:0, txt: boss.hp > 0 ? 'あと' + boss.hp + 'かい！' : 'やった！'});
+        if(boss.hp <= 0) defeatBoss();
+      } else {
+        P.vy = -430; // ボスの無敵時間中はノーダメージで跳ね返るだけ
+      }
+    } else if(P.inv <= 0) hurt(false);
+  }
+  // ゴール（3面はボスを倒すまで旗が無効）
+  if(P.x + P.w >= GOAL_X && state==='play' && goalActive){
+    if(stageNum < 3) stageClear(); else gameClear();
   }
 }
 function hurt(fell){
@@ -385,6 +472,29 @@ function hurt(fell){
   } else {
     setTimeout(()=> respawn(false), fell ? 350 : 650);
   }
+}
+
+function stageClear(){
+  state = 'stageclear'; sClear(); confetti(); firework();
+  document.getElementById('stageTitle').textContent = 'ステージ' + stageNum + ' クリア！';
+  document.getElementById('stageNext').textContent = 'つぎは ステージ' + (stageNum+1) + '「' + THEMES[stageNum].name + '」だよ';
+  document.getElementById('stageHeal').textContent = lives < 3 ? 'ライフが1つ かいふくするよ ❤️' : 'ライフは まんたんだよ ❤️';
+  setTimeout(()=> document.getElementById('stageOverlay').classList.remove('hidden'), 800);
+}
+function gameClear(){
+  state = 'clear'; goalT = 0; sClear(); confetti(); firework();
+  const s = Math.floor(elapsed);
+  const ratio = coinMax > 0 ? coinTotal / coinMax : 0;
+  const starN = ratio >= .7 ? 3 : ratio >= .45 ? 2 : 1;
+  document.getElementById('clearStars').textContent = '★'.repeat(starN) + '☆'.repeat(3 - starN);
+  document.getElementById('clearStats').textContent = 'コイン ' + coinTotal + 'まい ・ タイム ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  setTimeout(()=> document.getElementById('clearOverlay').classList.remove('hidden'), 900);
+}
+function defeatBoss(){
+  boss.alive = false; boss.defeated = true; boss.deadT = 0;
+  goalActive = true; shake = 14; sClear();
+  puff(boss.x + boss.w/2, boss.y + boss.h/2, 26);
+  floaters.push({x:boss.x + boss.w/2, y:boss.y - 30, t:0, txt:'ボスを たおした！'});
 }
 
 /* ---------- パーティクル ---------- */
@@ -404,36 +514,78 @@ const clouds = Array.from({length:9},(_,i)=>({x:i*520+Math.random()*200, y:36+Ma
 const hills = Array.from({length:8},(_,i)=>({x:i*640, w:420+Math.random()*160, h:90+Math.random()*70}));
 
 function draw(){
-  // 空
+  const TH = THEMES[stageNum-1];
+  // 空（面ごとの色合い）
   const g = ctx.createLinearGradient(0,0,0,VH);
-  g.addColorStop(0,'#5db9f5'); g.addColorStop(.65,'#a5dcff'); g.addColorStop(1,'#dff4ff');
+  g.addColorStop(0,TH.sky[0]); g.addColorStop(.65,TH.sky[1]); g.addColorStop(1,TH.sky[2]);
   ctx.fillStyle = g; ctx.fillRect(0,0,VW,VH);
-  // 太陽
-  ctx.fillStyle = '#fff3a6'; ctx.beginPath(); ctx.arc(VW-90, 74, 30, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(255,243,166,.35)'; ctx.beginPath(); ctx.arc(VW-90, 74, 44, 0, 7); ctx.fill();
-  // 雲（パララックス）
-  ctx.fillStyle = 'rgba(255,255,255,.92)';
-  for(const c of clouds){
-    let x = ((c.x - camX*.3) % (WORLD_W*.3+900) + WORLD_W*.3+900) % (WORLD_W*.3+900) - 200;
-    if(x > VW+60) continue;
-    ctx.beginPath();
-    ctx.arc(x, c.y, 22*c.s, 0, 7); ctx.arc(x+24*c.s, c.y+4*c.s, 17*c.s, 0, 7); ctx.arc(x-24*c.s, c.y+5*c.s, 15*c.s, 0, 7);
-    ctx.fill();
+  if(stageNum === 1){
+    // 太陽と雲（昼の草原）
+    ctx.fillStyle = '#fff3a6'; ctx.beginPath(); ctx.arc(VW-90, 74, 30, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,243,166,.35)'; ctx.beginPath(); ctx.arc(VW-90, 74, 44, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    for(const c of clouds){
+      let x = ((c.x - camX*.3) % (WORLD_W*.3+900) + WORLD_W*.3+900) % (WORLD_W*.3+900) - 200;
+      if(x > VW+60) continue;
+      ctx.beginPath();
+      ctx.arc(x, c.y, 22*c.s, 0, 7); ctx.arc(x+24*c.s, c.y+4*c.s, 17*c.s, 0, 7); ctx.arc(x-24*c.s, c.y+5*c.s, 15*c.s, 0, 7);
+      ctx.fill();
+    }
+  } else if(stageNum === 2){
+    // 洞窟：天井から鍾乳石＋奥で光る水晶
+    ctx.fillStyle = '#121830';
+    for(const c of clouds){
+      let x = ((c.x - camX*.3) % (WORLD_W*.3+900) + WORLD_W*.3+900) % (WORLD_W*.3+900) - 200;
+      if(x > VW+80) continue;
+      const len = 46 + 74*c.s, wdt = 26 + 22*c.s;
+      ctx.beginPath(); ctx.moveTo(x-wdt, -4); ctx.lineTo(x+wdt, -4); ctx.lineTo(x, len); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x+wdt*.9, -4); ctx.lineTo(x+wdt*1.7, -4); ctx.lineTo(x+wdt*1.25, len*.55); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(140,220,255,.5)';
+    for(let i=0;i<7;i++){
+      let x = ((i*613 + 200 - camX*.45) % (WORLD_W*.45+700) + WORLD_W*.45+700) % (WORLD_W*.45+700) - 100;
+      const y = 120 + (i*67)%160, s = 5 + (i%3)*2;
+      ctx.beginPath(); ctx.moveTo(x, y-s); ctx.lineTo(x+s*.6, y); ctx.lineTo(x, y+s); ctx.lineTo(x-s*.6, y); ctx.closePath(); ctx.fill();
+    }
+  } else {
+    // 火山：舞い上がる火の粉
+    const t = performance.now()/1000;
+    for(let i=0;i<22;i++){
+      const sp = 14 + (i%4)*7;
+      const x = ((i*179 + t*9*(1+(i%3)*.4)) % (VW+30)) - 15;
+      const y = VH - ((t*sp + i*113) % (VH+30));
+      ctx.fillStyle = 'rgba(255,' + (120 + (i%5)*24) + ',40,' + (0.35 + (i%3)*0.2) + ')';
+      ctx.beginPath(); ctx.arc(x, y, 2 + (i%3), 0, 7); ctx.fill();
+    }
   }
   ctx.save();
   ctx.translate(-camX + (shake? (Math.random()-.5)*shake : 0), viewOffY + (shake? (Math.random()-.5)*shake*.6 : 0));
-  // 丘
-  ctx.fillStyle = '#8ed081';
-  for(const h of hills){ ctx.beginPath(); ctx.ellipse(h.x + h.w/2 + camX*.55, GROUND_Y+6, h.w/2, h.h, 0, Math.PI, 0); ctx.fill(); }
+  // 遠景（草原の丘／洞窟の岩山／火山）
+  if(stageNum === 3){
+    for(const h of hills){
+      const hx = h.x + camX*.55, hw = h.w, hh = h.h + 60;
+      ctx.fillStyle = TH.hill;
+      ctx.beginPath(); ctx.moveTo(hx, GROUND_Y+8); ctx.lineTo(hx + hw*.32, GROUND_Y - hh); ctx.lineTo(hx + hw*.62, GROUND_Y - hh); ctx.lineTo(hx + hw, GROUND_Y+8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff7a2e';
+      ctx.beginPath(); ctx.ellipse(hx + hw*.47, GROUND_Y - hh + 3, hw*.15, 6, 0, 0, 7); ctx.fill();
+    }
+    // 穴の下はマグマ（地面のある所は地面に隠れる）
+    const lg = ctx.createLinearGradient(0, 520, 0, 585);
+    lg.addColorStop(0, '#ffb52e'); lg.addColorStop(.25, '#ff7a2e'); lg.addColorStop(1, '#c22e12');
+    ctx.fillStyle = lg; ctx.fillRect(camX - 60, 524, VW + 120, 90);
+  } else {
+    ctx.fillStyle = TH.hill;
+    for(const h of hills){ ctx.beginPath(); ctx.ellipse(h.x + h.w/2 + camX*.55, GROUND_Y+6, h.w/2, h.h, 0, Math.PI, 0); ctx.fill(); }
+  }
   // 足場
   for(const s of solids){
     if(s.x + s.w < camX - 60 || s.x > camX + VW + 60) continue;
     if(s.type === 'ground'){
-      ctx.fillStyle = '#57a639'; rr(s.x, s.y, s.w, 26, 6); ctx.fill();
-      ctx.fillStyle = '#8a5a33'; ctx.fillRect(s.x, s.y+22, s.w, s.h);
-      ctx.fillStyle = 'rgba(0,0,0,.13)';
+      ctx.fillStyle = TH.grass; rr(s.x, s.y, s.w, 26, 6); ctx.fill();
+      ctx.fillStyle = TH.dirt; ctx.fillRect(s.x, s.y+22, s.w, s.h);
+      ctx.fillStyle = TH.mark;
       for(let dx=14; dx<s.w; dx+=52) for(let dy=44; dy<120; dy+=38) ctx.fillRect(s.x+dx+((dy*7)%13), s.y+dy, 16, 7);
-      ctx.fillStyle = '#6fbf4d'; ctx.fillRect(s.x, s.y, s.w, 8);
+      ctx.fillStyle = TH.grassTop; ctx.fillRect(s.x, s.y, s.w, 8);
     } else if(s.type === 'q'){
       const by = s.bounce > 0 ? -Math.sin(s.bounce*Math.PI)*10 : 0;
       ctx.save(); ctx.translate(0, by);
@@ -446,21 +598,38 @@ function draw(){
       ctx.restore();
       if(s.bounce > 0) s.bounce = Math.max(0, s.bounce - .06);
     } else {
-      ctx.fillStyle = '#e8875a'; rr(s.x, s.y, s.w, s.h, 7); ctx.fill();
+      ctx.fillStyle = TH.block; rr(s.x, s.y, s.w, s.h, 7); ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = '#22303e'; ctx.stroke();
       ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(s.x+8, s.y+s.h/2-1.5, s.w-16, 3);
-      ctx.fillStyle = '#c96a3f'; ctx.fillRect(s.x, s.y, s.w, 7);
+      ctx.fillStyle = TH.blockTop; ctx.fillRect(s.x, s.y, s.w, 7);
     }
   }
   // ゴール（旗とポール）
   const gx = GOAL_X;
+  if(stageNum === 3){
+    // ボスの後ろにそびえる城（シルエット）
+    ctx.fillStyle = 'rgba(24,10,14,.6)';
+    ctx.fillRect(gx-120, GROUND_Y-190, 250, 190);
+    ctx.fillRect(gx-150, GROUND_Y-150, 44, 150);
+    ctx.fillRect(gx+106, GROUND_Y-150, 44, 150);
+    ctx.fillRect(gx-150, GROUND_Y-168, 44, 20); ctx.fillRect(gx+106, GROUND_Y-168, 44, 20);
+    for(let i=0;i<5;i++) ctx.fillRect(gx-120 + i*52, GROUND_Y-208, 26, 20);
+    ctx.fillStyle = 'rgba(255,150,60,.85)';
+    ctx.fillRect(gx-8, GROUND_Y-120, 16, 26); // 城の窓明かり
+  }
   ctx.fillStyle = '#dfe7ee'; ctx.fillRect(gx-4, 130, 8, GROUND_Y-130);
   ctx.fillStyle = '#ffb52e'; ctx.beginPath(); ctx.arc(gx, 122, 10, 0, 7); ctx.fill();
   const wv = Math.sin(performance.now()/180)*4;
-  ctx.fillStyle = '#e2543e';
-  ctx.beginPath(); ctx.moveTo(gx+4, 138); ctx.quadraticCurveTo(gx+44, 146+wv, gx+78, 140+wv); ctx.quadraticCurveTo(gx+44, 162+wv, gx+4, 168); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('★', gx+36, 160+wv);
+  if(goalActive){
+    ctx.fillStyle = '#e2543e';
+    ctx.beginPath(); ctx.moveTo(gx+4, 138); ctx.quadraticCurveTo(gx+44, 146+wv, gx+78, 140+wv); ctx.quadraticCurveTo(gx+44, 162+wv, gx+4, 168); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('★', gx+36, 160+wv);
+  } else {
+    // ボスを倒すまで旗は下りたまま（グレー・低位置）
+    ctx.fillStyle = '#8d99a6';
+    ctx.beginPath(); ctx.moveTo(gx+4, 300); ctx.quadraticCurveTo(gx+40, 306+wv*.4, gx+66, 302+wv*.4); ctx.quadraticCurveTo(gx+40, 318+wv*.4, gx+4, 324); ctx.closePath(); ctx.fill();
+  }
   // 土台のお城っぽい台
   ctx.fillStyle = '#9fb4c7'; rr(gx-56, GROUND_Y-58, 112, 58, 6); ctx.fill();
   ctx.lineWidth = 3; ctx.strokeStyle = '#22303e'; ctx.stroke();
@@ -483,16 +652,16 @@ function draw(){
     const hop = Math.abs(Math.sin(performance.now()/160 + e.x)) * 3;
     ctx.save(); ctx.translate(e.x + e.w/2, e.y + e.h - hop*.3);
     // 足
-    ctx.fillStyle = '#6d3fb8';
+    ctx.fillStyle = TH.foeDark;
     ctx.beginPath(); ctx.ellipse(-9, 1, 7, 3.5, 0, 0, 7); ctx.ellipse(9, 1, 7, 3.5, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#8b5fd6';
+    ctx.fillStyle = TH.foe;
     ctx.beginPath(); ctx.ellipse(0, -e.h/2 + 4, e.w/2+2, e.h/2, 0, Math.PI, 0); ctx.quadraticCurveTo(e.w/2+2, 2, e.w/2-3, 2); ctx.lineTo(-e.w/2+3, 2); ctx.quadraticCurveTo(-e.w/2-2, 2, -e.w/2-2, -e.h/2+4); ctx.fill();
     ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(40,16,80,.4)';
     ctx.beginPath(); ctx.ellipse(0, -e.h/2 + 4, e.w/2+2, e.h/2, 0, Math.PI, 0); ctx.stroke();
     // おなかのハイライトと頭のトゲ
     ctx.fillStyle = 'rgba(255,255,255,.28)';
     ctx.beginPath(); ctx.ellipse(0, -8, 10, 6, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#a87fe8';
+    ctx.fillStyle = TH.foeLight;
     ctx.beginPath(); ctx.moveTo(-8, -e.h+2); ctx.lineTo(-4, -e.h-7); ctx.lineTo(0, -e.h+2); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(1, -e.h+2); ctx.lineTo(5, -e.h-7); ctx.lineTo(9, -e.h+2); ctx.closePath(); ctx.fill();
     // 眉毛（ちょっと怒り顔）
@@ -507,6 +676,7 @@ function draw(){
     ctx.beginPath(); ctx.arc(0, -6, 4, .15*Math.PI, .85*Math.PI); ctx.stroke();
     ctx.restore();
   }
+  drawBoss();
   drawPlayer();
   // パーティクル
   for(const p of particles){
@@ -525,6 +695,60 @@ function draw(){
   }
   ctx.globalAlpha = 1;
   ctx.restore();
+}
+
+/* 大型ボス「マグマゴーレム」（オリジナル）：岩の体＋マグマのひび割れ */
+function drawBoss(){
+  if(!boss) return;
+  if(boss.x + boss.w < camX - 80 || boss.x > camX + VW + 80) return;
+  if(boss.defeated && boss.deadT >= 1.2) return;
+  const cx = boss.x + boss.w/2, feet = boss.y + boss.h;
+  const bob = (boss.alive && boss.pause <= 0) ? Math.sin(performance.now()/130)*2 : 0;
+  ctx.save();
+  if(boss.defeated){
+    ctx.globalAlpha = Math.max(0, 1 - boss.deadT/1.2); // 倒れたら沈みながら消える
+    ctx.translate(0, boss.deadT * 46);
+  }
+  const flash = boss.inv > 0 && Math.floor(performance.now()/70)%2===0;
+  ctx.translate(cx, feet + bob);
+  // 足（岩）
+  ctx.fillStyle = '#3a2c28';
+  rr(-40, -12, 30, 12, 5); ctx.fill(); rr(10, -12, 30, 12, 5); ctx.fill();
+  // 体
+  ctx.fillStyle = flash ? '#e8ded8' : '#57433c';
+  rr(-48, -104, 96, 96, 20); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,8,4,.5)'; ctx.stroke();
+  // 腕（大きな岩の拳）
+  ctx.fillStyle = flash ? '#ddd0c8' : '#4a3833';
+  ctx.beginPath(); ctx.arc(-54, -34, 17, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(54, -34, 17, 0, 7); ctx.fill();
+  // マグマのひび割れ
+  ctx.strokeStyle = flash ? '#ffb52e' : '#ff7a2e'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-26, -88); ctx.lineTo(-12, -66); ctx.lineTo(-22, -48); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(28, -92); ctx.lineTo(18, -70); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-4, -40); ctx.lineTo(6, -24); ctx.lineTo(-2, -12); ctx.stroke();
+  // 岩の角
+  ctx.fillStyle = flash ? '#e8ded8' : '#66504a';
+  ctx.beginPath(); ctx.moveTo(-40, -96); ctx.lineTo(-30, -118); ctx.lineTo(-18, -98); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(18, -98); ctx.lineTo(30, -118); ctx.lineTo(40, -96); ctx.closePath(); ctx.fill();
+  // 目と眉（怒り顔・目は光る）
+  ctx.fillStyle = '#ffb52e';
+  ctx.beginPath(); ctx.arc(-15, -76, 6, 0, 7); ctx.arc(15, -76, 6, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2a1a14'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(-24, -88); ctx.lineTo(-7, -82); ctx.moveTo(24, -88); ctx.lineTo(7, -82); ctx.stroke();
+  // 口（マグマ色）
+  ctx.fillStyle = '#ff5a1e'; rr(-13, -56, 26, 9, 4); ctx.fill();
+  ctx.restore();
+  // 残りHP（頭上のダイヤ）
+  if(boss.alive){
+    for(let i=0;i<3;i++){
+      const px = cx - 22 + i*22, py = boss.y - 26 + bob;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(Math.PI/4);
+      ctx.fillStyle = i < boss.hp ? '#ff7a2e' : 'rgba(30,20,20,.45)';
+      ctx.fillRect(-6, -6, 12, 12);
+      ctx.restore();
+    }
+  }
 }
 
 function drawPlayer(){
@@ -582,7 +806,11 @@ let last = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   let dt = Math.min((now - last)/1000, 1/30); last = now;
-  // 描画は常に論理座標へスケール（キャンバス実寸はResizeObserverが常にスクリーンに合わせる）
+  // レイアウト確定前やホスト側の都合で実寸が変わっていたら、その場で追従する
+  // （初回resizeが古い寸法を掴んだまま固定される事故への恒久対策）
+  const cr = screenEl.getBoundingClientRect();
+  if(Math.abs(cr.width - lastRectW) > .5 || Math.abs(cr.height - lastRectH) > .5) resize();
+  // 描画は常に論理座標へスケール
   ctx.setTransform(canvas.width / VW, 0, 0, canvas.width / VW, 0, 0);
 
   if(state === 'play'){
@@ -593,6 +821,21 @@ function loop(now){
       e.x += e.vx * 62 * dt; // 巡回（約62px/秒）
       if(e.x < e.min){ e.x = e.min; e.vx = Math.abs(e.vx); }
       if(e.x > e.max){ e.x = e.max; e.vx = -Math.abs(e.vx); }
+    }
+    // ボス：ゆっくり往復＋ときどき立ち止まる、単純なパターン
+    if(boss){
+      if(boss.inv > 0) boss.inv -= dt;
+      if(boss.defeated && boss.deadT < 1.2) boss.deadT += dt;
+      if(boss.alive){
+        boss.t += dt;
+        if(boss.pause > 0){ boss.pause -= dt; }
+        else {
+          boss.x += boss.dir * 34 * dt; // 約34px/秒と遅め
+          if(boss.x < boss.min){ boss.x = boss.min; boss.dir = 1; boss.pause = .7; }
+          if(boss.x > boss.max){ boss.x = boss.max; boss.dir = -1; boss.pause = .7; }
+          if(boss.t > 3.2){ boss.t = 0; boss.pause = .8; } // 定期的にひと休み（踏むチャンス）
+        }
+      }
     }
     updateHUD();
   }
@@ -618,10 +861,18 @@ function startGame(){
   document.getElementById('startOverlay').classList.add('hidden');
   document.getElementById('clearOverlay').classList.add('hidden');
   document.getElementById('overOverlay').classList.add('hidden');
-  resetGame();
+  document.getElementById('stageOverlay').classList.add('hidden');
   state = 'play';
+  resetGame();
   ac();
 }
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  document.getElementById('stageOverlay').classList.add('hidden');
+  lives = Math.min(3, lives + 1); // 面クリアでライフ1回復（易しめ）
+  state = 'play';
+  startStage(stageNum + 1);
+  ac();
+});
 document.getElementById('startBtn').addEventListener('click', startGame);
 document.getElementById('againBtn').addEventListener('click', startGame);
 document.getElementById('retryBtn').addEventListener('click', startGame);
