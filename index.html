@@ -15,6 +15,8 @@
   #hud{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;pointer-events:none}
   .pill{background:rgba(8,22,38,.68);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 15px;font-weight:800;font-size:16px;letter-spacing:.02em;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:0 0 auto;backdrop-filter:blur(3px);box-shadow:0 3px 10px rgba(0,20,40,.35);text-shadow:0 1px 2px rgba(0,0,0,.45)}
   .pill .coin-ic{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a6,#ffd23e 55%,#e8a812);border:2px solid #b97e06;display:inline-block}
+  .pill.warn{background:rgba(205,32,20,.9);border-color:#ffd2c8}
+  .pinkrow{font-size:21px;letter-spacing:7px;margin-top:2px;line-height:1.1}
   #comboPill{background:rgba(200,60,10,.78);border-color:rgba(255,210,120,.8)}
   #comboPill.pop{transform:scale(1.12)}
   #hud .spacer{flex:1}
@@ -69,10 +71,10 @@
 
     <div id="hud">
       <div class="pill"><span class="coin-ic"></span><span id="coinCount">× 0</span></div>
-      <div class="pill">⏱ <span id="timeLabel">0:00</span></div>
+      <div class="pill" id="timePill">⏱ <span id="timeLabel">1:40</span></div>
       <div class="pill" id="lifePill">❤️❤️❤️</div>
       <div class="pill" id="stagePill">1面</div>
-      <div class="pill" id="comboPill" style="display:none">🔥<span id="comboCount">0</span>コンボ</div>
+      <div class="pill" id="comboPill" style="display:none">🔥×<span id="comboCount">0</span></div>
       <div class="spacer"></div>
       <button class="hud-btn" id="soundBtn" aria-label="サウンド ON/OFF">🔊</button>
       <button class="hud-btn" id="restartBtn" aria-label="最初から">↺</button>
@@ -82,16 +84,15 @@
     <div class="overlay" id="startOverlay">
       <div class="card">
         <h1><span class="sub">オートラン・アクション</span>ポコのぼうけん</h1>
-        <p>ポコは自動で走りつづけるよ。操作はジャンプだけ！<br>タイミングよく跳んで、コインを集めてゴールをめざそう。<br>ぜんぶで3ステージ。さいごの面には大きなボスがいるよ。</p>
-        <button class="big-btn" id="startBtn">▶ タップしてスタート</button>
+        <button class="big-btn" id="startBtn">▶ スタート</button>
         <div class="howto">
-          <span>🏃 ポコは自動で走る</span>
-          <span>👆 画面タップ / JUMPボタンでジャンプ</span>
-          <span>⏫ 長押しで高く跳べる</span>
-          <span>❓ ブロックを下から叩くとアイテム</span>
-          <span>🍓 ベリーで大きく、⭐あめで無敵！</span>
-          <span>🚩 旗を過ぎると そこから再開</span>
-          <span>⏸ 青ブロックで一時停止／壁ジャンプもできる</span>
+          <span>🏃</span>
+          <span>👆</span>
+          <span>⏫</span>
+          <span>❓</span>
+          <span>🍓</span>
+          <span>🚩</span>
+          <span>⏸</span>
         </div>
       </div>
     </div>
@@ -101,7 +102,8 @@
       <div class="card">
         <div class="stars">★</div>
         <h1 id="stageTitle">ステージ1 クリア！</h1>
-        <p id="stageNext">つぎは ステージ2だよ</p>
+        <div class="pinkrow" id="stagePink"></div>
+        <p id="stageNext">つぎ ▶ ステージ2</p>
         <p id="stageHeal"></p>
         <button class="big-btn" id="nextBtn">▶ つぎのステージへ</button>
       </div>
@@ -113,7 +115,6 @@
         <div class="stars" id="clearStars">★★★</div>
         <h1>🎉 ぜんぶクリア！！</h1>
         <p id="clearStats">コイン 0まい ・ 0:00</p>
-        <p>さいごまで遊んでくれてありがとう！<br>ポコの大冒険、クリアです✨</p>
         <button class="big-btn" id="againBtn">↺ もういちど遊ぶ</button>
       </div>
     </div>
@@ -124,7 +125,6 @@
     <div class="overlay hidden" id="overOverlay">
       <div class="card">
         <h1>💦 ゲームオーバー</h1>
-        <p>あと少しだったのに…！<br>ジャンプは長く押すと高く飛べるよ。<br>ベリーを取って大きくなると、1回だけ敵に当たっても平気だよ。</p>
         <button class="big-btn" id="retryBtn">↺ リトライ</button>
       </div>
     </div>
@@ -208,13 +208,73 @@ const sPop   = ()=> tone(700, 1200, .08, 'triangle', .12);
 const sClear = ()=>{ [523,659,784,1047,784,1047,1319].forEach((f,i)=> tone(f, f, .18, 'square', .11, i*.13)); };
 const sPower = ()=>{ [392,523,659,784,1047].forEach((f,i)=> tone(f, f, .12, 'square', .11, i*.06)); };
 const sShrink= ()=> tone(880, 220, .28, 'square', .11);
-const sStar  = ()=>{ [659,784,988,1319,988,1319,1568].forEach((f,i)=> tone(f, f, .13, 'square', .11, i*.07)); };
+const sPink  = ()=>{ [659,784,988,1319,988,1319,1568].forEach((f,i)=> tone(f, f, .13, 'square', .11, i*.07)); };
 const sItem  = ()=> tone(520, 980, .14, 'triangle', .12);
+
+/* ---------- BGM：WebAudioで生成するオリジナルのチップチューン風ループ（外部音源なし） ----------
+   面ごとに曲調を変え、ボス戦では専用ループに切り替える。音量は効果音より控えめ */
+const TRACKS = {
+  // 1面：明るい草原（Cメジャー・軽快）
+  s1: { bpm:138, leadWave:'square',   bassWave:'triangle', leadVol:.038, bassVol:.042,
+    lead:[72,76,79,76, 81,79,76,74, 72,76,79,76, 81,84,81,79, 77,76,74,76, 72,0,74,76, 74,0,71,74, 72,0,0,0],
+    bass:[48,0,55,0, 53,0,55,0, 48,0,55,0, 55,0,55,0, 53,0,55,0, 48,0,55,0, 55,0,55,0, 48,0,0,0] },
+  // 2面：静かで神秘的な洞窟（Aマイナー・ゆったり・まばら）
+  s2: { bpm:96, leadWave:'triangle', bassWave:'sine',     leadVol:.036, bassVol:.040,
+    lead:[69,0,0,72, 0,0,76,0, 74,0,72,0, 71,0,0,0, 67,0,0,71, 0,0,72,0, 74,0,0,0, 76,0,0,0],
+    bass:[45,0,0,0, 0,0,0,0, 53,0,0,0, 0,0,0,0, 45,0,0,0, 0,0,0,0, 52,0,0,0, 55,0,0,0] },
+  // 3面：緊張感のある火山（Dマイナー・速め・ドライブするベース）
+  s3: { bpm:152, leadWave:'sawtooth', bassWave:'square',   leadVol:.026, bassVol:.040,
+    lead:[74,0,74,77, 0,74,0,72, 74,0,74,77, 81,0,79,77, 74,0,74,77, 0,74,0,72, 76,77,79,0, 81,0,79,0],
+    bass:[50,0,50,50, 0,50,0,51, 50,0,50,50, 0,53,0,51, 50,0,50,50, 0,50,0,51, 53,0,51,0, 50,0,50,0] },
+  // ボス戦：緊迫したループ
+  boss:{ bpm:168, leadWave:'sawtooth', bassWave:'square',  leadVol:.026, bassVol:.042,
+    lead:[62,0,62,0, 63,0,62,0, 62,0,62,0, 65,0,63,0, 62,0,62,0, 63,0,62,0, 70,0,69,0, 68,0,63,0],
+    bass:[38,0,38,38, 38,0,38,38, 41,0,41,41, 38,0,38,38, 38,0,38,38, 38,0,38,38, 43,0,41,0, 38,0,38,0] }
+};
+let bgmTrack = null, bgmStep = 0, bgmNext = 0;
+function bgmNote(midi, t, dur, wave, vol){
+  if(!midi || !AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = wave;
+  o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur * .95);
+  o.connect(g); g.connect(AC.destination);
+  o.start(t); o.stop(t + dur);
+}
+function setBgm(name){
+  if(bgmTrack === name) return;
+  bgmTrack = name; bgmStep = 0;
+  if(AC) bgmNext = AC.currentTime + .05;
+}
+function bgmTick(){
+  if(!soundOn || !bgmTrack || !AC) return; // ミュート中・曲なし・未初期化なら何もしない
+  const tr = TRACKS[bgmTrack]; if(!tr) return;
+  const spb = 60 / tr.bpm / 2; // 8分音符
+  if(bgmNext < AC.currentTime) bgmNext = AC.currentTime + .03;
+  while(bgmNext < AC.currentTime + .18){
+    const i = bgmStep % tr.lead.length;
+    bgmNote(tr.lead[i], bgmNext, spb, tr.leadWave, tr.leadVol);
+    bgmNote(tr.bass[i % tr.bass.length], bgmNext, spb, tr.bassWave, tr.bassVol);
+    bgmNext += spb; bgmStep++;
+  }
+}
+setInterval(bgmTick, 90);
+/* 状態に合わせて曲を選ぶ：面ごと＋ボス接近でボス曲。タイトル／ゲームオーバーでは止める */
+function updateBgm(){
+  let want = null;
+  if(state === 'play' || state === 'stageclear'){
+    want = (stageNum === 3 && boss && boss.alive && P.x > 2300) ? 'boss' : 's' + stageNum;
+  } else if(state === 'clear'){
+    want = 's1';
+  }
+  setBgm(want);
+}
 
 /* ---------- レベル定義（全3面・オートラン前提） ---------- */
 const TILE = 48, GROUND_Y = 468;
 let WORLD_W = 2500, GOAL_X = 2360;
-let solids, coinsArr, enemies, particles, floaters, items, flags;
+let solids, coinsArr, enemies, particles, floaters, items, flags, pinks;
 let camX = 0, shake = 0;
 let boss = null, goalActive = true, coinMax = 0, checkpointX = 60;
 
@@ -226,17 +286,21 @@ const THEMES = [
 ];
 
 function buildLevel(n){
-  solids = []; coinsArr = []; enemies = []; particles = []; floaters = []; items = []; flags = [];
+  solids = []; coinsArr = []; enemies = []; particles = []; floaters = []; items = []; flags = []; pinks = [];
   boss = null; goalActive = true;
   const foeSpeed = [0.62, 0.75, 0.85][n-1]; // 敵は遅め（面ごとに少しだけ速く）
   const G = (x,w)=> solids.push({x, y:GROUND_Y, w, h:200, type:'ground'});
   const B = (x,y,w,type)=> solids.push({x, y, w, h:36, type:type||'block'});
-  // アイテムブロック：下から叩くと中身（coin / power=ビッグベリー / star=ほしあめ）が出る
+  // アイテムブロック：下から叩くと中身（coin / power=ビッグベリー）が出る
   const Q = (x,y,content)=> solids.push({x, y, w:44, h:44, type:'q', used:false, bounce:0, content:content||'coin'});
   // 止まれるブロック：上に乗るとタップするまでその場で停止する
   const STOP = (x)=> solids.push({x, y:GROUND_Y-36, w:44, h:36, type:'stop'});
   // 中間ポイントの旗：通過すると、ミスしてもここから再開
   const FLAG = (x)=> flags.push({x, taken:false});
+  // 壁ジャンプ用の壁：ツタと白い矢印の見た目で「登れる壁」と分かる。高い所のごほうび用に置く
+  const WALL = (x,y,h)=> solids.push({x, y, w:36, h, type:'wall'});
+  // ピンクコイン：各面5枚のやり込み要素（高い所・壁の上などに置く）
+  const pink = (x,y)=> pinks.push({x, y, got:false, ph: Math.random()*6.28});
   // 土管風の筒（オリジナルデザインの植木ポット型）：ジャンプで飛び越える障害物
   const PIPE = (x)=> solids.push({x, y:GROUND_Y-56, w:52, h:56, type:'pipe'});
   const coin = (x,y)=> coinsArr.push({x, y, got:false, ph: Math.random()*6.28});
@@ -246,24 +310,26 @@ function buildLevel(n){
   const foe = (x, min, max)=> enemies.push({x, y:GROUND_Y-34, w:36, h:34, vx:-foeSpeed, min, max, alive:true, squish:0});
 
   if(n === 1){
-    /* ===== 1面：昼の草原（いちばん易しい・短め） ===== */
+    /* ===== 1面：昼の草原（いちばん易しい・短め） =====
+       配置方針：敵の巡回範囲は穴・ブロック・土管から十分離す。着地点には敵を置かない */
     WORLD_W = 2500; GOAL_X = 2360;
-    G(0, 780); G(870, 690); G(1650, 850);
+    G(0, 820); G(920, 700); G(1720, 780);
     PIPE(170);
     B(300, 350, 96); Q(430, 330, 'coin'); B(560, 262, 96);
-    coinRow(310, 310, 3); coinRow(575, 222, 2);
-    foe(640, 580, 720);
-    coinArc(778, 420);
-    B(950, 356, 90); Q(1120, 330, 'power');
-    coinRow(960, 316, 2);
-    foe(1200, 900, 1500);
-    coinArc(1558, 420);
-    B(1780, 356, 90); B(1960, 290, 90); Q(2150, 330, 'star');
-    coinRow(1795, 316, 2); coinRow(1975, 250, 2);
-    foe(2050, 1700, 2280);
-    B(2240, 368, 84);
-    FLAG(1250);
-    STOP(700); STOP(1500);
+    coinRow(310, 310, 3); coin(578, 222); coin(646, 222); pink(608, 214);
+    STOP(700); pink(722, 380);
+    coinArc(818, 420);
+    B(990, 356, 90); Q(1140, 330, 'power');
+    coinRow(1000, 316, 2); pink(1162, 282);
+    foe(1360, 1300, 1480);
+    FLAG(1560);
+    coinArc(1618, 420); pink(1670, 378);
+    STOP(1790);
+    // 足場の上ルートは右端から落ちて戻れる。壁ジャンプの壁は横の小足場の上（任意のごほうび・下は素通りできる）
+    B(1900, 356, 90); B(1990, 290, 90);
+    coinRow(1915, 316, 2); coin(1998, 250);
+    B(2144, 290, 50); WALL(2144, 120, 170); pink(2162, 82);
+    Q(2240, 330, 'coin');
     // 序盤にビッグベリーを直接配置（ブロック経由でなくても「大きくなる」体験ができる保険）
     items.push({x:520, y:GROUND_Y-26, w:26, h:26, vx:0, vy:0, t:1, type:'power', got:false, baseY:GROUND_Y-26, placed:true});
   } else if(n === 2){
@@ -272,49 +338,55 @@ function buildLevel(n){
     G(0, 640); G(730, 560); G(1380, 620); G(2090, 810);
     PIPE(130);
     B(280, 350, 96); Q(420, 320, 'power');
-    coinRow(290, 310, 3);
-    foe(540, 480, 590);
+    coinRow(290, 310, 3); pink(442, 272);
+    STOP(300);
+    foe(540, 495, 560);
     coinArc(638, 420);
-    B(820, 356, 90); B(990, 290, 90); Q(1160, 330, 'coin');
+    B(820, 356, 90); B(990, 290, 90); Q(940, 302, 'coin');
     coinRow(830, 316, 2); coinRow(1005, 250, 2);
-    foe(930, 760, 1240); foe(1080, 1020, 1120);
-    coinArc(1288, 420);
-    B(1470, 360, 84); B(1650, 300, 84); B(1830, 360, 84); Q(1930, 300, 'star');
-    coinRow(1485, 320, 2); coinRow(1665, 260, 2); coinRow(1845, 320, 2);
-    foe(1700, 1420, 1960);
+    foe(1100, 1020, 1170);
+    coinArc(1288, 420); pink(1330, 378);
+    B(1470, 360, 84); B(1650, 300, 84); B(1830, 360, 84); Q(1930, 300, 'power');
+    coinRow(1485, 320, 2); coinRow(1845, 320, 2); coin(1670, 258); pink(1712, 256);
+    foe(1700, 1640, 1900);
+    FLAG(1450);
     coinArc(1998, 420);
     PIPE(2150);
-    B(2180, 360, 80); B(2260, 312, 80); B(2340, 240, 110); Q(2540, 320, 'coin');
-    coinRow(2360, 200, 3); coin(2562, 278);
-    foe(2400, 2330, 2560); foe(2620, 2560, 2700);
-    FLAG(1450);
-    STOP(560); STOP(1930);
+    // 階段は上を通って右端から落ちられる。壁ジャンプの壁は横の小足場の上（任意のごほうび）
+    B(2240, 360, 80); B(2320, 300, 80); B(2400, 240, 110);
+    coin(2416, 200); coin(2492, 200);
+    B(2574, 240, 50); WALL(2574, 70, 170); pink(2592, 32);
+    STOP(2660); pink(2682, 380);
   } else {
     /* ===== 3面：火山と城（最後に大型ボス・アリーナ形式） ===== */
     WORLD_W = 3050; GOAL_X = 2920;
     G(0, 700); G(790, 620); G(1500, 690); G(2280, 770);
     PIPE(170);
     B(300, 350, 96); Q(430, 330, 'coin');
-    coinRow(310, 310, 3);
-    foe(540, 480, 650);
+    coinRow(310, 310, 3); pink(452, 282);
+    STOP(250);
+    foe(590, 520, 610);
     coinArc(698, 420);
-    B(880, 356, 90); B(1050, 290, 90); Q(1210, 330, 'power');
-    coinRow(890, 316, 2); coinRow(1065, 250, 2);
-    foe(1080, 830, 1360);
+    B(880, 356, 90); B(1050, 290, 90); Q(995, 302, 'power');
+    coinRow(890, 316, 2); coin(1065, 250); pink(1118, 248);
+    foe(1240, 1180, 1330);
     coinArc(1408, 420);
-    B(1580, 356, 90); B(1760, 290, 90); Q(1960, 330, 'star');
-    coinRow(1595, 316, 2); coinRow(1775, 250, 2); coin(1982, 288);
-    foe(1750, 1540, 2140); foe(2050, 1900, 2160);
-    coinArc(2188, 420);
+    // 足場の上ルートは右端から落ちて戻れる。壁ジャンプの壁は横の小足場の上（任意のごほうび）
+    B(1580, 356, 90); B(1760, 290, 90);
+    coinRow(1595, 316, 2); coin(1775, 250);
+    B(1894, 290, 50); WALL(1894, 120, 170); pink(1912, 82);
+    Q(1970, 330, 'power'); coin(1992, 288);
+    foe(2080, 2050, 2110);
+    coinArc(2188, 420); pink(2230, 378);
     FLAG(1600);
-    STOP(620); STOP(2120);
-    // ボスアリーナ（平地）。高台は踏みつけの助け
+    STOP(2340);
+    // ボスアリーナ（平地）。高台は踏みつけの助け＋ピンクコイン置き場
     B(2500, 318, 96);
-    coinRow(2515, 278, 2);
+    coin(2515, 278); pink(2560, 276);
     // アリーナの門：ボスを倒すまで開かない高い壁（ジャンプでは越えられない高さ）
     solids.push({x:2840, y:GROUND_Y-260, w:34, h:260, type:'gate', noWall:true});
     // オリジナルの大型ボス「マグマゴーレム」：遅い巡回パターン、踏んで3回で倒せる
-    boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, alive:true, defeated:false, deadT:0, min:2400, max:2700 };
+    boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, alive:true, defeated:false, deadT:0, min:2400, max:2744 };
     goalActive = false; // ボスを倒すまで旗は上がらない
   }
   coinMax += coinsArr.length + solids.filter(s=>s.type==='q' && s.content==='coin').length;
@@ -325,11 +397,17 @@ const P = {
   x:60, y:GROUND_Y-44, w:34, h:44, vx:0, vy:0,
   face:1, onGround:false, coyote:0, jbuf:0, squash:1, runPh:0, inv:0, dead:false,
   big:false,
-  wallT:0, wallKick:0, wallVxT:0, wallVx:0, heldStill:false, onStop:false
+  wallT:0, wallKick:0, wallVxT:0, wallVx:0, heldStill:false, onStop:false,
+  bubble:false, stallUsed:false, stallT:0, wallSliding:false, noCut:0
 };
 let lives = 3, coinTotal = 0, startTime = 0, elapsed = 0, state = 'title'; // title|play|stageclear|clear|over
 let stageNum = 1, goalT = 0;
-let combo = 0, comboT = 0, stompChain = 0, starT = 0; // コンボ／連続踏み／無敵時間
+let combo = 0, comboT = 0, stompChain = 0; // コンボ／連続踏み
+/* 制限時間（面ごと・易しめに長め）／ピンクコイン／泡復帰まわり */
+const TIME_LIMITS = [100, 120, 150];
+let stageTimeLeft = TIME_LIMITS[0], pinkStage = 0, pinkTotal = 0, totalElapsed = 0;
+let safeX = 60; // 直近で安全に立っていた地面の位置（泡復帰の戻り先）
+let bubT = 0, bubDur = 1, bubFromX = 0, bubFromY = 0, bubCause = '', bubWait = 0;
 
 function setSize(big){
   if(P.big === big) return;
@@ -342,7 +420,7 @@ function setSize(big){
 function addCombo(n, x, y){
   combo += n; comboT = 1.4;
   if(combo >= 5 && combo % 5 === 0 && x !== undefined)
-    floaters.push({x, y: y - 14, t:0, txt: combo + 'コンボ！'});
+    floaters.push({x, y: y - 14, t:0, txt: '🔥' + combo});
   updateComboPill();
 }
 function updateComboPill(){
@@ -356,9 +434,10 @@ function updateComboPill(){
 
 function resetGame(){
   stageNum = 1; coinMax = 0; checkpointX = 60;
+  pinkTotal = 0; pinkStage = 0; totalElapsed = 0; stageTimeLeft = TIME_LIMITS[0];
   buildLevel(1);
   lives = 3; coinTotal = 0; elapsed = 0; camX = 0; goalT = 0;
-  combo = 0; comboT = 0; stompChain = 0; starT = 0;
+  combo = 0; comboT = 0; stompChain = 0;
   respawn(true);
   updateHUD(); updateComboPill();
   showBanner();
@@ -366,15 +445,18 @@ function resetGame(){
 function startStage(n){
   const keepBig = P.big; // 大きい／小さいの状態は面をクリアしても次面へ引き継ぐ
   stageNum = n; checkpointX = 60;
+  pinkStage = 0; stageTimeLeft = TIME_LIMITS[n-1];
   buildLevel(n);
-  combo = 0; comboT = 0; stompChain = 0; starT = 0;
+  combo = 0; comboT = 0; stompChain = 0;
   respawn(false);
   if(keepBig) setSize(true);
   updateHUD(); updateComboPill();
   showBanner();
 }
 function respawn(full){
-  P.big = false; P.w = 34; P.h = 44; starT = 0; stompChain = 0;
+  P.big = false; P.w = 34; P.h = 44; stompChain = 0;
+  P.bubble = false; P.stallUsed = false; P.stallT = 0; P.wallSliding = false;
+  safeX = checkpointX;
   P.x = checkpointX; P.y = GROUND_Y - 46; P.vx = 0; P.vy = 0; P.dead = false; P.inv = 1.2;
   P.heldStill = false; P.wallT = 0; P.wallVxT = 0;
   camX = Math.max(0, Math.min(P.x + P.w/2 - VW*.38, Math.max(0, WORLD_W - VW)));
@@ -393,8 +475,10 @@ function updateHUD(){
   document.getElementById('coinCount').textContent = '× ' + coinTotal;
   document.getElementById('lifePill').textContent = '❤️'.repeat(Math.max(lives,0)) + '🖤'.repeat(Math.max(3-lives,0));
   document.getElementById('stagePill').textContent = stageNum + '面';
-  const s = Math.max(0, Math.floor(elapsed));
-  document.getElementById('timeLabel').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  // 制限時間のカウントダウン表示（残り15秒で赤く警告）
+  const tl = Math.max(0, Math.ceil(stageTimeLeft));
+  document.getElementById('timeLabel').textContent = Math.floor(tl/60) + ':' + String(tl%60).padStart(2,'0');
+  document.getElementById('timePill').classList.toggle('warn', state === 'play' && tl <= 15);
 }
 
 /* ---------- 入力：ジャンプだけ（ボタン／画面タップ／キー） ---------- */
@@ -439,7 +523,7 @@ window.addEventListener('keyup', e=>{ const k = KEYMAP[e.code]; if(k){ jumpSrc.k
 /* ---------- 物理 ---------- */
 function overlaps(a,b){ return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
 
-const RUN = 228, STAR_RUN = 308, GRAV = 1500;
+const RUN = 228, GRAV = 1500;
 
 function stepPlayer(dt){
   // 横移動：オートラン（無敵中はもっと速く）。壁ジャンプ直後だけ少しだけ逆方向へ跳ねる
@@ -449,7 +533,7 @@ function stepPlayer(dt){
     P.vx = 0; P.face = 1; // 止まれるブロックの上ではタップするまで停止
   } else {
     P.heldStill = false;
-    P.vx = starT > 0 ? STAR_RUN : RUN;
+    P.vx = RUN;
     P.face = 1;
   }
   P.wallT = Math.max(0, P.wallT - dt);
@@ -458,31 +542,49 @@ function stepPlayer(dt){
   P.coyote = P.onGround ? 0.1 : Math.max(0, P.coyote - dt);
 
   if(P.jbuf > 0 && P.coyote > 0){
-    P.vy = -660; P.jbuf = 0; P.coyote = 0; P.squash = 1.25; sJump();
+    P.vy = -660; P.jbuf = 0; P.coyote = 0; P.squash = 1.25; P.stallUsed = false; sJump();
     puff(P.x+P.w/2, P.y+P.h, 5);
   } else if(P.jbuf > 0 && P.wallT > 0 && !P.onGround){
     // 壁ジャンプ：空中で壁に触れている間にタップすると、壁を蹴って跳べる
     P.vy = -640; P.jbuf = 0; P.wallT = 0;
     P.wallVxT = 0.24; P.wallVx = P.wallKick || -215;
-    P.squash = 1.2; sJump();
+    P.squash = 1.2; P.stallUsed = false; P.noCut = 0.28; sJump();
     puff(P.x + (P.wallVx < 0 ? P.w : 0), P.y + P.h/2, 6);
+  } else if(P.jbuf > 0 && !P.onGround && !P.stallUsed && P.vy > -120){
+    // 空中ストール：空中でもう一度タップすると回転して滞空が延びる（落下の立て直し用・1回の空中で1回まで）
+    P.stallUsed = true; P.stallT = 0.38; P.jbuf = 0;
+    P.vy = Math.min(P.vy, -30); sPop();
+    puff(P.x + P.w/2, P.y + P.h/2, 5);
   }
-  // 可変ジャンプ：離すと上昇カット（長押しで高く跳べる）
-  if(!keys.jump && P.vy < -250) P.vy = -250;
-  P.vy = Math.min(P.vy + GRAV*dt, 880);
+  // 可変ジャンプ：離すと上昇カット（長押しで高く跳べる）。ただし壁ジャンプ直後だけはカットしない（タップでも一定の高さまで蹴れる）
+  if(P.noCut > 0) P.noCut -= dt;
+  if(!keys.jump && P.vy < -250 && P.stallT <= 0 && P.noCut <= 0) P.vy = -250;
+  if(P.stallT > 0){
+    // ストール中は重力がほぼ止まり、ふわりと滞空する
+    P.stallT -= dt;
+    P.vy += GRAV * 0.1 * dt;
+    if(P.vy > 40) P.vy = 40;
+  } else {
+    P.vy = Math.min(P.vy + GRAV*dt, 880);
+    // 壁ずり：壁に張り付いている間はゆっくり滑り落ちる（タップの猶予を長くして初心者でも壁ジャンプしやすく）
+    if(P.wallSliding) P.vy = Math.min(P.vy, 130);
+  }
 
   const wasGround = P.onGround, prevVy = P.vy;
   // X移動＆衝突（壁に当たっても走る姿勢のまま。詰む壁は置かない設計）
   P.x += P.vx * dt;
+  let wallContact = false;
   for(const s of solids){
     if(overlaps(P,s)){
       // 小さい段差（42pxまで）は自動で乗り越える（引っかかって理不尽に止まらない）
       const step = (P.y + P.h) - s.y;
       if(P.vy >= -40 && step > 0 && step <= 42){ P.y = s.y - P.h; P.vy = Math.max(P.vy, 0); continue; }
-      if(P.vx > 0){ P.x = s.x - P.w; if(!P.onGround && !s.noWall){ P.wallT = .14; P.wallKick = -215; } }
-      else if(P.vx < 0){ P.x = s.x + s.w; if(!P.onGround && !s.noWall){ P.wallT = .14; P.wallKick = 215; } }
+      if(P.vx > 0){ P.x = s.x - P.w; if(!P.onGround && !s.noWall){ P.wallT = .14; P.wallKick = -215; wallContact = true; } }
+      else if(P.vx < 0){ P.x = s.x + s.w; if(!P.onGround && !s.noWall){ P.wallT = .14; P.wallKick = 215; wallContact = true; } }
     }
   }
+  P.wallSliding = wallContact && P.vy >= 0;
+  if(P.wallSliding && Math.random() < dt * 18) puff(P.x + (P.wallKick < 0 ? P.w : 0), P.y + P.h - 6, 1);
   P.x = Math.max(0, Math.min(P.x, WORLD_W - P.w));
   // Y移動＆衝突
   P.y += P.vy * dt;
@@ -503,22 +605,21 @@ function stepPlayer(dt){
   // 止まれるブロックに乗ったら、タップするまでその場で停止
   if(P.onGround && P.onStop && !P.heldStill){
     P.heldStill = true;
-    floaters.push({x:P.x+P.w/2, y:P.y-14, t:0, txt:'ストップ！タップでジャンプ'});
+    floaters.push({x:P.x+P.w/2, y:P.y-14, t:0, txt:'⏸'});
   }
   if(P.onGround && !P.onStop) P.heldStill = false;
   if(P.onGround && !wasGround){ // 着地
-    P.squash = 0.72; stompChain = 0;
+    P.squash = 0.72; stompChain = 0; P.stallUsed = false;
     if(prevVy > 420) puff(P.x+P.w/2, P.y+P.h, 7);
   }
+  // 安全地点の記録：地面の上に立っている間、泡復帰の戻り先を少しずつ更新する
+  if(P.onGround && Math.abs(P.y + P.h - GROUND_Y) < 2) safeX = Math.max(30, P.x - 8);
   P.squash += (1 - P.squash) * Math.min(1, dt*14);
   P.runPh += P.vx * dt * 0.055;
-  // 走行中は足元から土ぼこり（スピード感）。無敵中はキラキラも追加
-  if(P.onGround && Math.random() < dt * (starT > 0 ? 16 : 11))
+  // 走行中は足元から土ぼこり（スピード感）
+  if(P.onGround && Math.random() < dt * 11)
     puff(P.x + P.w/2 - 14, P.y + P.h, 1);
-  if(starT > 0 && Math.random() < dt*22)
-    particles.push({x:P.x + Math.random()*P.w, y:P.y + Math.random()*P.h, vx:-60-Math.random()*60, vy:(Math.random()-.5)*40, t:0, life:.4, r:2.5+Math.random()*2, col:'255,225,90', grav:0});
   if(P.inv > 0) P.inv -= dt;
-  if(starT > 0) starT -= dt;
 
   // 穴落下（画面下端より少し落ちたら。見えない時間が長くならないよう早めに判定）
   if(P.y > GROUND_Y + 150) hurt(true);
@@ -529,20 +630,25 @@ function stepPlayer(dt){
     const dx = (P.x+P.w/2)-(c.x), dy = (P.y+P.h/2)-(c.y);
     if(dx*dx + dy*dy < 36*36){ c.got = true; coinTotal++; addCombo(1, c.x, c.y); sCoin(); sparkle(c.x, c.y); updateHUD(); }
   }
+  // ピンクコイン（各面5枚・取っても通常コインとは別カウント）
+  for(const c of pinks){
+    if(c.got) continue;
+    const dx = (P.x+P.w/2)-(c.x), dy = (P.y+P.h/2)-(c.y);
+    if(dx*dx + dy*dy < 38*38){
+      c.got = true; pinkStage++; pinkTotal++; sPink();
+      floaters.push({x:c.x, y:c.y-14, t:0, txt:'💗 ' + pinkStage + '/5'});
+      for(let i=0;i<10;i++){ const a = i/10*6.283; particles.push({x:c.x, y:c.y, vx:Math.cos(a)*120, vy:Math.sin(a)*120-20, t:0, life:.4, r:2.6, col:'255,130,180', grav:50}); }
+    }
+  }
   // アイテム取得
   for(const it of items){
     if(it.got) continue; // 出現直後から取得可能（取り逃がし防止のため時間ガードは廃止）
     if(overlaps(P, it)){
       it.got = true;
-      if(it.type === 'power'){
-        if(P.big){ coinTotal += 2; floaters.push({x:it.x+13, y:it.y-8, t:0, txt:'+2'}); sCoin(); }
-        else { setSize(true); sPower(); floaters.push({x:it.x+13, y:it.y-10, t:0, txt:'おおきくなった！'}); }
-        sparkle(it.x+13, it.y+13);
-      } else { // star：ほしあめ
-        starT = 8; sStar();
-        floaters.push({x:it.x+13, y:it.y-10, t:0, txt:'むてき！'});
-        sparkle(it.x+13, it.y+13);
-      }
+      // アイテムはビッグベリーのみ：取ると大きくなり、大きいときに取るとコイン+2
+      if(P.big){ coinTotal += 2; floaters.push({x:it.x+13, y:it.y-8, t:0, txt:'+2'}); sCoin(); }
+      else { setSize(true); sPower(); floaters.push({x:it.x+13, y:it.y-10, t:0, txt:'⬆'}); }
+      sparkle(it.x+13, it.y+13);
       updateHUD();
     }
   }
@@ -552,13 +658,7 @@ function stepPlayer(dt){
     if(!e.alive) continue;
     if(overlaps(P, e)){
       const stomp = P.vy > 60 && (P.y + P.h - e.y) < 26;
-      if(starT > 0 && !stomp){
-        // 無敵中は体当たりで倒せる
-        e.alive = false; e.squish = 1; sStomp();
-        addCombo(1, e.x+18, e.y);
-        puff(e.x+e.w/2, e.y+e.h/2, 10); sparkle(e.x+e.w/2, e.y+e.h/2);
-        floaters.push({x:e.x+18, y:e.y-8, t:0, txt:'200'});
-      } else if(stomp){
+      if(stomp){
         e.alive = false; e.squish = 1; stompChain++;
         // 踏みつけの跳ね返りは大きめ。連続踏みでさらに高く＆コンボ
         P.vy = keys.jump ? -660 : -(470 + Math.min(stompChain,4)*45);
@@ -580,7 +680,7 @@ function stepPlayer(dt){
     if(!f.taken && P.x + P.w >= f.x){
       f.taken = true; checkpointX = f.x;
       sItem(); sparkle(f.x, GROUND_Y - 90);
-      floaters.push({x:f.x, y:GROUND_Y - 122, t:0, txt:'中間ポイント！'});
+      floaters.push({x:f.x, y:GROUND_Y - 122, t:0, txt:'🚩'});
     }
   }
   // 3面：ボス前まで来たらチェックポイント（やられてもアリーナ入口から再開）
@@ -593,13 +693,11 @@ function stepPlayer(dt){
         boss.hp--; boss.inv = 1.0; shake = 9;
         P.vy = keys.jump ? -660 : -470; sStomp();
         puff(boss.x + boss.w/2, boss.y + 10, 12);
-        floaters.push({x:boss.x + boss.w/2, y:boss.y - 12, t:0, txt: boss.hp > 0 ? 'あと' + boss.hp + 'かい！' : 'やった！'});
+        floaters.push({x:boss.x + boss.w/2, y:boss.y - 12, t:0, txt:'💥'});
         if(boss.hp <= 0) defeatBoss();
       } else {
         P.vy = -470; // ボスの無敵時間中はノーダメージで跳ね返るだけ
       }
-    } else if(starT > 0){
-      // 無敵中はボスに当たっても平気（ダメージは踏みつけのみ）
     } else if(P.inv <= 0){
       if(P.big) shrink(); else hurt(false);
     }
@@ -612,7 +710,7 @@ function stepPlayer(dt){
 /* アイテムブロックを下から叩いたとき */
 function hitBlock(s){
   s.used = true; s.bounce = 1;
-  if(s.content === 'power' || s.content === 'star'){
+  if(s.content === 'power'){
     items.push({x:s.x + 9, y:s.y - 26, w:26, h:26, vx:0, vy:0, t:0, type:s.content, got:false, baseY:s.y - 26});
     sItem();
   } else {
@@ -625,16 +723,58 @@ function hitBlock(s){
 function shrink(){
   setSize(false); P.inv = 2.0; sShrink(); shake = 6;
   puff(P.x+P.w/2, P.y+P.h/2, 8);
-  floaters.push({x:P.x+P.w/2, y:P.y-10, t:0, txt:'ちいさくなった…'});
+  floaters.push({x:P.x+P.w/2, y:P.y-10, t:0, txt:'⬇'});
 }
+/* ミス＝即リスポーンではなく、泡（シャボン玉）に包まれて直前の安全地点まで戻る。
+   タップで泡を割って再スタート。旗（中間ポイント）は面の再開地点として別に残る */
 function hurt(fell){
-  if(P.dead) return;
-  P.dead = true; lives--; sHurt(); shake = 10; updateHUD();
+  if(P.dead || P.bubble) return;
+  lives--; sHurt(); shake = 10; updateHUD();
   if(lives <= 0){
-    state = 'over';
+    P.dead = true; state = 'over';
     setTimeout(()=> document.getElementById('overOverlay').classList.remove('hidden'), 500);
   } else {
-    setTimeout(()=> respawn(false), fell ? 350 : 650);
+    startBubble(fell ? 'fall' : 'hit');
+  }
+}
+function startBubble(cause){
+  P.bubble = true; P.dead = false; bubCause = cause;
+  bubT = 0; bubWait = 0; jumpPressedEdge = false;
+  bubFromX = P.x; bubFromY = Math.min(P.y, GROUND_Y + 10);
+  const d = Math.abs(safeX - bubFromX);
+  bubDur = Math.max(.9, Math.min(2.2, d / 300));
+  P.vx = 0; P.vy = 0; P.heldStill = false;
+  combo = 0; comboT = 0; updateComboPill();
+}
+function popBubble(){
+  P.bubble = false; jumpPressedEdge = false; P.jbuf = 0;
+  P.x = safeX; P.y = GROUND_Y - P.h; P.vx = 0; P.vy = 0; P.inv = 1.6;
+  P.stallUsed = false; P.stallT = 0;
+  if(bubCause === 'time') stageTimeLeft = TIME_LIMITS[stageNum-1]; // 時間切れのときだけタイマーを戻す
+  sPop(); sparkle(P.x + P.w/2, P.y + P.h/2);
+}
+function stepBubble(dt){
+  bubT += dt;
+  const t = Math.min(bubT / bubDur, 1);
+  const e = t*t*(3 - 2*t);
+  const hoverY = GROUND_Y - P.h - 118;
+  P.x = bubFromX + (safeX - bubFromX) * e;
+  P.y = bubFromY + (hoverY - bubFromY) * e - Math.sin(t * Math.PI) * 40;
+  if(t >= 1){
+    P.y = hoverY + Math.sin(performance.now()/280) * 5; // 安全地点の上でふわりと待つ
+    bubWait += dt;
+    if(bubWait > 2.5) popBubble(); // 押し忘れても自動で再開
+  }
+  if(jumpPressedEdge && bubT > .45){ jumpPressedEdge = false; popBubble(); }
+}
+function timeUp(){
+  if(P.bubble || P.dead || state !== 'play') return;
+  lives--; sHurt(); shake = 10; updateHUD();
+  if(lives <= 0){
+    P.dead = true; state = 'over';
+    setTimeout(()=> document.getElementById('overOverlay').classList.remove('hidden'), 500);
+  } else {
+    startBubble('time');
   }
 }
 /* アイテムの動き：ブロックからせり出して、ポコの方へころころ進む
@@ -671,8 +811,11 @@ function stepItems(dt){
 function stageClear(){
   state = 'stageclear'; sClear(); confetti(); firework();
   document.getElementById('stageTitle').textContent = 'ステージ' + stageNum + ' クリア！';
-  document.getElementById('stageNext').textContent = 'つぎは ステージ' + (stageNum+1) + '「' + THEMES[stageNum].name + '」だよ';
-  document.getElementById('stageHeal').textContent = lives < 3 ? 'ライフが1つ かいふくするよ ❤️' : 'ライフは まんたんだよ ❤️';
+  let dots = '';
+  for(let i=0;i<5;i++) dots += '<span style="color:' + (i < pinkStage ? '#ff6fa5' : '#ccd6dd') + '">●</span>';
+  document.getElementById('stagePink').innerHTML = dots;
+  document.getElementById('stageNext').textContent = 'つぎ ▶ ステージ' + (stageNum+1);
+  document.getElementById('stageHeal').textContent = lives < 3 ? '❤️ +1' : '❤️❤️❤️';
   setTimeout(()=> document.getElementById('stageOverlay').classList.remove('hidden'), 800);
 }
 function gameClear(){
@@ -681,20 +824,19 @@ function gameClear(){
   const ratio = coinMax > 0 ? coinTotal / coinMax : 0;
   const starN = ratio >= .7 ? 3 : ratio >= .45 ? 2 : 1;
   document.getElementById('clearStars').textContent = '★'.repeat(starN) + '☆'.repeat(3 - starN);
-  document.getElementById('clearStats').textContent = 'コイン ' + coinTotal + 'まい ・ タイム ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  document.getElementById('clearStats').textContent = 'コイン ' + coinTotal + 'まい ・ 🩷 ' + pinkTotal + '/15 ・ タイム ' + Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
   setTimeout(()=> document.getElementById('clearOverlay').classList.remove('hidden'), 900);
 }
 function defeatBoss(){
   boss.alive = false; boss.defeated = true; boss.deadT = 0;
   goalActive = true; shake = 14; sClear();
   puff(boss.x + boss.w/2, boss.y + boss.h/2, 26);
-  floaters.push({x:boss.x + boss.w/2, y:boss.y - 30, t:0, txt:'ボスを たおした！'});
+  floaters.push({x:boss.x + boss.w/2, y:boss.y - 30, t:0, txt:'🎉'});
   // アリーナの門が開く
   const gate = solids.find(s=>s.type==='gate');
   if(gate){
     puff(gate.x + gate.w/2, GROUND_Y - 60, 22);
     solids = solids.filter(s=>s.type!=='gate');
-    floaters.push({x:gate.x + gate.w/2, y:GROUND_Y - 190, t:0, txt:'モンが ひらいた！'});
   }
 }
 
@@ -765,16 +907,6 @@ function draw(){
       ctx.beginPath(); ctx.arc(x, y, 2 + (i%3), 0, 7); ctx.fill();
     }
   }
-  // 無敵中はスピード線で疾走感を足す
-  if(starT > 0 && state === 'play'){
-    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    const tt = performance.now()/16;
-    for(let i=0;i<7;i++){
-      const y = 90 + ((i*97) % Math.max(VH-160, 120));
-      const x = VW - ((tt * (6 + (i%3)*2) + i*211) % (VW + 190)) + 60;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 52 + (i%3)*22, y); ctx.stroke();
-    }
-  }
   ctx.save();
   ctx.translate(-camX + (shake? (Math.random()-.5)*shake : 0), viewOffY + (shake? (Math.random()-.5)*shake*.6 : 0));
   // 遠景（草原の丘／洞窟の岩山／火山）
@@ -837,6 +969,23 @@ function draw(){
       ctx.strokeRect(s.x, s.y+16, s.w, s.h-16);
       ctx.fillStyle = '#ffb52e';
       ctx.beginPath(); ctx.arc(s.x + s.w/2, s.y + s.h/2, 5, 0, 7); ctx.fill();
+    } else if(s.type === 'wall'){
+      // 壁ジャンプ用の壁：レンガ＋ツタ＋白い上矢印で「登れる壁」と見た目で分かる
+      ctx.fillStyle = '#8d6e57'; ctx.fillRect(s.x, s.y, s.w, s.h);
+      ctx.fillStyle = 'rgba(0,0,0,.18)';
+      for(let by2 = s.y + 16; by2 < s.y + s.h; by2 += 16) ctx.fillRect(s.x, by2, s.w, 2.5);
+      ctx.fillRect(s.x + s.w/2 - 1, s.y, 2.5, s.h);
+      ctx.fillStyle = '#4e9b3a';
+      for(let vy2 = s.y + 12; vy2 < s.y + s.h - 6; vy2 += 22){
+        ctx.beginPath(); ctx.ellipse(s.x + 6, vy2, 5, 3.4, .6, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(s.x + s.w - 6, vy2 + 11, 5, 3.4, -.6, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.88)';
+      for(let ay = s.y + 26; ay < s.y + s.h - 8; ay += 44){
+        ctx.beginPath(); ctx.moveTo(s.x + s.w/2, ay - 8); ctx.lineTo(s.x + s.w/2 + 7, ay + 4); ctx.lineTo(s.x + s.w/2 - 7, ay + 4); ctx.closePath(); ctx.fill();
+      }
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#22303e'; ctx.strokeRect(s.x, s.y, s.w, s.h);
+      ctx.fillStyle = '#6fbf4d'; ctx.fillRect(s.x - 2, s.y - 5, s.w + 4, 7);
     } else if(s.type === 'stop'){
       // 止まれるブロック（青）：乗るとタップまで停止する
       ctx.fillStyle = '#3f7fbf'; rr(s.x, s.y, s.w, s.h, 7); ctx.fill();
@@ -906,6 +1055,19 @@ function draw(){
     ctx.fillStyle = '#fff3a6'; ctx.beginPath(); ctx.arc(0,0,6.5,0,7); ctx.fill();
     ctx.restore();
   }
+  // ピンクコイン（各面5枚）
+  for(const c of pinks){
+    if(c.got || c.x < camX-40 || c.x > camX+VW+40) continue;
+    const bob = Math.sin(performance.now()/300 + c.ph)*3;
+    const sq = Math.abs(Math.cos(performance.now()/280 + c.ph));
+    ctx.save(); ctx.translate(c.x, c.y + bob); ctx.scale(.35 + .65*sq, 1);
+    ctx.fillStyle = '#ff8fc0'; ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#d14e8e'; ctx.stroke();
+    ctx.fillStyle = '#ffd3e6'; ctx.beginPath(); ctx.arc(0,0,6.5,0,7); ctx.fill();
+    ctx.fillStyle = '#e2548e'; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('♥', 0, .5);
+    ctx.restore();
+  }
   drawItems();
   // 敵（むらさきスライム）
   for(const e of enemies){
@@ -958,42 +1120,22 @@ function draw(){
   ctx.restore();
 }
 
-/* アイテムの描画：ビッグベリー（取ると大きくなる実）／ほしあめ（無敵） */
+/* アイテムの描画：ビッグベリー（取ると大きくなる実） */
 function drawItems(){
   for(const it of items){
     if(it.x < camX-40 || it.x > camX+VW+40) continue;
     const cx = it.x + 13, cy = it.y + 13;
     ctx.save(); ctx.translate(cx, cy);
-    if(it.type === 'power'){
-      // ビッグベリー：大きな赤い実＋葉っぱ
-      ctx.fillStyle = '#e23b3b';
-      ctx.beginPath(); ctx.arc(0, 2, 12.5, 0, 7); ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#8f1f1f'; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.55)';
-      ctx.beginPath(); ctx.arc(-4.5, -2, 4, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(0, -9); ctx.quadraticCurveTo(1, -13, 4, -14); ctx.stroke();
-      ctx.fillStyle = '#57a639';
-      ctx.beginPath(); ctx.ellipse(6, -12, 6, 3.2, -.5, 0, 7); ctx.fill();
-    } else {
-      // ほしあめ：星型のあめ＋包み紙のひねり
-      const tw = Math.sin(performance.now()/150)*2;
-      ctx.fillStyle = '#ffd23e';
-      ctx.beginPath(); ctx.moveTo(-13, 2 + tw*.3); ctx.lineTo(-19, -3); ctx.lineTo(-13, -6); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(13, 2 - tw*.3); ctx.lineTo(19, -3); ctx.lineTo(13, -6); ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      for(let i=0;i<5;i++){
-        const a = -Math.PI/2 + i*1.2566, a2 = a + .6283;
-        ctx.lineTo(Math.cos(a)*12, Math.sin(a)*12);
-        ctx.lineTo(Math.cos(a2)*5.4, Math.sin(a2)*5.4);
-      }
-      ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#b97e06'; ctx.stroke();
-      ctx.fillStyle = '#22303e';
-      ctx.beginPath(); ctx.arc(-3.4, -1, 1.6, 0, 7); ctx.arc(3.4, -1, 1.6, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#22303e'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 1.6, 3, .15*Math.PI, .85*Math.PI); ctx.stroke();
-    }
+    // ビッグベリー：大きな赤い実＋葉っぱ（アイテムはこれだけ）
+    ctx.fillStyle = '#e23b3b';
+    ctx.beginPath(); ctx.arc(0, 2, 12.5, 0, 7); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#8f1f1f'; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.beginPath(); ctx.arc(-4.5, -2, 4, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, -9); ctx.quadraticCurveTo(1, -13, 4, -14); ctx.stroke();
+    ctx.fillStyle = '#57a639';
+    ctx.beginPath(); ctx.ellipse(6, -12, 6, 3.2, -.5, 0, 7); ctx.fill();
     ctx.restore();
   }
 }
@@ -1054,20 +1196,17 @@ function drawBoss(){
 
 function drawPlayer(){
   if(P.dead) return;
-  if(P.inv > 0 && state==='play' && Math.floor(performance.now()/90)%2===0) return; // 無敵点滅
+  if(P.inv > 0 && state==='play' && !P.bubble && Math.floor(performance.now()/90)%2===0) return; // 無敵点滅
   const cx = P.x + P.w/2, feet = P.y + P.h;
   let sq = P.squash;
   if(!P.onGround) sq *= 1 + Math.min(Math.abs(P.vy)/4200, .13); // 空中はタテに伸びてジャンプ感を出す
   const celebrate = state==='clear' ? -Math.abs(Math.sin(performance.now()/170))*13 : 0;
   const bs = P.big ? 1.26 : 1; // パワーアップでひと回り大きく
   ctx.save(); ctx.translate(cx, feet + celebrate);
-  // 無敵中はにじ色のオーラ
-  if(starT > 0){
-    const hue = (performance.now()/4) % 360;
-    ctx.fillStyle = 'hsla(' + hue + ',95%,62%,.4)';
-    ctx.beginPath(); ctx.arc(0, -30*bs, 40*bs, 0, 7); ctx.fill();
-    ctx.fillStyle = 'hsla(' + ((hue+70)%360) + ',95%,70%,.3)';
-    ctx.beginPath(); ctx.arc(0, -30*bs, 50*bs, 0, 7); ctx.fill();
+  // 空中ストール中は1回転して見せる
+  if(P.stallT > 0){
+    const pr = 1 - P.stallT / .38;
+    ctx.translate(0, -30*bs); ctx.rotate(pr * Math.PI * 2); ctx.translate(0, 30*bs);
   }
   ctx.scale(P.face * bs, bs); ctx.scale(1/Math.sqrt(sq), sq);
   const run = P.onGround && Math.abs(P.vx) > 30;
@@ -1110,6 +1249,20 @@ function drawPlayer(){
   ctx.strokeStyle = '#22303e'; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.arc(7, -38.5, 3.4, .1*Math.PI, .8*Math.PI); ctx.stroke();
   ctx.restore();
+  // 泡復帰中：シャボン玉に包まれて安全地点へ戻る。到着後はタップ合図のリング
+  if(P.bubble){
+    const r = P.h * .98, cy2 = P.y + P.h/2;
+    ctx.beginPath(); ctx.arc(cx, cy2, r, 0, 7);
+    ctx.fillStyle = 'rgba(170,225,255,.32)'; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx - r*.35, cy2 - r*.38, r*.22, 0, 7);
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill();
+    if(bubT >= bubDur){
+      const pr = (performance.now()/600) % 1;
+      ctx.beginPath(); ctx.arc(cx, cy2, r + 4 + pr*14, 0, 7);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.7*(1-pr)) + ')'; ctx.lineWidth = 3; ctx.stroke();
+    }
+  }
 }
 
 /* ---------- メインループ ---------- */
@@ -1123,30 +1276,39 @@ function loop(now){
   if(Math.abs(cr.width - lastRectW) > .5 || Math.abs(cr.height - lastRectH) > .5) resize();
   // 描画は常に論理座標へスケール
   ctx.setTransform(canvas.width / VW, 0, 0, canvas.width / VW, 0, 0);
+  updateBgm();
 
   if(state === 'play'){
-    elapsed = Math.max(0, (performance.now() - startTime)/1000);
-    stepPlayer(dt);
-    stepItems(dt);
-    if(comboT > 0){ comboT -= dt; if(comboT <= 0){ combo = 0; updateComboPill(); } }
-    for(const e of enemies){
-      if(!e.alive) continue;
-      e.x += e.vx * 62 * dt; // 巡回（約62px/秒）
-      if(e.x < e.min){ e.x = e.min; e.vx = Math.abs(e.vx); }
-      if(e.x > e.max){ e.x = e.max; e.vx = -Math.abs(e.vx); }
-    }
-    // ボス：ゆっくり往復＋ときどき立ち止まる、単純なパターン
-    if(boss){
-      if(boss.inv > 0) boss.inv -= dt;
-      if(boss.defeated && boss.deadT < 1.2) boss.deadT += dt;
-      if(boss.alive){
-        boss.t += dt;
-        if(boss.pause > 0){ boss.pause -= dt; }
-        else {
-          boss.x += boss.dir * 20 * dt; // 約20px/秒とかなり遅め（弱体化）
-          if(boss.x < boss.min){ boss.x = boss.min; boss.dir = 1; boss.pause = 1.4; }
-          if(boss.x > boss.max){ boss.x = boss.max; boss.dir = -1; boss.pause = 1.4; }
-          if(boss.t > 2.4){ boss.t = 0; boss.pause = 1.5; } // こまめに長く立ち止まる（踏むチャンスを増やす）
+    if(P.bubble){
+      stepBubble(dt); // 泡の中ではタイマーも敵も止まる
+    } else {
+      totalElapsed += dt; elapsed = totalElapsed;
+      stageTimeLeft -= dt;
+      if(stageTimeLeft <= 0){ stageTimeLeft = 0; timeUp(); }
+      if(!P.bubble && state === 'play'){
+        stepPlayer(dt);
+        stepItems(dt);
+        if(comboT > 0){ comboT -= dt; if(comboT <= 0){ combo = 0; updateComboPill(); } }
+        for(const e of enemies){
+          if(!e.alive) continue;
+          e.x += e.vx * 62 * dt; // 巡回（約62px/秒）
+          if(e.x < e.min){ e.x = e.min; e.vx = Math.abs(e.vx); }
+          if(e.x > e.max){ e.x = e.max; e.vx = -Math.abs(e.vx); }
+        }
+        // ボス：ゆっくり往復＋ときどき立ち止まる、単純なパターン
+        if(boss){
+          if(boss.inv > 0) boss.inv -= dt;
+          if(boss.defeated && boss.deadT < 1.2) boss.deadT += dt;
+          if(boss.alive){
+            boss.t += dt;
+            if(boss.pause > 0){ boss.pause -= dt; }
+            else {
+              boss.x += boss.dir * 20 * dt; // 約20px/秒とかなり遅め（弱体化）
+              if(boss.x < boss.min){ boss.x = boss.min; boss.dir = 1; boss.pause = 1.4; }
+              if(boss.x > boss.max){ boss.x = boss.max; boss.dir = -1; boss.pause = 1.4; }
+              if(boss.t > 2.4){ boss.t = 0; boss.pause = 1.5; } // こまめに長く立ち止まる（踏むチャンスを増やす）
+            }
+          }
         }
       }
     }
