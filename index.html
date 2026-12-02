@@ -2,13 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
 <title>ブブブの冒険 — オートランアクション</title>
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1a2a3a;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1a2a3a;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none}
   button{min-height:2rem}
   #wrap{height:100%;height:100dvh;display:flex;flex-direction:column;background:#0e1c2c}
   /* HUD */
@@ -143,6 +143,24 @@
 
 <script>
 "use strict";
+/* ============ ズーム防止：ダブルタップ／ピンチで画面が拡大して戻せなくなるバグ対策 ============
+   viewportの user-scalable=no は iOS Safari が無視するため、CSSの touch-action:none（全要素）と
+   ここのJS（gesture系イベント・短間隔の2回目タップ・2本指操作・Ctrl+ホイール）の両方で止める。
+   ジャンプは pointerdown で処理しているので、2回目タップの click を止めても操作には影響しない */
+document.addEventListener('gesturestart', e=>e.preventDefault());
+document.addEventListener('gesturechange', e=>e.preventDefault());
+document.addEventListener('gestureend', e=>e.preventDefault());
+document.addEventListener('dblclick', e=>e.preventDefault(), {passive:false});
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e=>{
+  const now = performance.now();
+  if(now - lastTouchEnd <= 350) e.preventDefault(); // ダブルタップとみなしてズーム（と2回目のclick）を止める
+  lastTouchEnd = now;
+}, {passive:false});
+document.addEventListener('touchstart', e=>{ if(e.touches.length > 1) e.preventDefault(); }, {passive:false});
+document.addEventListener('touchmove', e=>{ if(e.touches.length > 1) e.preventDefault(); }, {passive:false});
+window.addEventListener('wheel', e=>{ if(e.ctrlKey) e.preventDefault(); }, {passive:false});
+
 /* ============ ブブブの冒険 — オートラン＋ジャンプだけのアクション ============ */
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
