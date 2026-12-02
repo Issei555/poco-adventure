@@ -397,7 +397,7 @@ function buildLevel(n){
     arenaExitGate = {x:ARENA_EXIT_X, y:GROUND_Y-400, w:40, h:400, type:'gate', noWall:true};
     solids.push(arenaExitGate);
     // オリジナルの大型ボス「マグマゴーレム」：プレイヤーを追尾する（下のループ参照）、踏んで3回で倒せる
-    boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, alive:true, defeated:false, deadT:0, min:2428, max:2744 };
+    boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:1.4, inv:0, alive:true, defeated:false, deadT:0, min:2428, max:2744 };
     goalActive = false; // ボスを倒すまで旗は上がらない
   }
   coinMax += coinsArr.length + solids.filter(s=>s.type==='q' && s.content==='coin').length;
@@ -549,7 +549,7 @@ function lockArena(){
 function resetBossFight(){
   if(!boss || boss.defeated) return;
   boss.hp = 3; boss.x = 2620; boss.y = GROUND_Y - boss.h;
-  boss.dir = -1; boss.t = 0; boss.pause = 0; boss.inv = 0; boss.alive = true;
+  boss.dir = -1; boss.t = 0; boss.pause = 1.4; boss.inv = 0; boss.alive = true;
   goalActive = false;
   if(arenaEntryGate){ solids = solids.filter(s=>s!==arenaEntryGate); arenaEntryGate = null; }
   arenaLocked = false;
@@ -735,21 +735,36 @@ function stepPlayer(dt){
   }
   // 3面：ボス前まで来たらチェックポイント（やられてもアリーナ入口から再開）
   if(stageNum === 3 && P.x > 2300) checkpointX = 2300;
-  // ボスとの当たり判定（踏むとダメージ、横から当たるとこちらがダメージ）
-  if(boss && boss.alive && overlaps(P, boss)){
-    const stomp = P.vy > 0 && (P.y + P.h - boss.y) < 54; // 踏みつけ判定は広め（初心者でも当てやすい）
-    if(stomp){
+  // ボスとの当たり判定（踏むとダメージ、横から当たっても理不尽に即死しない）
+  if(boss && boss.alive){
+    // 踏みつけ判定はさらに広く：ボスの左右28px外まで＆頭の72px下までを「踏んだ」扱いにする。
+    // 少し横にずれていても当たるので、初心者でも狙いが付けやすい
+    const stompBox = { x: boss.x - 28, y: boss.y - 10, w: boss.w + 56, h: 82 };
+    const fallingOnTop = P.vy > -20 && overlaps(P, stompBox) && (P.y + P.h - boss.y) < 72;
+    if(fallingOnTop){
       if(boss.inv <= 0){
-        boss.hp--; boss.inv = 1.0; shake = 9;
-        P.vy = keys.jump ? -660 : -470; sStomp();
+        boss.hp--; boss.inv = 0.7; shake = 9;
+        // 踏むたびにボスが長くひるむ（踏むほど長く止まる）＝止まっている間に次を踏むのが勝ち筋
+        boss.pause = 2.2 + (3 - boss.hp) * 0.6; boss.t = 0;
+        // 跳ね返りは大きめにして、そのまま次の踏みつけにつなげやすくする
+        P.vy = keys.jump ? -700 : -620; P.y = boss.y - P.h - 2; sStomp();
         puff(boss.x + boss.w/2, boss.y + 10, 12);
         floaters.push({x:boss.x + boss.w/2, y:boss.y - 12, t:0, txt:'💥'});
         if(boss.hp <= 0) defeatBoss();
       } else {
-        P.vy = -470; // ボスの無敵時間中はノーダメージで跳ね返るだけ
+        P.vy = -620; P.y = boss.y - P.h - 2; // ボスの無敵時間中はノーダメージで跳ね返るだけ
       }
-    } else if(P.inv <= 0){
-      if(P.big) shrink(); else hurt(false);
+    } else if(overlaps(P, boss) && P.inv <= 0){
+      if(P.big){
+        shrink(); // 大きいときは縮むだけ（ライフは減らない）
+      } else {
+        // 小さいときの接触は即ミスにしない：跳ね返されて短い無敵時間を得るだけ。
+        // 連続ヒットで即死することはなく、立て直して踏み直せる
+        P.inv = 2.2; P.vy = -430; P.onGround = false; shake = 5; sHurt();
+        P.x += (P.x + P.w/2 < boss.x + boss.w/2) ? -26 : 26;
+        puff(P.x + P.w/2, P.y + P.h/2, 7);
+        floaters.push({x:P.x + P.w/2, y:P.y - 10, t:0, txt:'💫'});
+      }
     }
   }
   /* 保険（詰み防止）：万一ボス未撃破のまま出口門の外へ出てしまっていたら、
@@ -1364,20 +1379,23 @@ function loop(now){
           if(boss.defeated && boss.deadT < 1.2) boss.deadT += dt;
           if(boss.alive){
             if(boss.pause > 0){ boss.pause -= dt; }
+            else if(!P.onGround){
+              // プレイヤーが空中にいる間、ボスはその場で止まる（踏みつけの狙いを付けられるように）
+            }
             else {
               const pcx = P.x + P.w/2, bcx = boss.x + boss.w/2;
               const dist = Math.abs(pcx - bcx);
-              boss.dir = pcx >= bcx ? 1 : -1; // 常にプレイヤーの方を向いて追う
-              // 画面外にいる／大きく離れているときだけ速く追いつく（ボス不在の時間を作らない）。
-              // プレイヤーの間合いでは一定の遅さにし、ジャンプのタイミングが読めるようにする
+              boss.dir = pcx >= bcx ? 1 : -1; // 常にプレイヤーの方を向いて追う（詰み防止の追尾は残す）
+              // 移動は常にゆっくり：接近は歩行以下（26px/秒）、遠くの追いつきも52px/秒、
+              // 画面外からの復帰も68px/秒まで。プレイヤー（228px/秒）が十分に反応できる速さ
               const offScreen = boss.x + boss.w < camX + 8 || boss.x > camX + VW - 8;
-              const spd = offScreen ? 175 : (dist > 260 ? 120 : 48);
+              const spd = offScreen ? 68 : (dist > 260 ? 52 : 26);
               boss.x += boss.dir * spd * dt;
               if(boss.x < boss.min) boss.x = boss.min;
               if(boss.x > boss.max) boss.x = boss.max;
               boss.t += dt; // 動いている間だけ数える（停止中も進む旧仕様では実効速度が大きく落ちていた）
-              // 立ち止まりはプレイヤーが地面にいるときだけ始める（空中で止まると踏みつけのタイミングが狂う）
-              if(boss.t > 2.4 && P.onGround){ boss.t = 0; boss.pause = 1.5; }
+              // 立ち止まりは長く・頻繁に（1.1秒動いたら2.3秒止まる）。止まっている間に踏むのが基本の勝ち筋
+              if(boss.t > 1.1 && P.onGround){ boss.t = 0; boss.pause = 2.3; }
             }
           }
         }
