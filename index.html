@@ -396,8 +396,8 @@ function buildLevel(n){
     // さらに stepPlayer 側でもハードクランプするので、すり抜け・飛び越しは物理的に起きない
     arenaExitGate = {x:ARENA_EXIT_X, y:GROUND_Y-400, w:40, h:400, type:'gate', noWall:true};
     solids.push(arenaExitGate);
-    // オリジナルの大型ボス「マグマゴーレム」：遅い巡回パターン、踏んで3回で倒せる
-    boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, alive:true, defeated:false, deadT:0, min:2400, max:2744 };
+    // オリジナルの大型ボス「マグマゴーレム」：プレイヤーを追尾する（下のループ参照）、踏んで3回で倒せる
+    boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, alive:true, defeated:false, deadT:0, min:2428, max:2744 };
     goalActive = false; // ボスを倒すまで旗は上がらない
   }
   coinMax += coinsArr.length + solids.filter(s=>s.type==='q' && s.content==='coin').length;
@@ -1357,18 +1357,27 @@ function loop(now){
           if(e.x < e.min){ e.x = e.min; e.vx = Math.abs(e.vx); }
           if(e.x > e.max){ e.x = e.max; e.vx = -Math.abs(e.vx); }
         }
-        // ボス：ゆっくり往復＋ときどき立ち止まる、単純なパターン
+        // ボス：プレイヤーを追尾する。ジャンプで上を越えられても必ず向き直って追ってきて
+        // プレイヤーの間合いまで戻るので、画面外に取り残されたまま詰むことはない
         if(boss){
           if(boss.inv > 0) boss.inv -= dt;
           if(boss.defeated && boss.deadT < 1.2) boss.deadT += dt;
           if(boss.alive){
-            boss.t += dt;
             if(boss.pause > 0){ boss.pause -= dt; }
             else {
-              boss.x += boss.dir * 20 * dt; // 約20px/秒とかなり遅め（弱体化）
-              if(boss.x < boss.min){ boss.x = boss.min; boss.dir = 1; boss.pause = 1.4; }
-              if(boss.x > boss.max){ boss.x = boss.max; boss.dir = -1; boss.pause = 1.4; }
-              if(boss.t > 2.4){ boss.t = 0; boss.pause = 1.5; } // こまめに長く立ち止まる（踏むチャンスを増やす）
+              const pcx = P.x + P.w/2, bcx = boss.x + boss.w/2;
+              const dist = Math.abs(pcx - bcx);
+              boss.dir = pcx >= bcx ? 1 : -1; // 常にプレイヤーの方を向いて追う
+              // 画面外にいる／大きく離れているときだけ速く追いつく（ボス不在の時間を作らない）。
+              // プレイヤーの間合いでは一定の遅さにし、ジャンプのタイミングが読めるようにする
+              const offScreen = boss.x + boss.w < camX + 8 || boss.x > camX + VW - 8;
+              const spd = offScreen ? 175 : (dist > 260 ? 120 : 48);
+              boss.x += boss.dir * spd * dt;
+              if(boss.x < boss.min) boss.x = boss.min;
+              if(boss.x > boss.max) boss.x = boss.max;
+              boss.t += dt; // 動いている間だけ数える（停止中も進む旧仕様では実効速度が大きく落ちていた）
+              // 立ち止まりはプレイヤーが地面にいるときだけ始める（空中で止まると踏みつけのタイミングが狂う）
+              if(boss.t > 2.4 && P.onGround){ boss.t = 0; boss.pause = 1.5; }
             }
           }
         }
