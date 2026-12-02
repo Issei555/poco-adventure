@@ -401,8 +401,9 @@ function buildLevel(n){
     // さらに stepPlayer 側でもハードクランプするので、すり抜け・飛び越しは物理的に起きない
     arenaExitGate = {x:ARENA_EXIT_X, y:GROUND_Y-400, w:40, h:400, type:'gate', noWall:true};
     solids.push(arenaExitGate);
-    // オリジナルの大型ボス「マグマゴーレム」：プレイヤーを追尾する（下のループ参照）、踏んで3回で倒せる
-    boss = { x:2620, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:1.4, inv:0, stunned:false, squash:1, alive:true, defeated:false, deadT:0, min:2428, max:2744 };
+    // オリジナルの大型ボス「マグマゴーレム」：ゴール門（出口門）の真ん前の狭い区間だけを
+    // 一定速度でゆっくり往復する。追尾はしない。踏んで3回で倒せる
+    boss = { x:2664, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, stunned:false, squash:1, alive:true, defeated:false, deadT:0, min:2584, max:2744 };
     goalActive = false; // ボスを倒すまで旗は上がらない
   }
   coinMax += coinsArr.length + solids.filter(s=>s.type==='q' && s.content==='coin').length;
@@ -553,8 +554,8 @@ function lockArena(){
 /* ボスを初期状態に戻し、アリーナを未ロックに戻す（出口門は閉じたまま、入口門だけ消える） */
 function resetBossFight(){
   if(!boss || boss.defeated) return;
-  boss.hp = 3; boss.x = 2620; boss.y = GROUND_Y - boss.h;
-  boss.dir = -1; boss.t = 0; boss.pause = 1.4; boss.inv = 0; boss.alive = true; boss.stunned = false; boss.squash = 1;
+  boss.hp = 3; boss.x = 2664; boss.y = GROUND_Y - boss.h;
+  boss.dir = -1; boss.t = 0; boss.pause = 0; boss.inv = 0; boss.alive = true; boss.stunned = false; boss.squash = 1;
   goalActive = false;
   if(arenaEntryGate){ solids = solids.filter(s=>s!==arenaEntryGate); arenaEntryGate = null; }
   arenaLocked = false;
@@ -1401,38 +1402,25 @@ function loop(now){
           if(e.x < e.min){ e.x = e.min; e.vx = Math.abs(e.vx); }
           if(e.x > e.max){ e.x = e.max; e.vx = -Math.abs(e.vx); }
         }
-        // ボス：プレイヤーを追尾する。ジャンプで上を越えられても必ず向き直って追ってきて
-        // プレイヤーの間合いまで戻るので、画面外に取り残されたまま詰むことはない
+        // ボス：ゴール門の真ん前の狭い区間（boss.min〜boss.max）を、一定速度で
+        // ゆっくり往復するだけ。追尾・画面外からの復帰・プレイヤーの空中判定による
+        // 停止や速度変化は一切しない。状態遷移は「動く→ひるむ（3秒固定）→動く」だけ
         if(boss){
           if(boss.inv > 0) boss.inv -= dt;
           if(boss.defeated && boss.deadT < 1.2) boss.deadT += dt;
           if(boss.alive){
             if(boss.squash !== undefined && boss.squash < 1) boss.squash = Math.min(1, boss.squash + dt*3.4); // 潰れから戻る
             if(boss.pause > 0){
-              // ひるみ／立ち止まりのタイマーは実時間で必ず進める。
-              // 旧仕様は「プレイヤーが空中だとタイマー停止＋ボスも完全停止」で、ボス戦で
-              // ジャンプを繰り返すとタイマーが進まず、ボスが固まって動かない・追ってこない
-              // 状態になっていた（スタック報告の原因）。タイマーはプレイヤーの状態で止めない
+              // ひるみ中：タイマーは実時間で必ず進み、3.0秒で必ず往復に戻る
               boss.pause -= dt;
               if(boss.pause <= 0) boss.stunned = false;
             }
             else {
-              const pcx = P.x + P.w/2, bcx = boss.x + boss.w/2;
-              const dist = Math.abs(pcx - bcx);
-              boss.dir = pcx >= bcx ? 1 : -1; // 常にプレイヤーの方を向いて追う（詰み防止の追尾は残す）
-              // 移動速度：接近30px/秒、遠くの追いつき54px/秒、画面外からの復帰72px/秒。
-              // プレイヤー（228px/秒）の1/4程度に収め、十分に反応・回避できる速さにする
-              const offScreen = boss.x + boss.w < camX + 8 || boss.x > camX + VW - 8;
-              let spd = offScreen ? 72 : (dist > 260 ? 54 : 30);
-              // プレイヤーが空中でもボスは止まらない。踏みつけの狙いを付けやすいよう、
-              // 空中だけ少し遅くする（完全停止にはしない＝追尾が途切れない）
-              if(!P.onGround) spd *= 0.55;
-              boss.x += boss.dir * spd * dt;
-              if(boss.x < boss.min) boss.x = boss.min;
-              if(boss.x > boss.max) boss.x = boss.max;
-              boss.t += dt; // 動いている間だけ数える
-              // 立ち止まりは短め（1.5秒動いたら1.3秒止まる）。止まっている間に踏むのが基本の勝ち筋
-              if(boss.t > 1.5){ boss.t = 0; boss.pause = 1.3; }
+              // 一定速度の往復。区間の端で向きを変えるだけで、止まる状態を作らない
+              boss.x += boss.dir * 46 * dt;
+              if(boss.x <= boss.min){ boss.x = boss.min; boss.dir = 1; }
+              if(boss.x >= boss.max){ boss.x = boss.max; boss.dir = -1; }
+              boss.t += dt;
             }
           }
         }
