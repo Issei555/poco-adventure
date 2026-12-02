@@ -141,6 +141,34 @@
         background: transparent; color: var(--danger); font-weight: 800; font-size: 15px;
       }
 
+      /* ---------- ログイン／セーブ ---------- */
+      .login-zone {
+        margin-top: 18px; background: var(--surface); border: 2px solid var(--line);
+        border-radius: 14px; padding: 14px; box-shadow: var(--shadow);
+      }
+      .login-zone label { font-weight: 800; font-size: 15px; display: block; margin-bottom: 6px; }
+      #user-name {
+        flex: 1; min-width: 0; min-height: 52px; font-size: 17px; font-weight: 700;
+        border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px;
+        background: var(--surface); color: var(--ink);
+      }
+      #user-name:focus { outline: 3px solid var(--teal); outline-offset: 1px; }
+      #user-start {
+        flex: none; min-height: 52px; border: none; border-radius: 12px;
+        background: var(--teal); color: var(--teal-ink);
+        font-weight: 800; font-size: 16px; padding: 8px 18px;
+      }
+      #user-start:active { transform: scale(.97); }
+      .record-line { text-align: center; font-weight: 800; margin: 10px 0 0; }
+      .save-zone { margin-top: 26px; }
+      .save-zone h3 { font-size: 16px; margin: 0 0 4px; }
+      .save-stack { display: grid; gap: 10px; margin-top: 10px; }
+      #csv-status {
+        display: none; border-radius: 12px; padding: 10px 12px; font-weight: 800;
+        font-size: 14px; margin-top: 10px; background: var(--surface2); border: 2px solid var(--teal);
+      }
+      #csv-status.show { display: block; }
+
       /* ---------- モンスターカード ---------- */
       .mon-card {
         background: var(--surface); border: 2px solid var(--line); border-radius: 16px;
@@ -268,16 +296,44 @@
           <h1>バーコード<br />モンスター</h1>
           <div class="ver">試作品 v1 ｜ 召喚して、集めて、3対3バトル</div>
         </div>
+        <div class="login-zone">
+          <label for="user-name">👤 プレイヤー名（ログイン）</label>
+          <div class="row">
+            <input id="user-name" type="text" maxlength="20" placeholder="名前を入力（例：ボス）" autocomplete="off" />
+            <button id="user-start">始める</button>
+          </div>
+          <p class="note" id="user-now" style="margin:8px 0 0;"></p>
+          <div class="msg" id="user-msg" role="status" style="margin-bottom:0;"></div>
+        </div>
         <div class="stat-cards">
           <div class="stat-card"><div class="num" id="stat-owned">0</div><div class="lbl">所持モンスター</div></div>
           <div class="stat-card"><div class="num" id="stat-species">0<span style="font-size:15px">/50</span></div><div class="lbl">出会った種類</div></div>
           <div class="stat-card"><div class="num" id="stat-scans">0</div><div class="lbl">読み取り済み</div></div>
         </div>
+        <p class="record-line" id="stat-record">戦歴：0勝 0敗 0分</p>
         <div class="menu-stack">
           <button class="big-btn" data-goto="summon">📷 モンスターを召喚する</button>
           <button class="big-btn teal-btn" data-goto="battle">⚔️ バトルする</button>
           <button class="ghost-btn" data-goto="dex">📖 図鑑を見る</button>
-          <button class="ghost-btn" id="save-btn">💾 セーブする</button>
+          <button class="ghost-btn" id="save-btn">💾 CSVでセーブ</button>
+        </div>
+        <div class="save-zone">
+          <h3>💾 セーブ（CSVファイル）</h3>
+          <p class="note">正式なセーブはCSVファイルです。ダウンロードして保管しておけば、端末のデータが消えても「CSVを読み込んで復元」で元に戻せます。この端末の中にも自動で控えを保存していますが、それは名前ごとにすぐ再開するための補助です。</p>
+          <div id="csv-status" role="status"></div>
+          <div class="save-stack">
+            <button class="big-btn teal-btn" id="csv-save">📄 CSVでセーブ（ダウンロード）</button>
+            <button class="ghost-btn" id="csv-load">📥 CSVを読み込んで復元</button>
+            <input id="csv-file" type="file" accept=".csv,text/csv,text/plain" hidden aria-label="セーブCSVファイル" />
+          </div>
+          <div class="msg" id="csv-msg" role="status"></div>
+          <div id="csv-restore-confirm" style="display:none; margin-top:10px;">
+            <p class="note" style="font-weight:800;" id="csv-restore-summary"></p>
+            <div class="row">
+              <button class="big-btn" id="csv-restore-yes" style="min-height:44px; font-size:16px;">復元する</button>
+              <button class="ghost-btn" id="csv-restore-no" style="min-height:44px;">やめる</button>
+            </div>
+          </div>
         </div>
         <div class="danger-zone">
           <button class="danger-btn" id="reset-btn">データを消去する</button>
@@ -462,23 +518,68 @@
       };
     }
 
-    /* ---------- セーブ（LocalStorage） ---------- */
-    var SAVE_KEY = 'barcode-monster-v1';
-    var state = { collection: [], scanned: {} };
+    /* ---------- セーブ ----------
+       正式なセーブはCSVファイル。LocalStorageは名前ごとの即時保存・
+       再開のための補助として使う（プレイヤー名ごとにキーを分ける）。 */
+    var LEGACY_KEY = 'barcode-monster-v1';
+    var USER_PREFIX = 'barcode-monster-v2:user:';
+    var LASTUSER_KEY = 'barcode-monster-v2:lastuser';
+    var currentUser = '';
+    function freshState() { return { collection: [], scanned: {}, record: { win: 0, lose: 0, draw: 0 } }; }
+    var state = freshState();
+    function partitionKey(name) { return USER_PREFIX + (name || 'ゲスト'); }
+    function normalizeState(d) {
+      var st = freshState();
+      if (!d || typeof d !== 'object') return st;
+      if (Array.isArray(d.collection)) {
+        d.collection.forEach(function (m) {
+          if (m && typeof m.name === 'string' && isFinite(m.hp)) {
+            st.collection.push({
+              barcode: String(m.barcode || ''),
+              speciesIdx: (typeof m.speciesIdx === 'number' ? m.speciesIdx : -1),
+              name: m.name, attr: String(m.attr || ''), icon: String(m.icon || '❓'),
+              hp: m.hp | 0, gu: m.gu | 0, choki: m.choki | 0, pa: m.pa | 0
+            });
+          }
+        });
+      }
+      if (d.scanned && typeof d.scanned === 'object' && !Array.isArray(d.scanned)) {
+        Object.keys(d.scanned).forEach(function (code) {
+          var m = d.scanned[code];
+          if (m && typeof m === 'object' && typeof m.name === 'string') st.scanned[code] = m;
+        });
+      }
+      if (d.record && typeof d.record === 'object') {
+        st.record.win = Math.max(0, d.record.win | 0);
+        st.record.lose = Math.max(0, d.record.lose | 0);
+        st.record.draw = Math.max(0, d.record.draw | 0);
+      }
+      return st;
+    }
     function saveData(showToast) {
       try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-        if (showToast) toast('セーブしました 💾');
+        localStorage.setItem(partitionKey(currentUser), JSON.stringify(state));
+        if (showToast) toast('この端末に控えを保存しました 💾');
       } catch (e) { /* 保存できない環境では無言で続行 */ }
     }
     function loadData() {
+      try { currentUser = localStorage.getItem(LASTUSER_KEY) || ''; } catch (e) { currentUser = ''; }
+      var loaded = false;
       try {
-        var raw = localStorage.getItem(SAVE_KEY);
-        if (raw) {
-          var d = JSON.parse(raw);
-          if (d && Array.isArray(d.collection) && d.scanned) state = d;
-        }
+        var raw = localStorage.getItem(partitionKey(currentUser));
+        if (raw) { state = normalizeState(JSON.parse(raw)); loaded = true; }
       } catch (e) { /* 初回起動など */ }
+      if (!loaded) {
+        /* 旧形式（名前なし）のデータがあれば引き継ぐ */
+        try {
+          var legacy = localStorage.getItem(LEGACY_KEY);
+          if (legacy) {
+            state = normalizeState(JSON.parse(legacy));
+            saveData(false);
+            localStorage.removeItem(LEGACY_KEY);
+          }
+        } catch (e) { /* 引き継ぎ失敗時は新規で開始 */ }
+      }
     }
 
     /* ---------- 共通UI ---------- */
@@ -540,17 +641,230 @@
       state.collection.forEach(function (m) { seen[m.speciesIdx] = true; });
       $('stat-species').innerHTML = Object.keys(seen).length + '<span style="font-size:15px">/' + SPECIES.length + '</span>';
       $('stat-scans').textContent = Object.keys(state.scanned).length;
+      $('stat-record').textContent = '戦歴：' + state.record.win + '勝 ' + state.record.lose + '敗 ' + state.record.draw + '分';
+      $('user-now').textContent = currentUser
+        ? '現在のプレイヤー：' + currentUser + ' さん（この名前のデータで遊んでいます）'
+        : '現在のプレイヤー：ゲスト（名前を入れると、名前ごとにデータを分けられます）';
+      var nameInput = $('user-name');
+      if (nameInput && document.activeElement !== nameInput) nameInput.value = currentUser;
     }
-    $('save-btn').addEventListener('click', function () { saveData(true); });
+    $('save-btn').addEventListener('click', function () { downloadCSV(); });
     $('reset-btn').addEventListener('click', function () { $('reset-confirm').style.display = 'block'; });
     $('reset-no').addEventListener('click', function () { $('reset-confirm').style.display = 'none'; });
     $('reset-yes').addEventListener('click', function () {
-      state = { collection: [], scanned: {} };
+      state = freshState();
       saveData(false);
       battle = null;
       $('reset-confirm').style.display = 'none';
       renderHome();
+      renderScanList();
       toast('データを消去しました');
+    });
+
+    /* ---------- ログイン（プレイヤー切り替え） ---------- */
+    function switchUser(name) {
+      saveData(false); /* いまのプレイヤーのデータを控えに保存してから切り替える */
+      var fromGuest = !currentUser;
+      var prevState = state;
+      currentUser = name;
+      try { localStorage.setItem(LASTUSER_KEY, name); } catch (e) { /* 保存できない環境では無言で続行 */ }
+      var loaded = false;
+      try {
+        var raw = localStorage.getItem(partitionKey(name));
+        if (raw) { state = normalizeState(JSON.parse(raw)); loaded = true; }
+      } catch (e) { /* 読み込み失敗時は新規で開始 */ }
+      if (!loaded) {
+        /* ゲストで集めたデータは、最初の名前付けのときにそのまま引き継ぐ */
+        if (fromGuest && (prevState.collection.length || Object.keys(prevState.scanned).length)) state = prevState;
+        else state = freshState();
+        saveData(false);
+      }
+      battle = null;
+      $('user-name').value = name;
+      renderHome();
+      renderScanList();
+      toast(loaded ? name + ' さんのデータで再開しました' : name + ' さんとして開始しました');
+    }
+    $('user-start').addEventListener('click', function () {
+      var name = $('user-name').value.replace(/^\s+|\s+$/g, '');
+      var msgEl = $('user-msg');
+      if (!name) {
+        msgEl.textContent = '名前を入力してください。';
+        msgEl.className = 'msg show warn';
+        return;
+      }
+      msgEl.textContent = '';
+      msgEl.className = 'msg';
+      if (name === currentUser) { toast(name + ' さんのデータで遊んでいます'); return; }
+      switchUser(name);
+    });
+
+    /* ---------- CSVセーブ（正式なセーブ） ---------- */
+    var pendingRestore = null;
+    function csvMsg(text, kind) {
+      var el = $('csv-msg');
+      el.textContent = text;
+      el.className = 'msg show ' + (kind || 'info');
+    }
+    /* 自動セーブ：データが変わるたびに端末内の控えを更新し、CSV更新を知らせる */
+    function markCsvUpdated(reason) {
+      saveData(false);
+      var el = $('csv-status');
+      if (el) {
+        el.textContent = '✅ CSVが更新されました（' + reason + '）。タイトル画面の「CSVでセーブ（ダウンロード）」からファイルに保存できます。';
+        el.classList.add('show');
+      }
+    }
+    function csvEscape(v) {
+      v = String(v == null ? '' : v);
+      if (/[",\n\r]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+      return v;
+    }
+    function buildCSV() {
+      var lines = [];
+      lines.push(csvEscape('バーコードモンスター セーブデータ') + ',1');
+      lines.push('ユーザー名,' + csvEscape(currentUser || 'ゲスト'));
+      lines.push('戦歴,勝利,' + state.record.win);
+      lines.push('戦歴,敗北,' + state.record.lose);
+      lines.push('戦歴,引き分け,' + state.record.draw);
+      lines.push('入手済みモンスター');
+      lines.push('バーコード,名前,属性,HP,グー,チョキ,パー');
+      state.collection.forEach(function (m) {
+        lines.push([m.barcode, m.name, m.attr, m.hp, m.gu, m.choki, m.pa].map(csvEscape).join(','));
+      });
+      lines.push('使用済みバーコード');
+      Object.keys(state.scanned).forEach(function (c) { lines.push(csvEscape(c)); });
+      return lines.join('\r\n');
+    }
+    function downloadCSV() {
+      var blob = new Blob(['\uFEFF' + buildCSV()], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var safe = (currentUser || 'ゲスト').replace(/[\\/:*?"<>|]/g, '_');
+      a.href = url;
+      a.download = 'barcode-monster-' + safe + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      csvMsg('CSVファイルをダウンロードしました。このファイルが正式なセーブデータです。大切に保管してください。', 'info');
+      toast('CSVでセーブしました 📄');
+    }
+    $('csv-save').addEventListener('click', downloadCSV);
+
+    /* ---------- CSV復元 ---------- */
+    function parseCsvRows(text) {
+      var rows = [], row = [], field = '', inQ = false, i, c;
+      text = String(text).replace(/^\uFEFF/, '');
+      for (i = 0; i < text.length; i++) {
+        c = text[i];
+        if (inQ) {
+          if (c === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else inQ = false;
+          } else field += c;
+        } else if (c === '"') inQ = true;
+        else if (c === ',') { row.push(field); field = ''; }
+        else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+        else if (c !== '\r') field += c;
+      }
+      row.push(field);
+      rows.push(row);
+      return rows.filter(function (r) { return r.length > 1 || (r[0] && r[0].trim() !== ''); });
+    }
+    /* 形式を検証して state に変換。形式が違えば null を返す */
+    function stateFromCSV(text) {
+      var rows = parseCsvRows(text);
+      if (!rows.length || rows[0][0].indexOf('バーコードモンスター') !== 0 || String(rows[0][1] || '').trim() !== '1') return null;
+      var name = null, record = { win: 0, lose: 0, draw: 0 }, monsters = [], used = [], section = '';
+      for (var i = 1; i < rows.length; i++) {
+        var r = rows[i];
+        var head = (r[0] || '').trim();
+        if (head === 'ユーザー名') {
+          name = (r[1] || '').trim();
+        } else if (head === '戦歴') {
+          var v = parseInt(r[2], 10);
+          if (!isFinite(v) || v < 0) return null;
+          if (r[1] === '勝利') record.win = v;
+          else if (r[1] === '敗北') record.lose = v;
+          else if (r[1] === '引き分け') record.draw = v;
+          else return null;
+        } else if (head === '入手済みモンスター') {
+          section = 'monsters-head';
+        } else if (head === '使用済みバーコード') {
+          section = 'used';
+        } else if (section === 'monsters-head') {
+          section = 'monsters'; /* 列見出し行を読み飛ばす */
+        } else if (section === 'monsters') {
+          if (r.length < 7) return null;
+          var hp = parseInt(r[3], 10), gu = parseInt(r[4], 10), ch = parseInt(r[5], 10), pa = parseInt(r[6], 10);
+          if (!r[1] || !isFinite(hp) || !isFinite(gu) || !isFinite(ch) || !isFinite(pa)) return null;
+          monsters.push({ barcode: (r[0] || '').trim(), name: r[1], attr: (r[2] || '').trim(), hp: hp, gu: gu, choki: ch, pa: pa });
+        } else if (section === 'used') {
+          if (head) used.push(head);
+        }
+      }
+      if (!name) return null;
+      var st = freshState();
+      st.record = record;
+      monsters.forEach(function (mm) {
+        var spIdx = -1, j;
+        for (j = 0; j < SPECIES.length; j++) { if (SPECIES[j].name === mm.name) { spIdx = j; break; } }
+        var base = mm.barcode ? monsterFromBarcode(mm.barcode) : null;
+        if (spIdx < 0 && base) spIdx = base.speciesIdx;
+        var icon = spIdx >= 0 ? SPECIES[spIdx].icon : (base ? base.icon : '❓');
+        var mon = { barcode: mm.barcode, speciesIdx: spIdx, name: mm.name, attr: mm.attr, icon: icon, hp: mm.hp, gu: mm.gu, choki: mm.choki, pa: mm.pa };
+        st.collection.push(mon);
+        if (mm.barcode) st.scanned[mm.barcode] = mon;
+      });
+      used.forEach(function (code) {
+        if (!st.scanned[code]) st.scanned[code] = monsterFromBarcode(code);
+      });
+      return { user: name, state: st };
+    }
+    $('csv-load').addEventListener('click', function () { $('csv-file').click(); });
+    $('csv-file').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      this.value = '';
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed = null;
+        try { parsed = stateFromCSV(String(reader.result || '')); } catch (e) { parsed = null; }
+        if (!parsed) {
+          pendingRestore = null;
+          $('csv-restore-confirm').style.display = 'none';
+          csvMsg('このファイルは読み込めませんでした。バーコードモンスターのセーブCSVファイルを選んでください。', 'warn');
+          return;
+        }
+        pendingRestore = parsed;
+        $('csv-restore-summary').textContent = '「' + parsed.user + '」さんのデータを復元します（モンスター ' +
+          parsed.state.collection.length + '体、戦歴 ' + parsed.state.record.win + '勝 ' + parsed.state.record.lose +
+          '敗 ' + parsed.state.record.draw + '分）。よろしいですか？';
+        $('csv-restore-confirm').style.display = 'block';
+        csvMsg('CSVを読み取りました。内容を確認して「復元する」を押してください。', 'info');
+      };
+      reader.onerror = function () { csvMsg('ファイルを読み取れませんでした。', 'warn'); };
+      reader.readAsText(file);
+    });
+    $('csv-restore-no').addEventListener('click', function () {
+      pendingRestore = null;
+      $('csv-restore-confirm').style.display = 'none';
+    });
+    $('csv-restore-yes').addEventListener('click', function () {
+      if (!pendingRestore) return;
+      currentUser = pendingRestore.user === 'ゲスト' ? '' : pendingRestore.user;
+      state = pendingRestore.state;
+      pendingRestore = null;
+      try { localStorage.setItem(LASTUSER_KEY, currentUser); } catch (e) { /* 保存できない環境では無言で続行 */ }
+      saveData(false);
+      battle = null;
+      $('csv-restore-confirm').style.display = 'none';
+      renderHome();
+      renderScanList();
+      csvMsg('復元しました。所持モンスター ' + state.collection.length +
+        '体、読み取り済み ' + Object.keys(state.scanned).length + '件です。', 'info');
+      toast('復元しました ✅');
     });
 
     /* ---------- 召喚 ---------- */
@@ -575,7 +889,7 @@
       var m = monsterFromBarcode(code);
       state.scanned[code] = m;
       state.collection.push(m);
-      saveData(false);
+      markCsvUpdated('モンスターを入手');
       summonMsg('✨ 召喚成功！ ' + m.name + ' が仲間になりました。図鑑に追加されました。', 'info');
       $('summon-result').innerHTML = monCardHTML(m);
       renderScanList();
@@ -856,8 +1170,10 @@
           var i = parseInt(btn.getAttribute('data-pick'), 10);
           var arr = setup.stage === 'p1' ? setup.picks1 : setup.picks2;
           var pos = arr.indexOf(i);
-          if (pos >= 0) arr.splice(pos, 1);
-          else if (arr.length < 3) arr.push(i);
+          var changed = false;
+          if (pos >= 0) { arr.splice(pos, 1); changed = true; }
+          else if (arr.length < 3) { arr.push(i); changed = true; }
+          if (changed) markCsvUpdated('パーティ変更');
           renderBattle();
         });
       });
@@ -1117,6 +1433,10 @@
       if (!p1Alive || !p2Alive) {
         b.phase = 'over';
         b.winner = !p1Alive && !p2Alive ? 'draw' : (p1Alive ? 'p1' : 'p2');
+        if (b.winner === 'p1') state.record.win++;
+        else if (b.winner === 'draw') state.record.draw++;
+        else state.record.lose++;
+        markCsvUpdated('バトル終了');
         logLine(b.winner === 'draw' ? '🤝 両者全滅で引き分け！' :
           '🏁 勝負あり！ ' + (b.winner === 'p1' ? b.p1.name : b.p2.name) + ' の勝利！', true);
       } else {
