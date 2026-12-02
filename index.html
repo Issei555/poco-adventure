@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
-<title>ポコのぼうけん — オートランアクション</title>
+<title>ブブブの冒険 — オートランアクション</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1a2a3a;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
@@ -86,7 +86,7 @@
     <!-- Start overlay -->
     <div class="overlay" id="startOverlay">
       <div class="card">
-        <h1><span class="sub">オートラン・アクション</span>ポコのぼうけん</h1>
+        <h1><span class="sub">オートラン・アクション</span>ブブブの冒険</h1>
         <button class="big-btn" id="startBtn">▶ スタート</button>
         <div class="howto">
           <span>🏃</span>
@@ -143,7 +143,7 @@
 
 <script>
 "use strict";
-/* ============ ポコのぼうけん — オートラン＋ジャンプだけのアクション ============ */
+/* ============ ブブブの冒険 — オートラン＋ジャンプだけのアクション ============ */
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const screenEl = document.getElementById('screen');
@@ -864,18 +864,18 @@ function timeUp(){
     startBubble('time');
   }
 }
-/* アイテムの動き：ブロックからせり出して、ポコの方へころころ進む
-   （オートランなので、アイテムがポコを追いかける／迎えに来る形でないと永遠に取れない） */
+/* アイテムの動き：ブロックからせり出して、ブブブの方へころころ進む
+   （オートランなので、アイテムがブブブを追いかける／迎えに来る形でないと永遠に取れない） */
 function stepItems(dt){
   for(const it of items){
     it.t += dt;
     if(!it.placed && it.t < .55){ it.y = it.baseY - 42 * (it.t / .55); continue; } // ブロックからせり出し中
     it.vy = Math.min(it.vy + GRAV*dt, 800);
     const dxp = (P.x + P.w/2) - (it.x + it.w/2);
-    // 直接配置のアイテムは、ポコが近づくまでその場で待つ
+    // 直接配置のアイテムは、ブブブが近づくまでその場で待つ
     const wait = it.placed && Math.abs(dxp) > 200;
     if(!wait){
-      // ポコに向かって進む（ポコより速いので、オートランでも必ず追いついて取得できる）
+      // ブブブに向かって進む（ブブブより速いので、オートランでも必ず追いついて取得できる）
       const dir = Math.sign(dxp) || 1;
       it.x += dir * 300 * dt;
       for(const s of solids){
