@@ -314,6 +314,15 @@
       #pausestats .pr { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.07); }
       #pausestats .pr span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
       .howto { text-align: left; margin: 0 auto 6px; max-width: 340px; font-size: 13.5px; line-height: 1.9; color: var(--ink); padding-left: 18px; }
+      .nameinput {
+        display: block; width: 100%; max-width: 300px; margin: 0 auto;
+        background: rgba(255,255,255,0.06); border: 1px solid var(--panel-line); border-radius: 6px;
+        color: var(--ink); font-family: inherit; font-size: 17px; padding: 12px 14px; text-align: center;
+        -webkit-user-select: text; user-select: text; outline: none;
+      }
+      .nameinput:focus { border-color: var(--gold); }
+      .formmsg { margin-top: 12px; font-size: 13px; min-height: 1.5em; color: var(--ink-dim); line-height: 1.6; }
+      .formmsg.err { color: var(--danger); font-weight: 700; }
       @media (max-height: 560px) {
         .panel { padding: 16px 14px; }
         #tapstart { margin-top: 3dvh; }
@@ -364,8 +373,7 @@
           <div id="titlebtns">
             <button id="shopbtn1" class="ghostbtn" type="button">永続強化ショップ</button>
             <button id="howtobtn" class="ghostbtn" type="button">遊び方</button>
-            <button id="csvexport" class="ghostbtn" type="button">セーブデータ書き出し（CSV）</button>
-            <button id="csvimport" class="ghostbtn" type="button">セーブデータ読み込み（CSV）</button>
+            <button id="restorebtn" class="ghostbtn" type="button">名前で復元</button>
           </div>
           <div id="savestat"></div>
           <div id="savemsg"></div>
@@ -373,7 +381,27 @@
         </div>
       </div>
 
-      <input type="file" id="savefile" accept=".csv,text/csv" hidden />
+      <div id="nameov" class="overlay hidden">
+        <div class="panel">
+          <h2>はじめまして</h2>
+          <p class="sub" style="font-size:14px; line-height:1.8; color:var(--ink);">あなたの名前を入れてください。<br />この名前が、あなたの合言葉になります</p>
+          <input id="nameinput" class="nameinput" type="text" maxlength="20" placeholder="名前" autocomplete="off" />
+          <p class="sub" style="margin-top:12px;">セーブデータは、この名前で保管場所にも自動で残ります。<br />別の端末で続きを遊ぶときは、同じ名前で復元できます</p>
+          <button id="namego" class="bigbtn" type="button">この名前で始める</button>
+          <div id="namemsg" class="formmsg"></div>
+        </div>
+      </div>
+
+      <div id="restoreov" class="overlay hidden">
+        <div class="panel">
+          <h2>名前で復元</h2>
+          <p class="sub">合言葉にした名前を入れると、保管場所からセーブデータを読み込んで復元します。<br />今この端末にある記録は、復元した内容に置き換わります</p>
+          <input id="restoreinput" class="nameinput" type="text" maxlength="20" placeholder="名前" autocomplete="off" />
+          <button id="restorego" class="bigbtn" type="button" style="margin-top:16px;">復元する</button>
+          <button id="restorecancel" class="ghostbtn" type="button">やめる</button>
+          <div id="restoremsg" class="formmsg"></div>
+        </div>
+      </div>
 
       <div id="charsel" class="overlay hidden">
         <div class="panel">
@@ -974,8 +1002,49 @@
     var selectedChar = 'ald';
     var shopReturn = 'title';
 
-    /* ================= セーブデータ（自動保存＋CSV入出力） ================= */
+    /* ================= セーブデータ（端末への自動保存＋名前でハブ保存） ================= */
     var SAVE_KEY = 'night-survivors-save-v1';
+    var NAME_KEY = 'night-survivors-player-name';
+    var HUB_BASE = 'https://night-survivors-saves-default-rtdb.firebaseio.com';
+    /* プレイヤー名（合言葉）。端末に保存し、次回からは入力を求めない */
+    var playerName = '';
+    try { playerName = window.localStorage.getItem(NAME_KEY) || ''; } catch (e) { playerName = ''; }
+    function storeName(n) {
+      playerName = n;
+      try { window.localStorage.setItem(NAME_KEY, n); } catch (e) {}
+    }
+    /* Firebaseのキーに使えない文字（. $ # [ ] / と制御文字）は _ に置き換える */
+    function hubKey(name) {
+      return String(name == null ? '' : name).replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '_').trim();
+    }
+    function hubUrl(name) {
+      return HUB_BASE + '/saves/' + encodeURIComponent(hubKey(name)) + '.json';
+    }
+    /* ハブへ保存：今の保存対象にプレイヤー名と保存日時を加えたもの。失敗してもゲームは止めない */
+    function hubSave() {
+      if (!playerName || typeof fetch !== 'function') return;
+      var d = serializeMeta();
+      d.playerName = playerName;
+      d.savedAt = new Date().toISOString();
+      try {
+        fetch(hubUrl(playerName), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(d),
+          keepalive: true
+        }).then(function () {}, function () {});
+      } catch (e) {}
+    }
+    /* ハブから取得：データがあればオブジェクト、無ければ null、通信失敗は reject */
+    function hubLoad(name) {
+      return fetch(hubUrl(name)).then(function (r) {
+        if (!r.ok) throw new Error('hub http ' + r.status);
+        return r.json();
+      });
+    }
+    function hasProgress() {
+      return META.totalRuns > 0 || META.coins > 0 || META.totalKills > 0;
+    }
     var saveAvailable = false;
     try {
       window.localStorage.setItem('__ns_probe__', '1');
@@ -1022,12 +1091,14 @@
       return true;
     }
     function saveNow() {
-      if (!saveAvailable) return;
-      try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(serializeMeta())); } catch (e) {}
+      if (saveAvailable) {
+        try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(serializeMeta())); } catch (e) {}
+      }
+      hubSave();
     }
     var saveTimer = null;
     function scheduleSave() {
-      if (!saveAvailable || saveTimer) return;
+      if (saveTimer) return;
       saveTimer = setTimeout(function () { saveTimer = null; saveNow(); }, 400);
     }
     function loadSave() {
@@ -1041,71 +1112,6 @@
     window.addEventListener('beforeunload', saveNow);
     document.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(); });
 
-    /* ---------- CSV ---------- */
-    function buildCsv() {
-      var d = serializeMeta();
-      var lines = ['key,value', 'format,night-survivors-save', 'version,1'];
-      var numKeys = ['coins', 'totalKills', 'totalTime', 'totalRuns', 'totalBossKills', 'bestTime', 'bestKills', 'bestLevel'];
-      numKeys.forEach(function (k) { lines.push(k + ',' + d[k]); });
-      lines.push('cleared30,' + (d.cleared30 ? '1' : '0'));
-      CHARACTERS.forEach(function (c) {
-        lines.push('owned_' + c.id + ',' + (d.owned[c.id] ? '1' : '0'));
-        lines.push('fresh_' + c.id + ',' + (d.fresh[c.id] ? '1' : '0'));
-      });
-      POWERUPS.forEach(function (pu) { lines.push('power_' + pu.id + ',' + d.power[pu.id]); });
-      return lines.join('\r\n') + '\r\n';
-    }
-    function parseCsv(text) {
-      var rows = [], row = [], field = '', inQ = false, i, ch;
-      text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
-      for (i = 0; i < text.length; i++) {
-        ch = text.charAt(i);
-        if (inQ) {
-          if (ch === '"') {
-            if (text.charAt(i + 1) === '"') { field += '"'; i++; }
-            else inQ = false;
-          } else field += ch;
-        } else if (ch === '"') inQ = true;
-        else if (ch === ',') { row.push(field); field = ''; }
-        else if (ch === '\n' || ch === '\r') {
-          if (ch === '\r' && text.charAt(i + 1) === '\n') i++;
-          row.push(field); field = '';
-          if (row.length > 1 || row[0] !== '') rows.push(row);
-          row = [];
-        } else field += ch;
-      }
-      row.push(field);
-      if (row.length > 1 || row[0] !== '') rows.push(row);
-      return rows;
-    }
-    function csvToMeta(text) {
-      var rows = parseCsv(text);
-      if (!rows.length || rows[0][0] !== 'key' || rows[0][1] !== 'value') return null;
-      var map = {}, i;
-      for (i = 1; i < rows.length; i++) {
-        if (rows[i].length >= 2) map[rows[i][0]] = rows[i][1];
-      }
-      if (map.format !== 'night-survivors-save') return null;
-      var numKeys = ['coins', 'totalKills', 'totalTime', 'totalRuns', 'totalBossKills', 'bestTime', 'bestKills', 'bestLevel'];
-      var d = { owned: {}, fresh: {}, power: {} };
-      for (i = 0; i < numKeys.length; i++) {
-        var raw = map[numKeys[i]];
-        if (raw === undefined || raw === '' || !isFinite(Number(raw))) return null;
-        d[numKeys[i]] = Number(raw);
-      }
-      if (map.cleared30 !== '0' && map.cleared30 !== '1') return null;
-      d.cleared30 = map.cleared30 === '1';
-      CHARACTERS.forEach(function (c) {
-        if (map['owned_' + c.id] === '1') d.owned[c.id] = true;
-        if (map['fresh_' + c.id] === '1') d.fresh[c.id] = true;
-      });
-      POWERUPS.forEach(function (pu) {
-        var r = map['power_' + pu.id];
-        if (r === undefined || r === '' || !isFinite(Number(r))) { d.power[pu.id] = 0; return; }
-        d.power[pu.id] = Number(r);
-      });
-      return d;
-    }
     var saveMsgTimer = null;
     function showSaveMsg(text, isErr) {
       var el = document.getElementById('savemsg');
@@ -1113,48 +1119,86 @@
       el.textContent = text;
       el.className = isErr ? 'err' : '';
       if (saveMsgTimer) clearTimeout(saveMsgTimer);
-      saveMsgTimer = setTimeout(function () { el.textContent = ''; el.className = ''; }, 5000);
+      saveMsgTimer = setTimeout(function () { el.textContent = ''; el.className = ''; }, 6000);
     }
     function updateSaveStat() {
       var el = document.getElementById('savestat');
       if (!el) return;
-      if (saveAvailable) {
+      if (playerName) {
+        el.textContent = '合言葉「' + playerName + '」で自動保存中（この端末と保管場所に残ります）';
+        el.className = 'on';
+      } else if (saveAvailable) {
         el.textContent = '自動保存：ON（コイン・解禁・強化・記録はこの端末に残ります）';
         el.className = 'on';
       } else {
-        el.textContent = '自動保存：OFF（この環境では保存できません。CSV書き出しで記録を残せます）';
+        el.textContent = '自動保存：OFF（この環境では端末に保存できません）';
         el.className = '';
       }
     }
-    function exportCsv() {
-      try {
-        var blob = new Blob([buildCsv()], { type: 'text/csv;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url; a.download = 'night-survivors-save.csv';
-        document.body.appendChild(a); a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-        showSaveMsg('セーブデータをCSVに書き出しました', false);
-      } catch (e) {
-        showSaveMsg('書き出しに失敗しました', true);
-      }
+
+    /* ---------- 名前（合言葉）の入力と復元 ---------- */
+    function setFormMsg(id, text, isErr) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = 'formmsg' + (isErr ? ' err' : '');
     }
-    function importCsvFile(file) {
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function () {
-        var d = csvToMeta(reader.result);
-        if (!d || !applyMeta(d)) {
-          showSaveMsg('読み込めませんでした：このゲームのセーブデータ（CSV）ではないようです', true);
+    function trimName(v) { return String(v == null ? '' : v).replace(/^\s+|\s+$/g, ''); }
+    /* 初回起動：名前を決めたら、その名前でハブに既存データがないか確認し、あれば読み込む */
+    function submitName() {
+      var input = document.getElementById('nameinput');
+      var btn = document.getElementById('namego');
+      var name = trimName(input.value);
+      if (!name || !hubKey(name)) { setFormMsg('namemsg', '名前を入力してください', true); return; }
+      btn.disabled = true;
+      setFormMsg('namemsg', '保管場所に「' + name + '」のセーブがないか確認しています…', false);
+      storeName(name);
+      hubLoad(name).then(function (d) {
+        var loaded = false;
+        if (d && typeof d === 'object' && !hasProgress()) loaded = applyMeta(d);
+        saveNow();
+        btn.disabled = false;
+        hide('nameov');
+        goTitle();
+        updateSaveStat();
+        showSaveMsg(loaded ? '「' + name + '」のセーブが見つかりました。読み込んで始めます' : '「' + name + '」で始めます。この名前が合言葉です', false);
+      }, function () {
+        saveNow();
+        btn.disabled = false;
+        hide('nameov');
+        goTitle();
+        updateSaveStat();
+        showSaveMsg('「' + name + '」で始めます（保管場所へ接続できませんでした。保存のたびに自動で再試行します）', false);
+      });
+    }
+    /* タイトル画面の「名前で復元」：ハブからその名前のデータを読み込んで復元する */
+    function submitRestore() {
+      var input = document.getElementById('restoreinput');
+      var btn = document.getElementById('restorego');
+      var name = trimName(input.value);
+      if (!name || !hubKey(name)) { setFormMsg('restoremsg', '名前を入力してください', true); return; }
+      btn.disabled = true;
+      setFormMsg('restoremsg', '保管場所を探しています…', false);
+      hubLoad(name).then(function (d) {
+        btn.disabled = false;
+        if (!d || typeof d !== 'object') {
+          setFormMsg('restoremsg', '「' + name + '」のセーブは見つかりませんでした', true);
           return;
         }
+        if (!applyMeta(d)) {
+          setFormMsg('restoremsg', 'セーブデータが壊れているようで、復元できませんでした', true);
+          return;
+        }
+        storeName(name);
         saveNow();
         updateRecords();
-        showSaveMsg('セーブデータを読み込みました', false);
-      };
-      reader.onerror = function () { showSaveMsg('ファイルの読み取りに失敗しました', true); };
-      reader.readAsText(file);
+        updateSaveStat();
+        hide('restoreov');
+        showSaveMsg('「' + name + '」のセーブを復元しました', false);
+      }, function () {
+        btn.disabled = false;
+        setFormMsg('restoremsg', '通信に失敗しました。電波の良い場所でもう一度お試しください', true);
+      });
     }
 
     function charPrice(c) {
@@ -1237,7 +1281,7 @@
     }
     function goTitle() {
       state = 'title';
-      ['charsel', 'shop', 'howto', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov'].forEach(hide);
+      ['charsel', 'shop', 'howto', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'nameov', 'restoreov'].forEach(hide);
       hudEl.classList.remove('on');
       updateRecords();
       show('title');
@@ -1378,9 +1422,17 @@
     document.getElementById('shopbtn1').addEventListener('click', function () { initAudio(); openShop('title'); });
     document.getElementById('howtobtn').addEventListener('click', function () { initAudio(); state = 'howto'; show('howto'); });
     document.getElementById('howtoclose').addEventListener('click', function () { hide('howto'); if (state === 'howto') state = 'title'; });
-    document.getElementById('csvexport').addEventListener('click', function () { initAudio(); exportCsv(); });
-    document.getElementById('csvimport').addEventListener('click', function () { initAudio(); document.getElementById('savefile').click(); });
-    document.getElementById('savefile').addEventListener('change', function () { importCsvFile(this.files && this.files[0]); this.value = ''; });
+    document.getElementById('restorebtn').addEventListener('click', function () {
+      initAudio();
+      document.getElementById('restoreinput').value = playerName || '';
+      setFormMsg('restoremsg', '', false);
+      show('restoreov');
+    });
+    document.getElementById('restorego').addEventListener('click', function () { initAudio(); submitRestore(); });
+    document.getElementById('restorecancel').addEventListener('click', function () { hide('restoreov'); });
+    document.getElementById('restoreinput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { initAudio(); submitRestore(); } });
+    document.getElementById('namego').addEventListener('click', function () { initAudio(); submitName(); });
+    document.getElementById('nameinput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { initAudio(); submitName(); } });
     document.getElementById('shopback').addEventListener('click', function () { closeShop(); });
     document.getElementById('charback').addEventListener('click', function () { goTitle(); });
 
@@ -2783,7 +2835,7 @@
       ctx.translate(shx, shy);
       drawWorld(t);
       ctx.restore();
-      var menuState = (state === 'title' || state === 'charsel' || state === 'shop' || state === 'howto');
+      var menuState = (state === 'title' || state === 'charsel' || state === 'shop' || state === 'howto' || state === 'name');
       if (menuState) drawFogAndLights(t);
     }
 
@@ -2805,7 +2857,7 @@
       } else if (state === 'levelup' || state === 'chest' || state === 'clear' || state === 'over') {
         updateFx(dt);
         if (state !== 'over') updateHud();
-      } else if (state === 'title' || state === 'charsel' || state === 'shop' || state === 'howto') {
+      } else if (state === 'title' || state === 'charsel' || state === 'shop' || state === 'howto' || state === 'name') {
         G.cam.x = Math.sin(ts / 5200) * 160;
         G.cam.y = Math.cos(ts / 6700) * 120;
         updateFx(dt);
@@ -2819,6 +2871,12 @@
     G.player.revivals = G.player.stats.revival;
     updateRecords();
     updateSaveStat();
+    /* 初回起動（端末に名前がない）では、タイトル画面の前に名前入力を出す */
+    if (!playerName) {
+      hide('title');
+      state = 'name';
+      show('nameov');
+    }
     (function () {
       var tc = document.getElementById('titlechar');
       var tg = tc.getContext('2d');
