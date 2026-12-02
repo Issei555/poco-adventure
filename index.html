@@ -42,6 +42,9 @@
   #stageBanner{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(8,22,38,.8);color:#fff;font-weight:900;font-size:17px;letter-spacing:.06em;padding:8px 22px;border-radius:999px;border:2px solid rgba(255,255,255,.55);opacity:0;transition:opacity .35s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,10,25,.4)}
   #stageBanner.show{opacity:1}
   .stars{font-size:34px;letter-spacing:6px;color:#ffb52e;text-shadow:0 2px 0 #b97e06}
+  /* デバッグ用：タイトル画面の右下隅の小さな半透明ボタン（3面からスタート）。通常プレイでは誤タップしない位置・大きさ */
+  #debugBtn{position:absolute;right:8px;bottom:8px;z-index:9;background:rgba(10,20,30,.32);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.3);border-radius:7px;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;min-height:0;cursor:pointer;font-family:inherit}
+  #debugBtn:active{background:rgba(10,20,30,.6);color:#fff}
   /* Touch controls：ゲーム画面とは完全に分けた下部パネル。ボタンはJUMPひとつだけ */
   #controls{flex:0 0 auto;z-index:6;display:flex;justify-content:center;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#27435f,#142636);border-top:3px solid #0a1622;box-shadow:inset 0 2px 0 rgba(255,255,255,.14)}
   .tbtn{border:3px solid rgba(255,255,255,.75);background:rgba(226,84,62,.6);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 6px 16px rgba(0,10,25,.45),inset 0 2px 0 rgba(255,255,255,.3);text-shadow:0 2px 3px rgba(0,0,0,.5)}
@@ -95,6 +98,7 @@
           <span>⏸</span>
         </div>
       </div>
+      <button id="debugBtn" type="button" aria-label="デバッグ：3面からスタート">3面</button>
     </div>
 
     <!-- Stage clear overlay -->
@@ -745,8 +749,8 @@ function stepPlayer(dt){
     if(fallingOnTop){
       if(boss.inv <= 0){
         boss.hp--; boss.inv = 0.7; shake = 9;
-        // ひるみは固定3.0秒（毎回同じリズムで予測できる）。跳ね返りで空中にいる間はタイマーを
-        // 進めず、着地してから数え始める（ループ側で stunned の間は着地まで pause を止める）
+        // ひるみは固定3.0秒（毎回同じリズムで予測できる）。タイマーは実時間で進み、
+        // プレイヤーが空中でも止まらない（止めるとボスが固まって見えるため）
         boss.pause = 3.0; boss.t = 0; boss.stunned = true;
         boss.squash = 0.45; // 踏まれた瞬間に大きく潰れる
         hitStop = boss.hp <= 0 ? 0.16 : 0.08; // ごく短いヒットストップで手応えを出す
@@ -1405,27 +1409,30 @@ function loop(now){
           if(boss.alive){
             if(boss.squash !== undefined && boss.squash < 1) boss.squash = Math.min(1, boss.squash + dt*3.4); // 潰れから戻る
             if(boss.pause > 0){
-              // ひるみ中は、踏みつけの跳ね返りでプレイヤーが空中にいる間タイマーを進めない（着地してから数え始める）
-              if(!(boss.stunned && !P.onGround)) boss.pause -= dt;
+              // ひるみ／立ち止まりのタイマーは実時間で必ず進める。
+              // 旧仕様は「プレイヤーが空中だとタイマー停止＋ボスも完全停止」で、ボス戦で
+              // ジャンプを繰り返すとタイマーが進まず、ボスが固まって動かない・追ってこない
+              // 状態になっていた（スタック報告の原因）。タイマーはプレイヤーの状態で止めない
+              boss.pause -= dt;
               if(boss.pause <= 0) boss.stunned = false;
-            }
-            else if(!P.onGround){
-              // プレイヤーが空中にいる間、ボスはその場で止まる（踏みつけの狙いを付けられるように）
             }
             else {
               const pcx = P.x + P.w/2, bcx = boss.x + boss.w/2;
               const dist = Math.abs(pcx - bcx);
               boss.dir = pcx >= bcx ? 1 : -1; // 常にプレイヤーの方を向いて追う（詰み防止の追尾は残す）
-              // 移動は常にゆっくり：接近は歩行以下（26px/秒）、遠くの追いつきも52px/秒、
-              // 画面外からの復帰も68px/秒まで。プレイヤー（228px/秒）が十分に反応できる速さ
+              // 移動速度：接近30px/秒、遠くの追いつき54px/秒、画面外からの復帰72px/秒。
+              // プレイヤー（228px/秒）の1/4程度に収め、十分に反応・回避できる速さにする
               const offScreen = boss.x + boss.w < camX + 8 || boss.x > camX + VW - 8;
-              const spd = offScreen ? 68 : (dist > 260 ? 52 : 26);
+              let spd = offScreen ? 72 : (dist > 260 ? 54 : 30);
+              // プレイヤーが空中でもボスは止まらない。踏みつけの狙いを付けやすいよう、
+              // 空中だけ少し遅くする（完全停止にはしない＝追尾が途切れない）
+              if(!P.onGround) spd *= 0.55;
               boss.x += boss.dir * spd * dt;
               if(boss.x < boss.min) boss.x = boss.min;
               if(boss.x > boss.max) boss.x = boss.max;
-              boss.t += dt; // 動いている間だけ数える（停止中も進む旧仕様では実効速度が大きく落ちていた）
-              // 立ち止まりは長く・頻繁に（1.1秒動いたら2.3秒止まる）。止まっている間に踏むのが基本の勝ち筋
-              if(boss.t > 1.1 && P.onGround){ boss.t = 0; boss.pause = 2.3; }
+              boss.t += dt; // 動いている間だけ数える
+              // 立ち止まりは短め（1.5秒動いたら1.3秒止まる）。止まっている間に踏むのが基本の勝ち筋
+              if(boss.t > 1.5){ boss.t = 0; boss.pause = 1.3; }
             }
           }
         }
@@ -1468,6 +1475,18 @@ document.getElementById('nextBtn').addEventListener('click', ()=>{
   startStage(stageNum + 1);
   ac();
 });
+/* デバッグ用：タイトル画面の隅の小ボタンから3面の最初へ直行する（通常プレイの導線には影響しない） */
+function startFromStage3(){
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('clearOverlay').classList.add('hidden');
+  document.getElementById('overOverlay').classList.add('hidden');
+  document.getElementById('stageOverlay').classList.add('hidden');
+  state = 'play';
+  resetGame();
+  startStage(3);
+  ac();
+}
+document.getElementById('debugBtn').addEventListener('click', startFromStage3);
 document.getElementById('startBtn').addEventListener('click', startGame);
 document.getElementById('againBtn').addEventListener('click', startGame);
 document.getElementById('retryBtn').addEventListener('click', startGame);
