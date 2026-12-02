@@ -403,7 +403,7 @@ function buildLevel(n){
     solids.push(arenaExitGate);
     // オリジナルの大型ボス「マグマゴーレム」：ゴール門（出口門）の真ん前の狭い区間だけを
     // 一定速度でゆっくり往復する。追尾はしない。踏んで3回で倒せる
-    boss = { x:2664, y:GROUND_Y-108, w:96, h:108, hp:3, dir:-1, t:0, pause:0, inv:0, stunned:false, squash:1, alive:true, defeated:false, deadT:0, min:2584, max:2744 };
+    boss = { x:2664, y:GROUND_Y-108, w:96, h:108, hp:2, dir:-1, t:0, pause:0, inv:0, stunned:false, squash:1, alive:true, defeated:false, deadT:0, min:2584, max:2744 };
     goalActive = false; // ボスを倒すまで旗は上がらない
   }
   coinMax += coinsArr.length + solids.filter(s=>s.type==='q' && s.content==='coin').length;
@@ -554,7 +554,7 @@ function lockArena(){
 /* ボスを初期状態に戻し、アリーナを未ロックに戻す（出口門は閉じたまま、入口門だけ消える） */
 function resetBossFight(){
   if(!boss || boss.defeated) return;
-  boss.hp = 3; boss.x = 2664; boss.y = GROUND_Y - boss.h;
+  boss.hp = 2; boss.x = 2664; boss.y = GROUND_Y - boss.h;
   boss.dir = -1; boss.t = 0; boss.pause = 0; boss.inv = 0; boss.alive = true; boss.stunned = false; boss.squash = 1;
   goalActive = false;
   if(arenaEntryGate){ solids = solids.filter(s=>s!==arenaEntryGate); arenaEntryGate = null; }
@@ -1417,7 +1417,7 @@ function loop(now){
             }
             else {
               // 一定速度の往復。区間の端で向きを変えるだけで、止まる状態を作らない
-              boss.x += boss.dir * 46 * dt;
+              boss.x += boss.dir * 230 * dt;
               if(boss.x <= boss.min){ boss.x = boss.min; boss.dir = 1; }
               if(boss.x >= boss.max){ boss.x = boss.max; boss.dir = -1; }
               boss.t += dt;
