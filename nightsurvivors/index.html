@@ -363,6 +363,49 @@
       .chestreward .ds { font-size: 12.5px; color: var(--ink-dim); margin-top: 2px; line-height: 1.5; }
       .chestcoins { font-size: 14px; color: var(--gold); font-weight: 800; margin-bottom: 16px; }
 
+      /* ---------- Grimoire（進化図鑑） ---------- */
+      .grimrow {
+        display: flex; align-items: center; gap: 10px; text-align: left;
+        background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px; padding: 9px 11px; margin-bottom: 7px;
+      }
+      .grimrow.evodone { border-color: rgba(232, 194, 104, 0.65); background: rgba(232, 194, 104, 0.08); }
+      .grimrow .ic {
+        flex: 0 0 auto; width: 38px; height: 38px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 17px; font-weight: 800; color: #0b0817;
+      }
+      .grimrow .ic.evoic { background: linear-gradient(180deg, #f2d67c, #c49b3a); }
+      .grimrow .gn { font-size: 14px; font-weight: 800; line-height: 1.35; }
+      .grimrow .gd { font-size: 11.5px; color: var(--ink-dim); margin-top: 1px; line-height: 1.5; }
+      .grimrow .gd b { color: var(--gold); font-weight: 700; }
+      .grimrow .arrow { flex: 0 0 auto; color: var(--ink-dim); font-size: 15px; font-weight: 800; }
+      .grimrow .st {
+        flex: 0 0 auto; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px;
+        border: 1px solid rgba(255,255,255,0.3); color: var(--ink-dim);
+      }
+      .grimrow .st.own { border-color: rgba(57, 208, 255, 0.6); color: #9fe6ff; }
+      .grimrow .st.ready { border-color: rgba(82, 255, 168, 0.65); color: #9dffc8; background: rgba(82,255,168,0.1); }
+      .grimrow .st.done { border-color: var(--gold); color: var(--gold); background: rgba(232,194,104,0.12); }
+      .grimsec {
+        font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold);
+        margin: 16px 0 8px; text-align: left;
+        font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      }
+      .grimsec:first-child { margin-top: 2px; }
+      .paschip {
+        display: inline-flex; align-items: center; gap: 6px; text-align: left;
+        background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px; padding: 6px 9px; margin: 0 5px 6px 0; font-size: 12px;
+      }
+      .paschip .pic {
+        width: 24px; height: 24px; border-radius: 5px; flex: 0 0 auto;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 12px; font-weight: 800; color: #0b0817;
+      }
+      .paschip .plv { color: var(--ink-dim); font-size: 11px; font-variant-numeric: tabular-nums; }
+      .paschip.ownp { border-color: rgba(57, 208, 255, 0.55); }
+
       /* ---------- Pause stats ---------- */
       #pausestats { text-align: left; font-size: 13px; line-height: 2; margin: 6px 0 16px; }
       #pausestats .pr { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.07); }
@@ -426,6 +469,7 @@
           <div id="tapstart">タップしてスタート</div>
           <div id="titlebtns">
             <button id="shopbtn1" class="ghostbtn" type="button">永続強化ショップ</button>
+            <button id="grimbtn1" class="ghostbtn" type="button">進化図鑑</button>
             <button id="howtobtn" class="ghostbtn" type="button">遊び方</button>
             <button id="restorebtn" class="ghostbtn" type="button">名前で復元</button>
           </div>
@@ -501,7 +545,9 @@
           <ul class="howto">
             <li>操作は移動だけ。画面をドラッグするとスティックが出ます</li>
             <li>攻撃は全自動。敵を倒して経験値ジェムを集め、レベルアップで3択の強化を選びます</li>
-            <li>武器は6つ、パッシブは6つまで。武器を最大まで育て、対応パッシブを持った状態で宝箱を開けると「進化」します</li>
+            <li>武器は6つ、パッシブは6つまで。武器は20種、パッシブは通常17種あり、武器を最大まで育て、対応パッシブを持った状態で宝箱を開けると「進化」します。一部の武器は対応パッシブも最大レベルが必要です</li>
+            <li>進化の対応表は「進化図鑑」で確認できます（タイトル画面と一時停止画面から開けます）。持っている武器の進化先と、必要なパッシブが一目で分かります</li>
+            <li>指輪や刻印などの特殊パッシブ4種はレベルアップには出ず、戦場に置かれたものを拾って手に入れます。6枠を超えて持てます</li>
             <li>2分ごとにボス級の敵が出現し、倒すと宝箱を落とします</li>
             <li>30分生き残ればクリア。その先は死神が追ってきます</li>
             <li>コインは戦士の購入と永続強化に使います</li>
@@ -571,11 +617,24 @@
         </div>
       </div>
 
+      <div id="grimov" class="overlay hidden">
+        <div class="panel" style="text-align:left;">
+          <div class="topbar">
+            <button id="grimback" class="backbtn" type="button">← 戻る</button>
+            <div class="ttl">進化図鑑</div>
+            <div class="coinpill" id="grimcount">0 / 20</div>
+          </div>
+          <p class="sub" style="text-align:left; margin-bottom:6px;">武器を最大レベルまで育て、対応パッシブを持った状態で宝箱を開けると進化します。一部の武器は、対応パッシブも最大レベルが条件です</p>
+          <div id="grimlist"></div>
+        </div>
+      </div>
+
       <div id="pauseov" class="overlay hidden">
         <div class="panel">
           <h2>一時停止中</h2>
           <div id="pausestats"></div>
           <button id="resumebtn" class="bigbtn" type="button">つづける</button>
+          <button id="pause-grim" class="ghostbtn" type="button">進化図鑑</button>
           <button id="pause-restart" class="ghostbtn" type="button">最初からやり直す</button>
           <button id="pause-quit" class="ghostbtn" type="button">戦いを終えて帰還</button>
         </div>
@@ -1076,46 +1135,97 @@
     <script>
     'use strict';
     /* ================= データ定義 ================= */
+    /* 武器20種（名前・見た目・説明は自作。攻撃の型と進化対応の構造は本家準拠）
+       maxLv: 原則8（氷結の槍のみ7）／ pair: 進化に必要なパッシブ（配列は複数必須）
+       pairMax: true の武器は、対応パッシブも最大レベルが進化条件 */
     var WEAPONS = {
-      slash: { glyph: '斬', color: '#cfd8ff', name: '月影の斬撃', pair: 'might',
+      slash: { glyph: '斬', color: '#cfd8ff', name: '月影の斬撃', pair: 'might', maxLv: 8,
         descNew: '向いた方向へ斬撃を放つ（左右交互）', descUp: '威力と斬撃の数が上がります',
         evoName: '真・月影双斬', evoDesc: '巨大な斬撃が四方を薙ぎ払う' },
-      bolt: { glyph: '弾', color: '#39d0ff', name: '導きの魔弾', pair: 'haste',
+      bolt: { glyph: '弾', color: '#39d0ff', name: '導きの魔弾', pair: 'haste', maxLv: 8,
         descNew: '近くの敵を追う魔弾を撃ちます', descUp: '弾数と威力が上がります',
         evoName: '星屑の連弾', evoDesc: '追尾弾が怒涛のように連射される' },
-      knife: { glyph: '剣', color: '#ffd94a', name: '連射短剣', pair: 'pspeed',
+      knife: { glyph: '剣', color: '#ffd94a', name: '連射短剣', pair: 'pspeed', maxLv: 8,
         descNew: '向いた方向へ短剣を連射します', descUp: '本数と威力が上がります',
         evoName: '千本短剣', evoDesc: '短剣の雨が前方を貫く' },
-      orbit: { glyph: '刃', color: '#c792ff', name: '旋回刃', pair: 'area',
+      orbit: { glyph: '刃', color: '#c792ff', name: '旋回刃', pair: 'duration', maxLv: 8,
         descNew: '体の周りを刃が回り、触れた敵を斬ります', descUp: '刃の数と威力が上がります',
         evoName: '天輪の刃', evoDesc: '大きな刃の輪が周囲を切り裂く' },
-      aura: { glyph: '炎', color: '#ff8a5c', name: '灼熱オーラ', pair: 'armor',
+      aura: { glyph: '炎', color: '#ff8a5c', name: '灼熱オーラ', pair: 'regen', maxLv: 8,
         descNew: '足元の炎が近づく敵を焼き続けます', descUp: '範囲と威力が上がります',
         evoName: '煉獄オーラ', evoDesc: '広大な炎が敵を焼き尽くし、身も癒す' },
-      zap: { glyph: '雷', color: '#ffe95c', name: '天雷', pair: 'amount',
+      zap: { glyph: '雷', color: '#ffe95c', name: '天雷', pair: 'amount', maxLv: 8,
         descNew: 'ときどき近くの敵に雷が落ちます', descUp: '落ちる雷の数と威力が上がります',
         evoName: '万雷', evoDesc: '嵐のように雷が降り注ぐ' },
-      axe: { glyph: '斧', color: '#ffb35c', name: '旋風斧', pair: 'vigor',
+      axe: { glyph: '斧', color: '#ffb35c', name: '旋風斧', pair: 'area', maxLv: 8,
         descNew: '放物線を描く斧を放り投げます', descUp: '斧の数と威力が上がります',
         evoName: '断頭斧', evoDesc: '巨大な斧がすべてを薙ぎ倒す' },
-      wisp: { glyph: '追', color: '#52ffa8', name: '追尾ウィスプ', pair: 'magnet',
+      wisp: { glyph: '追', color: '#52ffa8', name: '追尾ウィスプ', pair: 'magnet', maxLv: 8,
         descNew: '敵を追いかける光の玉を放ちます', descUp: '玉の数と威力が上がります',
-        evoName: '彗星ウィスプ', evoDesc: '爆ぜる彗星が敵を追い回す' }
+        evoName: '彗星ウィスプ', evoDesc: '爆ぜる彗星が敵を追い回す' },
+      whip: { glyph: '鞭', color: '#f2c14e', name: '疾風の革鞭', pair: 'vigor', maxLv: 8,
+        descNew: '前方へ鞭を打ち、広い範囲を薙ぎます', descUp: '打つ回数と威力が上がります',
+        evoName: '吸命の蛇鞭', evoDesc: '鞭が命を吸い、敵を倒すたびに少し回復する' },
+      cross: { glyph: '十', color: '#ffe9a8', name: '回天の十字架', pair: 'luck', maxLv: 8,
+        descNew: '十字架が敵へ飛び、手元へ戻ってきます', descUp: '十字架の数と威力が上がります',
+        evoName: '天罰の十字架', evoDesc: '巨大な十字架が往復して敵を貫く' },
+      fire: { glyph: '火', color: '#ff7a3c', name: '重火弾', pair: 'might', maxLv: 8,
+        descNew: '重い火弾を放ち、着弾で爆発します', descUp: '威力と爆発範囲が上がります',
+        evoName: '隕火弾', evoDesc: '隕石のような火弾が大爆発する' },
+      pool: { glyph: '池', color: '#ff9d5c', name: '聖火の池', pair: 'magnet', maxLv: 8,
+        descNew: '地面に燃える池を残し、敵を焼き続けます', descUp: '池の数・範囲・持続が上がります',
+        evoName: '寄せ火の池', evoDesc: '池がゆっくり自機へ寄り、長く燃え続ける' },
+      tracer: { glyph: '跳', color: '#c792ff', name: '跳弾ルーン', pair: 'armor', maxLv: 8,
+        descNew: '敵に当たると跳ね返る弾を放ちます', descUp: '威力と跳ねる回数が上がります',
+        evoName: '爆跳ルーン', evoDesc: '跳ねるたびに小さく爆発する' },
+      penta: { glyph: '五', color: '#f5f0ff', name: '五芒の審判', pair: 'growth', maxLv: 8,
+        descNew: 'ときどき画面全体の敵に大ダメージ', descUp: '威力が上がり、間隔が短くなります',
+        evoName: '月光の審判', evoDesc: '全体攻撃がさらに強くなり、間隔も短くなる' },
+      quad: { glyph: '四', color: '#ffd1dc', name: '四方連射', pair: 'revival', maxLv: 8,
+        descNew: '上下左右の4方向へ弾を撃ちます', descUp: '各方向の弾数と威力が上がります',
+        evoName: '八方連射', evoDesc: '斜めも加わり8方向へ撃つ' },
+      song: { glyph: '歌', color: '#7affd4', name: '縦波の歌', pair: 'curse', maxLv: 8,
+        descNew: '上下へ貫通する音波を放ちます', descUp: '音波の幅と威力が上がります',
+        evoName: '鎮魂の歌', evoDesc: '音波が大きく広がり、敵を薙ぎ払う' },
+      clock: { glyph: '針', color: '#aef3ff', name: '時針の円斬', pair: 'boots', maxLv: 8,
+        descNew: '時計の針のような刃が周囲を回り続けます', descUp: '針の長さと威力が上がります',
+        evoName: '双針の円斬', evoDesc: '長針と短針、2本の刃が回る' },
+      missile: { glyph: '群', color: '#ffb35c', name: '追尾弾群', pair: 'haste', pairMax: true, maxLv: 8,
+        descNew: '追尾ミサイルが群れで飛び、爆発します', descUp: 'ミサイルの数と威力が上がります',
+        evoName: '蜂群ミサイル', evoDesc: 'ミサイルの数が増え、爆発も大きくなる' },
+      grimoire: { glyph: '典', color: '#d7b8ff', name: '旋書の輪', pair: 'duration', pairMax: true, maxLv: 8,
+        descNew: '魔導書が周囲を回り、触れた敵を打ち据えます', descUp: '書の数と威力が上がります',
+        evoName: '永遠の旋書', evoDesc: '書の輪が大きく強くなり、途切れなく回る' },
+      lance: { glyph: '槍', color: '#9fdcff', name: '氷結の槍', pair: ['silver', 'goldring'], pairMax: true, maxLv: 7,
+        descNew: '当たった敵を凍らせる槍を放ちます', descUp: '槍の数と凍らせる時間が上がります',
+        evoName: '時止めの氷槍', evoDesc: '敵のHPを削り取り、長く凍らせる' }
     };
     var WKEYS = Object.keys(WEAPONS);
+    /* パッシブ21種（名前・説明は自作。効果と最大レベルの構造は本家準拠）
+       通常17種はレベルアップで取得（原則最大Lv5、増幅は2、蘇生は2、万能の小箱は9）
+       特殊4種（special）はレベルアップに出ず、ステージ配置でのみ手に入る */
     var PASSIVES = {
       might:  { glyph: '力', color: '#ffb35c', name: '力の紋章',   desc: 'すべての攻撃の威力 +10%', max: 5 },
       armor:  { glyph: '鎧', color: '#b9c2d4', name: '鉄の鎧',     desc: '受けるダメージを 1 軽減', max: 5 },
       vigor:  { glyph: '命', color: '#ff9db0', name: '生命の実',   desc: '最大HP +20（その分回復）', max: 5 },
-      boots:  { glyph: '速', color: '#8ef0c1', name: '疾風の靴',   desc: '移動速度 +6%', max: 5 },
-      area:   { glyph: '拡', color: '#7ac7ff', name: '拡大のレンズ', desc: '攻撃の範囲 +8%', max: 5 },
-      haste:  { glyph: '時', color: '#d7b8ff', name: '時の歯車',   desc: '武器の間隔 -6%', max: 5 },
+      boots:  { glyph: '速', color: '#8ef0c1', name: '疾風の靴',   desc: '移動速度 +10%', max: 5 },
+      area:   { glyph: '拡', color: '#7ac7ff', name: '拡大のレンズ', desc: '攻撃の範囲 +10%', max: 5 },
+      haste:  { glyph: '時', color: '#d7b8ff', name: '時の歯車',   desc: '武器の間隔 -8%', max: 5 },
       pspeed: { glyph: '羽', color: '#aef3ff', name: '弾速の羽',   desc: '弾の速さ +10%', max: 5 },
-      amount: { glyph: '増', color: '#ffd1dc', name: '増幅のオーブ', desc: '弾数 +1（Lv1とLv3で増加）', max: 5 },
+      amount: { glyph: '増', color: '#ffd1dc', name: '増幅のオーブ', desc: '弾数 +1', max: 2 },
       magnet: { glyph: '磁', color: '#7affd4', name: '磁石の指輪', desc: '引き寄せ範囲 +30%', max: 5 },
       growth: { glyph: '書', color: '#ffe95c', name: '賢者の書',   desc: '獲得経験値 +8%', max: 5 },
-      regen:  { glyph: '癒', color: '#9dff9d', name: '癒しの雫',   desc: 'HPが毎秒 0.25 回復', max: 5 },
-      luck:   { glyph: '運', color: '#c8ffb0', name: '幸運の葉',   desc: 'クリティカル率 +4%、コイン運も上昇', max: 5 }
+      regen:  { glyph: '癒', color: '#9dff9d', name: '癒しの雫',   desc: 'HPが毎秒 0.2 回復', max: 5 },
+      luck:   { glyph: '運', color: '#c8ffb0', name: '幸運の葉',   desc: 'クリティカル率 +4%、コイン運も上昇', max: 5 },
+      duration:{ glyph: '続', color: '#ffd9ec', name: '持続の砂時計', desc: '効果の持続時間 +10%', max: 5 },
+      greed:  { glyph: '貪', color: '#e8c268', name: '黄金の仮面', desc: '獲得コイン +10%', max: 5 },
+      revival:{ glyph: '蘇', color: '#ffffff', name: '蘇生の羽根', desc: '復活 +1回', max: 2 },
+      curse:  { glyph: '呪', color: '#b48ae0', name: '呪いの頭蓋', desc: '敵が強く多くなるが、獲得経験値 +8%', max: 5 },
+      omni:   { glyph: '箱', color: '#ffb35c', name: '万能の小箱', desc: '威力・弾速・範囲・持続 +4%（上限+25%）。Lv9で呪いが大きく増える', max: 9 },
+      silver: { glyph: '銀', color: '#d8dee9', name: '銀の指輪',   desc: '持続と範囲 +5%（Lv2から効果）', max: 9, special: true },
+      goldring:{ glyph: '金', color: '#ffd94a', name: '金の指輪',  desc: '呪い +5%（Lv2から効果）', max: 9, special: true },
+      metaleft:{ glyph: '左', color: '#9dff9d', name: '左の刻印',  desc: '回復 +0.1/秒、最大HP +5%（Lv2から効果）', max: 9, special: true },
+      metaright:{ glyph: '右', color: '#ff9db0', name: '右の刻印', desc: '呪い +5%（Lv2から効果）', max: 9, special: true }
     };
     var PKEYS = Object.keys(PASSIVES);
 
@@ -1288,26 +1398,36 @@
         { key: 'vigor', x: -60, y: -950 },
         { key: 'regen', x: 60, y: 950 },
         { key: 'luck', x: -950, y: 260 },
-        { key: 'amount', x: -720, y: -720 }
+        { key: 'amount', x: -720, y: -720 },
+        { key: 'greed', x: 1250, y: 620 },
+        { key: 'silver', x: -1500, y: 980 }
       ],
       library: [
         { key: 'magnet', x: 1500, y: 0 },
-        { key: 'haste', x: -1500, y: 0, extra: [0.4, 0.3, 0.1] }
+        { key: 'haste', x: -1500, y: 0, extra: [0.4, 0.3, 0.1] },
+        { key: 'duration', x: 2350, y: 0 },
+        { key: 'goldring', x: -2350, y: 0 }
       ],
       factory: [
         { key: 'magnet', x: -1050, y: -720, n: 2 },
         { key: 'armor', x: 1050, y: -720, n: 2 },
         { key: 'boots', x: -1050, y: 720, n: 2 },
-        { key: 'area', x: 1050, y: 720, n: 2 }
+        { key: 'area', x: 1050, y: 720, n: 2 },
+        { key: 'curse', x: 0, y: -1250 },
+        { key: 'metaleft', x: -1450, y: 0 }
       ],
       tower: [
         { key: 'pspeed', x: 0, y: 950 },
-        { key: 'haste', x: 0, y: -950 }
+        { key: 'haste', x: 0, y: -950 },
+        { key: 'omni', x: 0, y: 1650 },
+        { key: 'metaright', x: 0, y: -1650 }
       ],
       cathedral: [
         { key: 'growth', x: -1250, y: -820 },
         { key: 'amount', x: 1250, y: -820 },
-        { key: 'vigor', x: 0, y: 880 }
+        { key: 'vigor', x: 0, y: 880 },
+        { key: 'revival', x: -1250, y: 820 },
+        { key: 'goldring', x: 1250, y: 820 }
       ]
     };
     function stageItemNames(st) {
@@ -1879,6 +1999,7 @@
       if (state === 'title') openCharsel();
     });
     document.getElementById('shopbtn1').addEventListener('click', function () { initAudio(); openShop('title'); });
+    document.getElementById('grimbtn1').addEventListener('click', function () { initAudio(); openGrimoire('title'); });
     document.getElementById('howtobtn').addEventListener('click', function () { initAudio(); state = 'howto'; show('howto'); });
     document.getElementById('howtoclose').addEventListener('click', function () { hide('howto'); if (state === 'howto') state = 'title'; });
     document.getElementById('restorebtn').addEventListener('click', function () {
@@ -1907,7 +2028,7 @@
       return {
         maxHp: 100, armor: 0, regen: 0, speedMul: 1, dmgMul: 1, areaMul: 1,
         cdMul: 1, pspeedMul: 1, magnet: 100, growthMul: 1, greedMul: 1,
-        amount: 0, critC: 0.08, revival: 0, luck: 0
+        amount: 0, critC: 0.08, revival: 0, luck: 0, durationMul: 1, curse: 0
       };
     }
     function computeStats() {
@@ -1950,15 +2071,29 @@
       if (ps.might) s.dmgMul *= 1 + ps.might * 0.10;
       if (ps.armor) s.armor += ps.armor;
       if (ps.vigor) s.maxHp += ps.vigor * 20;
-      if (ps.boots) s.speedMul *= 1 + ps.boots * 0.06;
-      if (ps.area) s.areaMul *= 1 + ps.area * 0.08;
-      if (ps.haste) s.cdMul *= Math.pow(0.94, ps.haste);
+      if (ps.boots) s.speedMul *= 1 + ps.boots * 0.10;
+      if (ps.area) s.areaMul *= 1 + ps.area * 0.10;
+      if (ps.haste) s.cdMul *= Math.pow(0.92, ps.haste);
       if (ps.pspeed) s.pspeedMul *= 1 + ps.pspeed * 0.10;
-      if (ps.amount) s.amount += (ps.amount >= 1 ? 1 : 0) + (ps.amount >= 3 ? 1 : 0);
+      if (ps.amount) s.amount += ps.amount;
       if (ps.magnet) s.magnet *= 1 + ps.magnet * 0.30;
       if (ps.growth) s.growthMul *= 1 + ps.growth * 0.08;
-      if (ps.regen) s.regen += ps.regen * 0.25;
+      if (ps.regen) s.regen += ps.regen * 0.20;
       if (ps.luck) { s.critC += ps.luck * 0.04; s.greedMul *= 1 + ps.luck * 0.05; s.luck += ps.luck * 0.10; }
+      if (ps.duration) s.durationMul *= 1 + ps.duration * 0.10;
+      if (ps.greed) s.greedMul *= 1 + ps.greed * 0.10;
+      if (ps.revival) s.revival += ps.revival;
+      if (ps.curse) { s.curse += ps.curse * 0.10; s.growthMul *= 1 + ps.curse * 0.08; }
+      if (ps.omni) {
+        var omniB = Math.min(0.25, ps.omni * 0.04);
+        s.dmgMul *= 1 + omniB; s.pspeedMul *= 1 + omniB; s.areaMul *= 1 + omniB; s.durationMul *= 1 + omniB;
+        if (ps.omni >= 9) s.curse += 1.0;
+      }
+      /* 特殊パッシブ（指輪・刻印）は Lv1 では効果なし、Lv2から伸びる（本家構造） */
+      if (ps.silver && ps.silver > 1) { var svB = (ps.silver - 1) * 0.05; s.durationMul *= 1 + svB; s.areaMul *= 1 + svB; }
+      if (ps.goldring && ps.goldring > 1) s.curse += (ps.goldring - 1) * 0.05;
+      if (ps.metaleft && ps.metaleft > 1) { s.regen += (ps.metaleft - 1) * 0.1; s.maxHp *= 1 + (ps.metaleft - 1) * 0.055; }
+      if (ps.metaright && ps.metaright > 1) s.curse += (ps.metaright - 1) * 0.05;
       /* ピックアップ「四つ葉の芽」で積み上がる、そのランだけの運 */
       s.luck += G.luckBonus || 0;
       /* キャラ特性（成長型） */
@@ -1996,9 +2131,11 @@
           lv: 1, xp: 0, xpNext: 5, invuln: 0, stats: null, revivals: 0
         },
         weapons: {}, evolved: {}, passives: {},
-        timers: { slash: 0.6, bolt: 0.4, knife: 0.3, zap: 1.4, axe: 0.9, wisp: 0.7, orbitA: 0, auraTick: 0, slashSide: 1 },
+        timers: { slash: 0.6, bolt: 0.4, knife: 0.3, zap: 1.4, axe: 0.9, wisp: 0.7, orbitA: 0, auraTick: 0, slashSide: 1,
+          whip: 0.5, cross: 0.8, fire: 1.0, pool: 1.2, tracer: 0.6, penta: 3, quad: 0.5, song: 0.7, songSide: 1,
+          missile: 0.9, lance: 1.1, clockA: 0, grimA: 0 },
         spawnT: 3.2, ringT: 26, bossMin: 0, reaperT: 6, auraPulse: 0,
-        enemies: [], projs: [], gems: [], coinArr: [], parts: [], novas: [],
+        enemies: [], projs: [], gems: [], coinArr: [], parts: [], novas: [], pools: [],
         zapFx: [], dmgs: [], rings: [], chests: [],
         lights: [], lightDead: {}, pickups: [], labels: [], stageItems: [],
         freezeT: 0, flameT: 0, flameTick: 0, luckBonus: 0,
@@ -2063,7 +2200,11 @@
       { type: 'ghost', name: '霧の支配者' }, { type: 'brute', name: '古の巨像' },
       { type: 'skel', name: '冥府の番人' }, { type: 'brute', name: '夜の覇者' }
     ];
-    function hpMulAt(min) { return 1 + min * 0.5 + Math.pow(min, 1.75) * 0.085; }
+    function hpMulAt(min) {
+      var base = 1 + min * 0.5 + Math.pow(min, 1.75) * 0.085;
+      var curse = (G && G.player && G.player.stats) ? G.player.stats.curse : 0;
+      return base * (1 + curse);
+    }
     function pickType(min) {
       var pool = [['slime', 10]];
       if (min >= 1) pool.push(['bat', 6]);
@@ -2117,7 +2258,7 @@
         type: type, elite: !!o.elite, boss: !!o.boss, reaper: !!o.reaper, bossName: o.bossName || '',
         x: x, y: y,
         hp: base.hp * hpM, maxHp: base.hp * hpM,
-        sp: base.sp * (0.9 + Math.random() * 0.25) * (o.spMul || 1),
+        sp: base.sp * (0.9 + Math.random() * 0.25) * (o.spMul || 1) * (1 + ((G.player && G.player.stats) ? G.player.stats.curse : 0) * 0.4),
         r: base.r * (o.rMul || 1), dmg: base.dmg * (o.dmgMul || 1),
         xp: base.xp * (o.xpMul || 1), sc: base.sc * (o.scMul || 1),
         kx: 0, ky: 0, touchCd: 0, orbitCd: 0, flash: 0, auraMark: 0,
@@ -2159,9 +2300,10 @@
       var min = G.time / 60;
       G.spawnT -= dt;
       if (G.spawnT <= 0) {
-        var interval = Math.max(0.22, 1.5 - min * 0.045 - Math.max(0, min - 15) * 0.012);
+        var curseLv = (G.player && G.player.stats) ? G.player.stats.curse : 0;
+        var interval = Math.max(0.22, 1.5 - min * 0.045 - Math.max(0, min - 15) * 0.012) / (1 + curseLv * 0.5);
         G.spawnT = interval;
-        var batch = Math.min(9, 1 + Math.floor(min * 0.55));
+        var batch = Math.min(11, 1 + Math.floor(min * 0.55) + Math.floor(curseLv * 2));
         for (var i = 0; i < batch; i++) spawnEnemy(null);
       }
       var bossIdx = Math.floor(G.time / 120);
@@ -2416,6 +2558,7 @@
         sfx('coin');
       } else {
         G.passives[it.key] = cur + 1;
+        if (it.key === 'revival') G.player.revivals++;
         addLabel(it.x, it.y, info.name + (cur > 0 ? ' Lv' + (cur + 1) + '！' : ' を手に入れた！'), '#ffd94a');
         sfx('stageitem');
       }
@@ -2540,6 +2683,14 @@
               vx: p.face * (70 + Math.random() * 110 + ai * 26), vy: -440 - Math.random() * 40,
               r: (15 + al) * st.areaMul * (evo.axe ? 1.4 : 1), dmg: dmgA, life: 1.6, pierce: 999, spin: Math.random() * 6.28 });
           }
+          if (evo.axe) {
+            /* 進化：後方へも大斧を放ち、全方位を薙ぐ */
+            for (var ai2 = 0; ai2 < 2; ai2++) {
+              addProj({ kind: 'axe', x: p.x, y: p.y - 8,
+                vx: -p.face * (90 + Math.random() * 90 + ai2 * 30), vy: -430 - Math.random() * 40,
+                r: (15 + al) * st.areaMul * 1.4, dmg: dmgA * 0.85, life: 1.6, pierce: 999, spin: Math.random() * 6.28 });
+            }
+          }
           sfx('axe');
         }
       }
@@ -2584,6 +2735,218 @@
             var lx2 = ll2.x - p.x, ly2 = ll2.y - p.y, lr2 = aR + 16;
             if (lx2 * lx2 + ly2 * ly2 < lr2 * lr2) damageLight(ll2, dmgU);
           }
+          if (evo.aura && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 0.35);
+        }
+      }
+      /* 革鞭：前方へ広い一打（進化で吸命） */
+      if (w.whip) {
+        tm.whip -= dt;
+        if (tm.whip <= 0) {
+          var hl = w.whip;
+          tm.whip = (evo.whip ? 0.8 : 0.95) * st.cdMul;
+          var cntH = 1 + Math.floor(hl / 3) + (evo.whip ? 1 : 0);
+          var dmgH = (12 + hl * 4) * st.dmgMul * (evo.whip ? 1.9 : 1);
+          for (var hi = 0; hi < cntH; hi++) {
+            addProj({ kind: 'whip', x: p.x + p.face * 34, y: p.y + (hi - (cntH - 1) / 2) * 16, vx: p.face * 620, vy: 0, r: 15,
+              wdt: (120 + hl * 6) * st.areaMul * (evo.whip ? 1.35 : 1), hgt: (44 + hl * 3) * st.areaMul,
+              dmg: dmgH, life: 0.22, pierce: 999, dir: p.face, drain: !!evo.whip });
+          }
+          sfx('slash');
+        }
+      }
+      /* 十字架：ブーメラン（往復で当たる） */
+      if (w.cross) {
+        tm.cross -= dt;
+        if (tm.cross <= 0) {
+          var ct0 = nearestEnemy(p.x, p.y, 480, null);
+          if (ct0) {
+            var cl2 = w.cross;
+            tm.cross = (evo.cross ? 1.05 : 1.25) * st.cdMul;
+            var cntC = 1 + Math.floor((cl2 - 1) / 2) + amt + (evo.cross ? 1 : 0);
+            var dmgC = (10 + cl2 * 3.5) * st.dmgMul * (evo.cross ? 1.9 : 1);
+            for (var ci = 0; ci < cntC; ci++) {
+              var ca = Math.atan2(ct0.y - p.y, ct0.x - p.x) + (ci - (cntC - 1) / 2) * 0.22;
+              var csp = 520 * st.pspeedMul;
+              addProj({ kind: 'boom', x: p.x, y: p.y - 4, vx: Math.cos(ca) * csp, vy: Math.sin(ca) * csp,
+                r: (7 + cl2 * 0.5) * st.areaMul * (evo.cross ? 1.5 : 1), dmg: dmgC, life: 1.7, pierce: 999, age: 0, spin: Math.random() * 6.28 });
+            }
+            sfx('shoot');
+          } else tm.cross = 0.15;
+        }
+      }
+      /* 重火弾：ランダムな敵へ、着弾で爆発 */
+      if (w.fire) {
+        tm.fire -= dt;
+        if (tm.fire <= 0) {
+          var fcands = [];
+          for (var fi5 = 0; fi5 < G.enemies.length; fi5++) {
+            var fe5 = G.enemies[fi5]; if (fe5.dead) continue;
+            var fdx5 = fe5.x - p.x, fdy5 = fe5.y - p.y;
+            if (fdx5 * fdx5 + fdy5 * fdy5 < 560 * 560) fcands.push(fe5);
+          }
+          if (fcands.length) {
+            var fl = w.fire;
+            tm.fire = (evo.fire ? 1.35 : 1.6) * st.cdMul;
+            var cntF = 1 + Math.floor((fl - 1) / 3) + amt + (evo.fire ? 1 : 0);
+            var dmgF = (20 + fl * 6) * st.dmgMul * (evo.fire ? 2.0 : 1);
+            var splF = (52 + fl * 3) * st.areaMul * (evo.fire ? 1.5 : 1);
+            for (var fi6 = 0; fi6 < cntF; fi6++) {
+              var ft = fcands[Math.floor(Math.random() * fcands.length)];
+              var fa = Math.atan2(ft.y - p.y, ft.x - p.x) + (Math.random() - 0.5) * 0.15;
+              var fsp2 = 400 * st.pspeedMul;
+              addProj({ kind: 'fireball', x: p.x, y: p.y - 6, vx: Math.cos(fa) * fsp2, vy: Math.sin(fa) * fsp2,
+                r: (8 + fl * 0.6) * st.areaMul * (evo.fire ? 1.4 : 1), dmg: dmgF, life: 1.5, pierce: 0,
+                splashHit: { r: splF, mul: 0.6 } });
+            }
+            sfx('shoot');
+          } else tm.fire = 0.2;
+        }
+      }
+      /* 聖火の池：地面に残るダメージ床を生成 */
+      if (w.pool) {
+        tm.pool -= dt;
+        if (tm.pool <= 0) {
+          var pl = w.pool;
+          tm.pool = (evo.pool ? 1.9 : 2.3) * st.cdMul;
+          var cntP = 1 + Math.floor((pl - 1) / 3) + (evo.pool ? 1 : 0);
+          for (var pi9 = 0; pi9 < cntP; pi9++) {
+            var px9, py9, pt9 = nearestEnemy(p.x + (Math.random() * 300 - 150), p.y + (Math.random() * 300 - 150), 260, null);
+            if (pt9) { px9 = pt9.x; py9 = pt9.y; }
+            else { var pa9 = Math.random() * Math.PI * 2, pd9 = 90 + Math.random() * 190; px9 = p.x + Math.cos(pa9) * pd9; py9 = p.y + Math.sin(pa9) * pd9; }
+            var pcl9 = clampToStage(px9, py9, 40); px9 = pcl9.x; py9 = pcl9.y;
+            G.pools.push({ x: px9, y: py9, r: (56 + pl * 4) * st.areaMul * (evo.pool ? 1.3 : 1),
+              t: (4.2 + pl * 0.25) * st.durationMul * (evo.pool ? 1.5 : 1), tick: 0,
+              dmg: (8 + pl * 2.6) * st.dmgMul * (evo.pool ? 1.8 : 1), evo: !!evo.pool, seed: Math.random() * 6.28 });
+            if (G.pools.length > 42) G.pools.splice(0, G.pools.length - 42);
+          }
+          sfx('wisp');
+        }
+      }
+      /* 跳弾ルーン：当たるたび跳ね返る */
+      if (w.tracer) {
+        tm.tracer -= dt;
+        if (tm.tracer <= 0) {
+          var tt0 = nearestEnemy(p.x, p.y, 520, null);
+          if (tt0) {
+            var tl = w.tracer;
+            tm.tracer = (evo.tracer ? 0.95 : 1.1) * st.cdMul;
+            var cntT = 1 + Math.floor((tl - 1) / 3) + amt;
+            var dmgT2 = (10 + tl * 3) * st.dmgMul * (evo.tracer ? 1.8 : 1);
+            for (var ti = 0; ti < cntT; ti++) {
+              var ta9 = Math.atan2(tt0.y - p.y, tt0.x - p.x) + (ti - (cntT - 1) / 2) * 0.3;
+              var tsp2 = 520 * st.pspeedMul;
+              addProj({ kind: 'tracer', x: p.x, y: p.y - 4, vx: Math.cos(ta9) * tsp2, vy: Math.sin(ta9) * tsp2,
+                r: 6, dmg: dmgT2, life: (2.1 + tl * 0.08) * st.durationMul, pierce: 999,
+                splashHit: evo.tracer ? { r: 42, mul: 0.4 } : null });
+            }
+            sfx('shoot');
+          } else tm.tracer = 0.15;
+        }
+      }
+      /* 五芒の審判：画面全体攻撃 */
+      if (w.penta) {
+        tm.penta -= dt;
+        if (tm.penta <= 0) {
+          var nl = w.penta;
+          tm.penta = Math.max(6.5, (16 - nl * 0.8) * (evo.penta ? 0.75 : 1)) * st.cdMul;
+          var dmgN = (55 + nl * 16) * st.dmgMul * (evo.penta ? 1.8 : 1);
+          var limN = Math.max(W, H) * 0.78, limN2 = limN * limN, hitN = 0;
+          for (var ni = 0; ni < G.enemies.length; ni++) {
+            var ne = G.enemies[ni]; if (ne.dead || ne.reaper) continue;
+            var ndx = ne.x - p.x, ndy = ne.y - p.y;
+            if (ndx * ndx + ndy * ndy < limN2) { damageEnemy(ne, dmgN, ndx * 0.2, ndy * 0.2); hitN++; }
+          }
+          G.novas.push({ x: p.x, y: p.y, t: 0.45, maxR: limN * 0.8 });
+          flashEl.style.transition = 'none'; flashEl.style.opacity = evo.penta ? '0.5' : '0.32';
+          setTimeout(function () { flashEl.style.transition = 'opacity 0.5s ease-out'; flashEl.style.opacity = '0'; }, 30);
+          if (hitN > 0) sfx('nova');
+        }
+      }
+      /* 四方連射：固定方向へ（進化で8方向） */
+      if (w.quad) {
+        tm.quad -= dt;
+        if (tm.quad <= 0) {
+          var ql = w.quad;
+          tm.quad = (evo.quad ? 0.7 : 0.85) * st.cdMul;
+          var perQ = 1 + Math.floor(ql / 4) + (evo.quad ? 1 : 0);
+          var dmgQ = (7 + ql * 2.4) * st.dmgMul * (evo.quad ? 1.8 : 1);
+          var dirsQ = evo.quad ? 8 : 4;
+          for (var qd = 0; qd < dirsQ; qd++) {
+            var qa = (qd / dirsQ) * Math.PI * 2;
+            for (var qi = 0; qi < perQ; qi++) {
+              var qsp = 600 * st.pspeedMul;
+              addProj({ kind: 'dart', x: p.x + Math.cos(qa) * 12, y: p.y - 4 + Math.sin(qa) * 12,
+                vx: Math.cos(qa) * qsp, vy: Math.sin(qa) * qsp,
+                r: 5, dmg: dmgQ, life: 0.8, pierce: (evo.quad ? 2 : (ql >= 5 ? 1 : 0)) });
+            }
+          }
+          if (amt > 0) {
+            for (var qe = 0; qe < amt; qe++) {
+              addProj({ kind: 'dart', x: p.x + p.face * 12, y: p.y - 8 + qe * 6,
+                vx: p.face * 600 * st.pspeedMul, vy: 0, r: 5, dmg: dmgQ, life: 0.8, pierce: 1 });
+            }
+          }
+          sfx('shoot');
+        }
+      }
+      /* 縦波の歌：上下へ貫通音波 */
+      if (w.song) {
+        tm.song -= dt;
+        if (tm.song <= 0) {
+          var gl = w.song;
+          tm.song = (evo.song ? 1.2 : 1.45) * st.cdMul;
+          var dmgG = (13 + gl * 4) * st.dmgMul * (evo.song ? 2.0 : 1);
+          var sideG = tm.songSide; tm.songSide = -tm.songSide;
+          addProj({ kind: 'wave', x: p.x, y: p.y + sideG * 26, vx: 0, vy: sideG * 470 * st.pspeedMul, r: 14,
+            wdt: (130 + gl * 7) * st.areaMul * (evo.song ? 1.45 : 1), hgt: 36 * st.areaMul,
+            dmg: dmgG, life: 0.55, pierce: 999, dir: 1, vert: true });
+          if (evo.song) {
+            addProj({ kind: 'wave', x: p.x, y: p.y - sideG * 26, vx: 0, vy: -sideG * 470 * st.pspeedMul, r: 14,
+              wdt: (130 + gl * 7) * st.areaMul * 1.45, hgt: 36 * st.areaMul,
+              dmg: dmgG * 0.8, life: 0.55, pierce: 999, dir: 1, vert: true });
+          }
+          sfx('wisp');
+        }
+      }
+      /* 追尾弾群：ミサイル（爆発つき追尾） */
+      if (w.missile) {
+        tm.missile -= dt;
+        if (tm.missile <= 0) {
+          if (nearestEnemy(p.x, p.y, 560, null)) {
+            var ml = w.missile;
+            tm.missile = (evo.missile ? 1.3 : 1.55) * st.cdMul;
+            var cntM = 1 + Math.floor(ml / 2) + amt + (evo.missile ? 2 : 0);
+            var dmgM = (14 + ml * 4) * st.dmgMul * (evo.missile ? 1.8 : 1);
+            var splM = (56 + ml * 2) * st.areaMul * (evo.missile ? 1.4 : 1);
+            for (var mi = 0; mi < cntM; mi++) {
+              var ma = -Math.PI / 2 + (mi - (cntM - 1) / 2) * 0.45;
+              addProj({ kind: 'missile', x: p.x + Math.cos(ma) * 14, y: p.y - 8,
+                vx: Math.cos(ma) * 300, vy: Math.sin(ma) * 300, r: 6, dmg: dmgM, life: 2.4,
+                pierce: 0, homing: 4.4, splashHit: { r: splM, mul: 0.6 } });
+            }
+            sfx('shoot');
+          } else tm.missile = 0.2;
+        }
+      }
+      /* 氷結の槍：凍らせる槍（進化でHP削り＋長時間凍結） */
+      if (w.lance) {
+        tm.lance -= dt;
+        if (tm.lance <= 0) {
+          var lt0 = nearestEnemy(p.x, p.y, 540, null);
+          if (lt0) {
+            var ll9 = w.lance;
+            tm.lance = (evo.lance ? 2.0 : 2.4) * st.cdMul;
+            var cntL = 1 + Math.floor((ll9 - 1) / 2) + amt + (evo.lance ? 1 : 0);
+            var dmgL = (16 + ll9 * 5) * st.dmgMul * (evo.lance ? 1.7 : 1);
+            for (var li9 = 0; li9 < cntL; li9++) {
+              var la = Math.atan2(lt0.y - p.y, lt0.x - p.x) + (li9 - (cntL - 1) / 2) * 0.12;
+              var lsp = 780 * st.pspeedMul;
+              addProj({ kind: 'lance', x: p.x, y: p.y - 4, vx: Math.cos(la) * lsp, vy: Math.sin(la) * lsp,
+                r: 7, dmg: dmgL, life: 0.9, pierce: 999,
+                freezeT: (evo.lance ? 1.6 : 0.7 + ll9 * 0.08), hpCut: evo.lance ? 0.25 : 0 });
+            }
+            sfx('shoot');
+          } else tm.lance = 0.2;
         }
       }
     }
@@ -2615,6 +2978,95 @@
           var bx3 = p.x + Math.cos(a2) * R, by3 = p.y + Math.sin(a2) * R;
           var dx3 = L.x - bx3, dy3 = L.y - by3, rr3 = 18 + 16;
           if (dx3 * dx3 + dy3 * dy3 < rr3 * rr3) { L.orbCd = 0.38; damageLight(L, dmg); break; }
+        }
+      }
+    }
+    /* 時針の円斬：回り続ける針の扇範囲にダメージ */
+    function clockDamage(dt) {
+      var lv = G.weapons.clock; if (!lv) return;
+      var p = G.player, st = p.stats;
+      G.timers.clockA += dt * (1.7 + lv * 0.1) * (G.evolved.clock ? 1.3 : 1);
+      var L = (150 + lv * 9) * st.areaMul * (G.evolved.clock ? 1.25 : 1);
+      var dmg = (11 + lv * 3.6) * st.dmgMul * (G.evolved.clock ? 2.0 : 1);
+      var hands = G.evolved.clock ? [0, Math.PI] : [0];
+      for (var i = 0; i < G.enemies.length; i++) {
+        var e = G.enemies[i]; if (e.dead || e.clockCd > 0) continue;
+        var dx = e.x - p.x, dy = e.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (d > L + e.r) continue;
+        var ea = Math.atan2(dy, dx);
+        for (var h = 0; h < hands.length; h++) {
+          var diff = ea - (G.timers.clockA + hands[h]);
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) < 0.17) {
+            e.clockCd = 0.38;
+            damageEnemy(e, dmg, dx / d * 120, dy / d * 120);
+            break;
+          }
+        }
+      }
+      for (i = 0; i < G.lights.length; i++) {
+        var Lg = G.lights[i]; if (Lg.dead || Lg.orbCd > 0) continue;
+        var lx = Lg.x - p.x, ly = Lg.y - p.y, ld = Math.sqrt(lx * lx + ly * ly) || 1;
+        if (ld > L + 16) continue;
+        var la2 = Math.atan2(ly, lx), ldiff = la2 - G.timers.clockA;
+        while (ldiff > Math.PI) ldiff -= Math.PI * 2;
+        while (ldiff < -Math.PI) ldiff += Math.PI * 2;
+        if (Math.abs(ldiff) < 0.17) { Lg.orbCd = 0.38; damageLight(Lg, dmg); }
+      }
+    }
+    /* 旋書の輪：魔導書の周回ダメージ（旋回刃より大きく重い） */
+    function grimoireDamage(dt) {
+      var lv = G.weapons.grimoire; if (!lv) return;
+      var p = G.player, st = p.stats;
+      G.timers.grimA += dt * (2.0 + lv * 0.1) * (G.evolved.grimoire ? 1.2 : 1);
+      var books = Math.min(10, 2 + Math.floor(lv / 2) + st.amount + (G.evolved.grimoire ? 2 : 0));
+      var R = (96 + lv * 3.5) * st.areaMul * (G.evolved.grimoire ? 1.3 : 1);
+      var dmg = (12 + lv * 3.6) * st.dmgMul * (G.evolved.grimoire ? 2.0 : 1);
+      for (var i = 0; i < G.enemies.length; i++) {
+        var e = G.enemies[i]; if (e.dead || e.grimCd > 0) continue;
+        for (var b = 0; b < books; b++) {
+          var a = G.timers.grimA + (b / books) * Math.PI * 2;
+          var bx = p.x + Math.cos(a) * R, by = p.y + Math.sin(a) * R;
+          var dx = e.x - bx, dy = e.y - by, rr = 21 + e.r;
+          if (dx * dx + dy * dy < rr * rr) {
+            e.grimCd = 0.42;
+            var ka = Math.atan2(e.y - p.y, e.x - p.x);
+            damageEnemy(e, dmg, Math.cos(ka) * 170, Math.sin(ka) * 170);
+            break;
+          }
+        }
+      }
+      for (i = 0; i < G.lights.length; i++) {
+        var L2 = G.lights[i]; if (L2.dead || L2.orbCd > 0) continue;
+        for (var b2 = 0; b2 < books; b2++) {
+          var a2 = G.timers.grimA + (b2 / books) * Math.PI * 2;
+          var bx2 = p.x + Math.cos(a2) * R, by2 = p.y + Math.sin(a2) * R;
+          var dx2 = L2.x - bx2, dy2 = L2.y - by2, rr2 = 21 + 16;
+          if (dx2 * dx2 + dy2 * dy2 < rr2 * rr2) { L2.orbCd = 0.42; damageLight(L2, dmg); break; }
+        }
+      }
+    }
+    /* 聖火の池：持続と範囲ダメージ（進化すると自機へ寄る） */
+    function updatePools(dt) {
+      var p = G.player;
+      for (var i = G.pools.length - 1; i >= 0; i--) {
+        var pl = G.pools[i];
+        pl.t -= dt;
+        if (pl.t <= 0) { G.pools.splice(i, 1); continue; }
+        if (pl.evo) {
+          var dx = p.x - pl.x, dy = p.y - pl.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (d > 60) { pl.x += dx / d * 14 * dt; pl.y += dy / d * 14 * dt; }
+        }
+        pl.tick -= dt;
+        if (pl.tick <= 0) {
+          pl.tick = 0.5;
+          for (var j = 0; j < G.enemies.length; j++) {
+            var e = G.enemies[j]; if (e.dead) continue;
+            var ex = e.x - pl.x, ey = e.y - pl.y, rr = pl.r + e.r;
+            if (ex * ex + ey * ey < rr * rr) damageEnemy(e, pl.dmg, 0, 0);
+          }
+          damageLightsAt(pl.x, pl.y, pl.r, pl.dmg, null);
         }
       }
     }
@@ -2689,6 +3141,9 @@
       spawnTick(dt);
       fireWeapons(dt);
       orbitDamage(dt);
+      clockDamage(dt);
+      grimoireDamage(dt);
+      updatePools(dt);
 
       /* 火吹きの実：向いている方向へ炎を噴く（10秒間） */
       if (G.flameT > 0 && state === 'playing') {
@@ -2731,7 +3186,10 @@
         if (e.flash > 0) e.flash -= dt;
         if (e.touchCd > 0) e.touchCd -= dt;
         if (e.orbitCd > 0) e.orbitCd -= dt;
-        if (frozen) continue; /* 凍結中は移動も接触ダメージもしない */
+        if (e.clockCd > 0) e.clockCd -= dt;
+        if (e.grimCd > 0) e.grimCd -= dt;
+        if (e.frozenT > 0) e.frozenT -= dt;
+        if (frozen || e.frozenT > 0) continue; /* 凍結中は移動も接触ダメージもしない */
         dx = p.x - e.x; dy = p.y - e.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
         var spE = e.sp;
         if (e.reaper) spE = p.baseSpeed * st.speedMul * 1.12;
@@ -2771,6 +3229,17 @@
       for (i = G.projs.length - 1; i >= 0; i--) {
         var pr = G.projs[i];
         pr.life -= dt;
+        if (pr.kind === 'boom') {
+          /* 十字架：飛んでしばらくすると手元へ戻る */
+          pr.age = (pr.age || 0) + dt;
+          pr.spin = (pr.spin || 0) + dt * 11;
+          if (pr.age > 0.55) {
+            var bdx = p.x - pr.x, bdy = p.y - pr.y, bd9 = Math.sqrt(bdx * bdx + bdy * bdy) || 1;
+            var bsp9 = Math.sqrt(pr.vx * pr.vx + pr.vy * pr.vy) || 520;
+            pr.vx = bdx / bd9 * bsp9; pr.vy = bdy / bd9 * bsp9;
+            if (bd9 < 20) pr.life = Math.min(pr.life, 0.05);
+          }
+        }
         if (pr.homing) {
           var tgt = nearestEnemy(pr.x, pr.y, 360, null);
           if (tgt) {
@@ -2791,7 +3260,7 @@
         for (j = 0; j < G.enemies.length; j++) {
           var en = G.enemies[j]; if (en.dead) continue;
           var hit = false;
-          if (pr.kind === 'slash') {
+          if (pr.kind === 'slash' || pr.kind === 'whip' || pr.kind === 'wave') {
             hit = Math.abs(en.x - pr.x) < pr.wdt / 2 + en.r && Math.abs(en.y - pr.y) < pr.hgt / 2 + en.r;
           } else {
             var ex = en.x - pr.x, ey = en.y - pr.y, rr2 = en.r + pr.r;
@@ -2803,6 +3272,28 @@
             en.mk[pr.id] = 1;
             var ka2 = Math.atan2(en.y - pr.y, en.x - pr.x);
             damageEnemy(en, pr.dmg, Math.cos(ka2) * 105, Math.sin(ka2) * 105);
+            if (pr.freezeT) en.frozenT = Math.max(en.frozenT || 0, pr.freezeT);
+            if (!en.dead && pr.hpCut) {
+              en.hp -= Math.floor(en.hp * pr.hpCut);
+              if (en.hp <= 0) killEnemy(en);
+            }
+            if (pr.drain && en.dead && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + 2);
+            if (pr.splashHit) {
+              var sr9 = pr.splashHit.r;
+              burst(en.x, en.y, '#ffb35c', 10, 170);
+              damageLightsAt(en.x, en.y, sr9, pr.dmg * pr.splashHit.mul, null);
+              for (var sj = 0; sj < G.enemies.length; sj++) {
+                var se9 = G.enemies[sj]; if (se9.dead || se9 === en) continue;
+                var sx9 = se9.x - en.x, sy9 = se9.y - en.y;
+                if (sx9 * sx9 + sy9 * sy9 < sr9 * sr9) damageEnemy(se9, pr.dmg * pr.splashHit.mul, sx9 * 0.4, sy9 * 0.4);
+              }
+            }
+            if (pr.kind === 'tracer') {
+              /* 跳弾：当たるたび向きを変えて跳ね続ける */
+              var tra = Math.atan2(pr.vy, pr.vx) + (1.1 + Math.random() * 1.9) * (Math.random() < 0.5 ? -1 : 1);
+              var tsp9 = Math.sqrt(pr.vx * pr.vx + pr.vy * pr.vy) || 520;
+              pr.vx = Math.cos(tra) * tsp9; pr.vy = Math.sin(tra) * tsp9;
+            }
             if (pr.boom && en.dead) {
               burst(en.x, en.y, '#6effb4', 10, 150);
               for (var bj = 0; bj < G.enemies.length; bj++) {
@@ -2967,15 +3458,22 @@
       }
     }
     function weaponCount() { return Object.keys(G.weapons).length; }
-    function passiveCount() { return Object.keys(G.passives).length; }
+    function passiveCount() {
+      /* 特殊パッシブ（指輪・刻印）は6枠の数に入らない */
+      var n = 0;
+      for (var k in G.passives) if (G.passives[k] > 0 && !PASSIVES[k].special) n++;
+      return n;
+    }
     function buildChoicePool() {
       var pool = [];
       WKEYS.forEach(function (k) {
         var lv = G.weapons[k] || 0;
+        if (G.evolved[k]) return;
         if (lv === 0 && weaponCount() < 6) pool.push({ kind: 'wnew', key: k, wgt: 3 });
-        else if (lv > 0 && lv < 8) pool.push({ kind: 'wup', key: k, wgt: 3 });
+        else if (lv > 0 && lv < (WEAPONS[k].maxLv || 8)) pool.push({ kind: 'wup', key: k, wgt: 3 });
       });
       PKEYS.forEach(function (k) {
+        if (PASSIVES[k].special) return; /* 特殊パッシブはレベルアップに出ない */
         var lv = G.passives[k] || 0;
         if (lv === 0 && passiveCount() < 6) pool.push({ kind: 'pnew', key: k, wgt: 2 });
         else if (lv > 0 && lv < PASSIVES[k].max) pool.push({ kind: 'pup', key: k, wgt: 2 });
@@ -3037,8 +3535,8 @@
       var p = G.player;
       if (c.kind === 'wnew') G.weapons[c.key] = 1;
       else if (c.kind === 'wup') G.weapons[c.key]++;
-      else if (c.kind === 'pnew') G.passives[c.key] = 1;
-      else if (c.kind === 'pup') G.passives[c.key]++;
+      else if (c.kind === 'pnew') { G.passives[c.key] = 1; if (c.key === 'revival') p.revivals++; }
+      else if (c.kind === 'pup') { G.passives[c.key]++; if (c.key === 'revival') p.revivals++; }
       else if (c.kind === 'heal') p.hp = Math.min(p.maxHp, p.hp + 40);
       else if (c.kind === 'coins') addCoins(25);
     }
@@ -3066,12 +3564,29 @@
     }
 
     /* ================= 宝箱・進化 ================= */
+    /* 進化条件：武器が最大Lv＋対応パッシブ所持（pairMax の武器はパッシブも最大Lv）。
+       pair が配列の武器は、 listed 全パッシブが条件 */
+    function pairSatisfied(w) {
+      var pairs = Array.isArray(w.pair) ? w.pair : [w.pair];
+      for (var i = 0; i < pairs.length; i++) {
+        var lv = G.passives[pairs[i]] || 0;
+        if (lv < 1) return false;
+        if (w.pairMax && lv < PASSIVES[pairs[i]].max) return false;
+      }
+      return true;
+    }
     function evoCandidate() {
       for (var i = 0; i < WKEYS.length; i++) {
         var k = WKEYS[i];
-        if (G.weapons[k] >= 8 && !G.evolved[k] && (G.passives[WEAPONS[k].pair] || 0) >= 1) return k;
+        if ((G.weapons[k] || 0) >= (WEAPONS[k].maxLv || 8) && !G.evolved[k] && pairSatisfied(WEAPONS[k])) return k;
       }
       return null;
+    }
+    function pairText(w) {
+      var pairs = Array.isArray(w.pair) ? w.pair : [w.pair];
+      return pairs.map(function (pk) {
+        return PASSIVES[pk].name + (w.pairMax ? '（最大Lv必須）' : '');
+      }).join(' ＋ ');
     }
     function openChest(x, y) {
       state = 'chest';
@@ -3194,7 +3709,7 @@
       p.hp = p.maxHp;
       p.revivals = p.stats.revival;
       darkEl.style.opacity = '0'; flashEl.style.opacity = '0';
-      ['title', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'charsel', 'stagesel', 'shop'].forEach(hide);
+      ['title', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'charsel', 'stagesel', 'shop', 'grimov'].forEach(hide);
       hudEl.classList.add('on');
       state = 'playing';
       G.cam.x = p.x - W / 2; G.cam.y = p.y - H / 2;
@@ -3271,6 +3786,57 @@
       show('pauseov');
     });
     document.getElementById('resumebtn').addEventListener('click', function () { hide('pauseov'); if (state === 'paused') state = 'playing'; });
+    document.getElementById('pause-grim').addEventListener('click', function () { initAudio(); openGrimoire('pause'); });
+    document.getElementById('grimback').addEventListener('click', function () { closeGrimoire(); });
+    var grimReturn = 'title';
+    function openGrimoire(from) {
+      grimReturn = from;
+      buildGrimoire();
+      if (from === 'pause') hide('pauseov');
+      show('grimov');
+    }
+    function closeGrimoire() {
+      hide('grimov');
+      if (grimReturn === 'pause' && state === 'paused') show('pauseov');
+    }
+    function buildGrimoire() {
+      var box = document.getElementById('grimlist');
+      var html = '<div class="grimsec">武器と進化先</div>';
+      var doneN = 0;
+      WKEYS.forEach(function (k) {
+        var w = WEAPONS[k];
+        var lv = (G && G.weapons[k]) || 0;
+        var done = !!(G && G.evolved[k]);
+        if (done) doneN++;
+        var ready = !done && lv >= (w.maxLv || 8) && pairSatisfied(w);
+        var stHtml, stCls;
+        if (done) { stHtml = '進化済み'; stCls = 'done'; }
+        else if (ready) { stHtml = '進化可能！'; stCls = 'ready'; }
+        else if (lv > 0) { stHtml = 'Lv ' + lv + ' / ' + (w.maxLv || 8); stCls = 'own'; }
+        else { stHtml = '未所持'; stCls = ''; }
+        html += '<div class="grimrow' + (done ? ' evodone' : '') + '">' +
+          '<span class="ic" style="background:' + w.color + '">' + w.glyph + '</span>' +
+          '<span style="flex:1 1 auto"><span class="gn">' + w.name + '</span>' +
+          '<span class="gd" style="display:block">必要パッシブ：<b>' + pairText(w) + '</b></span></span>' +
+          '<span class="arrow">→</span>' +
+          '<span class="ic evoic">' + w.glyph + '</span>' +
+          '<span style="flex:1 1 auto"><span class="gn">' + w.evoName + '</span>' +
+          '<span class="gd" style="display:block">' + w.evoDesc + '</span></span>' +
+          '<span class="st ' + stCls + '">' + stHtml + '</span></div>';
+      });
+      html += '<div class="grimsec">パッシブ（通常17種 ＋ 特殊4種）</div><div>';
+      PKEYS.forEach(function (k) {
+        var pi = PASSIVES[k];
+        var lv = (G && G.passives[k]) || 0;
+        html += '<span class="paschip' + (lv > 0 ? ' ownp' : '') + '">' +
+          '<span class="pic" style="background:' + pi.color + '">' + pi.glyph + '</span>' +
+          '<span>' + pi.name + (pi.special ? '（特殊）' : '') + '<br /><span class="plv">' + pi.desc + '</span></span>' +
+          '<span class="plv">' + (lv > 0 ? 'Lv ' + lv : '未所持') + ' / 最大' + pi.max + '</span></span>';
+      });
+      html += '</div>';
+      box.innerHTML = html;
+      document.getElementById('grimcount').textContent = '進化 ' + doneN + ' / ' + WKEYS.length;
+    }
     document.getElementById('pause-restart').addEventListener('click', function () { startGame(G.charDef.id, G.stageId); });
     document.getElementById('pause-quit').addEventListener('click', function () { hide('pauseov'); finishRun(); });
     var mutebtn = document.getElementById('mutebtn');
@@ -3873,6 +4439,26 @@
           ctx.fillRect(fx3 - 1.5, fy3 - 1.5, 3, 3);
         }
       }
+      /* 聖火の池 */
+      for (i = 0; i < G.pools.length; i++) {
+        var pl2 = G.pools[i], plx = pl2.x - cam.x, ply = pl2.y - cam.y;
+        if (plx < -pl2.r - 30 || plx > W + pl2.r + 30 || ply < -pl2.r - 30 || ply > H + pl2.r + 30) continue;
+        var fadeP = clamp(pl2.t / 1.2, 0, 1);
+        var pg = ctx.createRadialGradient(plx, ply, pl2.r * 0.15, plx, ply, pl2.r);
+        pg.addColorStop(0, 'rgba(255,170,60,' + 0.34 * fadeP + ')');
+        pg.addColorStop(0.75, 'rgba(255,110,40,' + 0.26 * fadeP + ')');
+        pg.addColorStop(1, 'rgba(255,80,30,0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(plx, ply, pl2.r, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,190,90,' + 0.5 * fadeP + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(plx, ply, pl2.r - 2 + Math.sin(t * 6 + pl2.seed) * 1.5, 0, 6.283); ctx.stroke();
+        for (var pf = 0; pf < 3; pf++) {
+          var pfa = t * 2.2 + pl2.seed + pf * 2.1;
+          var pfx = plx + Math.cos(pfa) * pl2.r * 0.6, pfy = ply + Math.sin(pfa) * pl2.r * 0.4 - ((t * 30 + pf * 11) % 16);
+          ctx.fillStyle = 'rgba(255,210,110,' + 0.7 * fadeP + ')';
+          ctx.fillRect(pfx - 1.6, pfy - 1.6, 3.2, 3.2);
+        }
+      }
       /* 火吹きの炎コーン */
       if (inRun) drawFlameCone(t);
       /* 敵 */
@@ -3892,6 +4478,45 @@
           ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(6, 7); ctx.lineTo(0, 3); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#8f6fe8';
           ctx.beginPath(); ctx.arc(0, 8, 3.2, 0, 6.283); ctx.fill();
+          ctx.restore();
+        }
+      }
+      /* 時針の円斬 */
+      if (G.weapons.clock && inRun) {
+        var clv = G.weapons.clock;
+        var cL = (150 + clv * 9) * p.stats.areaMul * (G.evolved.clock ? 1.25 : 1);
+        var cHands = G.evolved.clock ? [0, Math.PI] : [0];
+        for (var ch9 = 0; ch9 < cHands.length; ch9++) {
+          var cha = G.timers.clockA + cHands[ch9];
+          var ctxp = p.x - cam.x, ctyp = p.y - cam.y;
+          var tipx = ctxp + Math.cos(cha) * cL, tipy = ctyp + Math.sin(cha) * cL;
+          ctx.strokeStyle = 'rgba(159,220,255,0.28)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(ctxp, ctyp); ctx.lineTo(tipx, tipy); ctx.stroke();
+          ctx.strokeStyle = 'rgba(235,250,255,0.9)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(ctxp, ctyp); ctx.lineTo(tipx, tipy); ctx.stroke();
+          ctx.fillStyle = '#dff6ff';
+          ctx.beginPath(); ctx.moveTo(tipx + Math.cos(cha) * 13, tipy + Math.sin(cha) * 13);
+          ctx.lineTo(tipx + Math.cos(cha + 2.5) * 9, tipy + Math.sin(cha + 2.5) * 9);
+          ctx.lineTo(tipx + Math.cos(cha - 2.5) * 9, tipy + Math.sin(cha - 2.5) * 9);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#aef3ff';
+        ctx.beginPath(); ctx.arc(p.x - cam.x, p.y - cam.y, 4.5, 0, 6.283); ctx.fill();
+      }
+      /* 旋書の輪 */
+      if (G.weapons.grimoire && inRun) {
+        var glv = G.weapons.grimoire;
+        var gbooks = Math.min(10, 2 + Math.floor(glv / 2) + p.stats.amount + (G.evolved.grimoire ? 2 : 0));
+        var gR = (96 + glv * 3.5) * p.stats.areaMul * (G.evolved.grimoire ? 1.3 : 1);
+        ctx.strokeStyle = 'rgba(215,184,255,0.15)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.x - cam.x, p.y - cam.y, gR, 0, 6.283); ctx.stroke();
+        for (var gb = 0; gb < gbooks; gb++) {
+          var ga9 = G.timers.grimA + (gb / gbooks) * Math.PI * 2;
+          var gbx = p.x + Math.cos(ga9) * gR - cam.x, gby = p.y + Math.sin(ga9) * gR - cam.y;
+          ctx.save(); ctx.translate(gbx, gby); ctx.rotate(ga9 + Math.PI / 2);
+          ctx.fillStyle = '#4a2f6e'; ctx.fillRect(-8, -11, 16, 22);
+          ctx.fillStyle = '#efe6ff'; ctx.fillRect(-6, -9, 5, 18); ctx.fillRect(1, -9, 5, 18);
+          ctx.fillStyle = '#8f6fe8'; ctx.fillRect(-0.8, -9, 1.6, 18);
           ctx.restore();
         }
       }
@@ -3957,13 +4582,14 @@
       var cam = G.cam, px = pr.x - cam.x, py = pr.y - cam.y;
       if (px < -90 || px > W + 90 || py < -90 || py > H + 90) return;
       var i;
-      if (pr.kind === 'slash') {
+      if (pr.kind === 'slash' || pr.kind === 'whip' || pr.kind === 'wave') {
         ctx.save(); ctx.translate(px, py);
         if (pr.vert) ctx.rotate(Math.PI / 2);
         if (pr.dir < 0) ctx.scale(-1, 1);
         var R = pr.wdt * 0.45, fade = clamp(pr.life / 0.3, 0, 1);
+        var outer = pr.kind === 'whip' ? 'rgba(242,193,78,' : (pr.kind === 'wave' ? 'rgba(90,255,200,' : 'rgba(150,170,255,');
         ctx.lineCap = 'round';
-        ctx.strokeStyle = 'rgba(150,170,255,' + 0.4 * fade + ')'; ctx.lineWidth = pr.hgt * 0.62;
+        ctx.strokeStyle = outer + 0.4 * fade + ')'; ctx.lineWidth = pr.hgt * 0.62;
         ctx.beginPath(); ctx.arc(0, 0, R, -1.15, 1.15); ctx.stroke();
         ctx.strokeStyle = 'rgba(245,248,255,' + 0.95 * fade + ')'; ctx.lineWidth = pr.hgt * 0.3;
         ctx.beginPath(); ctx.arc(0, 0, R, -1.0, 1.0); ctx.stroke();
@@ -3973,9 +4599,57 @@
       if (pr.trail) {
         for (i = 0; i < pr.trail.length; i++) {
           var tp = pr.trail[i], ta2 = (i + 1) / pr.trail.length;
-          ctx.fillStyle = pr.kind === 'bolt' ? 'rgba(90,200,255,' + 0.3 * ta2 + ')' : (pr.kind === 'wisp' ? 'rgba(90,255,170,' + 0.3 * ta2 + ')' : 'rgba(255,230,150,' + 0.25 * ta2 + ')');
+          var tc = pr.kind === 'bolt' || pr.kind === 'lance' ? 'rgba(90,200,255,' : (pr.kind === 'wisp' ? 'rgba(90,255,170,' : (pr.kind === 'tracer' ? 'rgba(199,146,255,' : (pr.kind === 'fireball' || pr.kind === 'missile' ? 'rgba(255,150,60,' : 'rgba(255,230,150,')));
+          ctx.fillStyle = tc + (0.3 * ta2) + ')';
           ctx.beginPath(); ctx.arc(tp.x - cam.x, tp.y - cam.y, 1.5 + 3 * ta2, 0, 6.283); ctx.fill();
         }
+      }
+      if (pr.kind === 'boom') {
+        ctx.save(); ctx.translate(px, py); ctx.rotate(pr.spin || 0);
+        var br = pr.r + 5;
+        ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-br, 0); ctx.lineTo(br, 0);
+        ctx.moveTo(0, -br); ctx.lineTo(0, br);
+        ctx.stroke();
+        ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 6.283); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (pr.kind === 'fireball') {
+        var fg2 = ctx.createRadialGradient(px, py, 1, px, py, pr.r * 2.1);
+        fg2.addColorStop(0, 'rgba(255,190,90,0.9)'); fg2.addColorStop(0.55, 'rgba(255,110,40,0.55)'); fg2.addColorStop(1, 'rgba(255,80,30,0)');
+        ctx.fillStyle = fg2; ctx.beginPath(); ctx.arc(px, py, pr.r * 2.1, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#fff0b0'; ctx.beginPath(); ctx.arc(px, py, pr.r * 0.5, 0, 6.283); ctx.fill();
+        return;
+      }
+      if (pr.kind === 'tracer') {
+        ctx.save(); ctx.translate(px, py); ctx.rotate(t * 7);
+        ctx.fillStyle = '#c792ff';
+        ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(5.5, 0); ctx.lineTo(0, 8); ctx.lineTo(-5.5, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f2e8ff'; ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, 6.283); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (pr.kind === 'missile') {
+        ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(pr.vy, pr.vx));
+        ctx.fillStyle = '#d8dee9';
+        ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(2, -4); ctx.lineTo(-7, -4); ctx.lineTo(-7, 4); ctx.lineTo(2, 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e0334a';
+        ctx.beginPath(); ctx.moveTo(-7, -4); ctx.lineTo(-12, -7); ctx.lineTo(-12, 7); ctx.lineTo(-7, 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,170,60,' + (0.6 + 0.4 * Math.sin(t * 31)) + ')';
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-19 - Math.random() * 5, 0); ctx.lineTo(-12, -2.6); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (pr.kind === 'lance') {
+        ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(pr.vy, pr.vx));
+        var lg2 = ctx.createLinearGradient(-14, 0, 16, 0);
+        lg2.addColorStop(0, 'rgba(159,220,255,0.25)'); lg2.addColorStop(1, 'rgba(230,250,255,0.95)');
+        ctx.fillStyle = lg2;
+        ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(-4, -3.6); ctx.lineTo(-14, 0); ctx.lineTo(-4, 3.6); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        return;
       }
       if (pr.kind === 'bolt') {
         var bg2 = ctx.createRadialGradient(px, py, 1, px, py, 12);
@@ -3987,9 +4661,9 @@
         wg.addColorStop(0, 'rgba(110,255,180,0.85)'); wg.addColorStop(1, 'rgba(110,255,180,0)');
         ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(px, py, 14, 0, 6.283); ctx.fill();
         ctx.fillStyle = '#eafff3'; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, 6.283); ctx.fill();
-      } else if (pr.kind === 'knife') {
+      } else if (pr.kind === 'knife' || pr.kind === 'dart') {
         ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(pr.vy, pr.vx));
-        ctx.fillStyle = '#ffe9a8';
+        ctx.fillStyle = pr.kind === 'dart' ? '#ffd1dc' : '#ffe9a8';
         ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-6, -3.4); ctx.lineTo(-3, 0); ctx.lineTo(-6, 3.4); ctx.closePath(); ctx.fill();
         ctx.restore();
       } else if (pr.kind === 'axe') {
@@ -4018,7 +4692,7 @@
       var flip = G.player.x < e.x;
       var alpha = e.type === 'ghost' ? 0.88 : 1;
       drawSpr(spr, x, y + bobY, e.sc, flip, e.flash > 0, alpha);
-      if (G.freezeT > 0 && !e.reaper) {
+      if ((G.freezeT > 0 || e.frozenT > 0) && !e.reaper) {
         /* 凍結中は氷の膜をかぶせる */
         ctx.save();
         ctx.globalAlpha = 0.42;
