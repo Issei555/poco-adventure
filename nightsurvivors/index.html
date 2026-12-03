@@ -1738,7 +1738,7 @@
         short: '全方向に無限の森 ／ 敵は四方から',
         desc: '果てしなく広がる霧の森。壁はなく、敵は四方から迫る。木々の奥に古い棺が眠るという',
         mods: { speed: 0.10 }, unlockFrom: null, unlockLv: 0,
-        bossHp: 2.5, foeDmg: 0.88,
+        bossHp: 1.0, foeDmg: 0.55, bossDmg: 0.7,
         foes: { slime: 1.3, bat: 1.3, zombie: 0.8 },
         coffinPos: { x: 640, y: 430 }, guardType: 'zombie', guardN: 10 },
       { id: 'library', glyph: '書', color: '#c9a45c', name: '沈黙の書庫', terrain: 'hcorr', decor: 'library',
@@ -1831,7 +1831,7 @@
     /* ================= ピックアップ定義（名前・見た目は自作。重みと解禁Lvの構造は本家準拠） =================
        w = 光源ドロップ抽選の相対重み / gate = そのラン中のプレイヤーレベルがこの値以上でないと出ない */
     var PICKUP_DEFS = {
-      heal:   { glyph: '鳥', color: '#ff9d5c', name: '香ばし焼き鳥', w: 12,  gate: 0 },
+      heal:   { glyph: '鳥', color: '#ff9d5c', name: '香ばし焼き鳥', w: 16,  gate: 0 },
       coin1:  { glyph: '金', color: '#e8c268', name: '金貨',         w: 50,  gate: 0 },
       coin10: { glyph: '袋', color: '#e8c268', name: '金貨袋',       w: 10,  gate: 0 },
       coin100:{ glyph: '大', color: '#ffd94a', name: '大きな金貨袋', w: 1,   gate: 3 },
@@ -2896,12 +2896,13 @@
       var def = BOSS_CYCLE[BOSS_CYCLE.length - 1];
       var pos = spawnPos(Math.sqrt(W * W + H * H) / 2 + 110);
       /* 最終ボスの体力はステージごとの倍率（STAGES.bossHp）で決める。
-         ステージ1は標準的な育ち方（Lv10前後・武器2〜3種）で10〜15秒あれば倒せる量にし、
-         ステージが進むほど倍率が上がる勾配を残す（旧仕様は一律14倍で約11,500HPあり、
-         制限時間内に倒し切れなかった） */
+         ステージ1は倍率1.0（出現時点の進行度込みで約820HP）で、初期キャラ・装備なしでも
+         回避しながら当て続ければ8〜10秒で倒せる量にした。接触ダメージもステージ1だけ
+         bossDmg（0.7倍）でさらに抑える。ステージが進むほど硬く・痛くなる勾配は残す */
       var e = addEnemy(def.type, pos.x, pos.y, {
         boss: true, finalBoss: true, bossName: '最終ボス ' + def.name,
-        hpMul: (G.stageDef && G.stageDef.bossHp) || 2.5, rMul: 3.1, scMul: 3.1, spMul: 0.7, dmgMul: 1.5, xpMul: 10
+        hpMul: (G.stageDef && G.stageDef.bossHp) || 1.0, rMul: 3.1, scMul: 3.1, spMul: 0.7,
+        dmgMul: 1.5 * ((G.stageDef && G.stageDef.bossDmg) || 1), xpMul: 10
       });
       if (e) { e.finalBoss = true; introBoss(e, true); }
       return e;
@@ -2938,6 +2939,7 @@
         G.finalBossSpawned = true;
         var fb = spawnFinalBoss();
         if (!fb) { /* 上限で出せなかった場合は少し待って再試行 */ G.finalBossSpawned = false; G.time = FINAL_BOSS_TIME - 0.5; }
+        else spawnPickup('heal', G.player.x - 80, G.player.y + 50); /* ボス戦の保険に回復を1つ */
       }
       checkEvents();
       /* クリア後の継続プレイはそのまま遊べる（死神は出さない） */
@@ -2981,10 +2983,19 @@
     }
     function spawnSurroundEvent(n, withElite) {
       var min = progMin();
+      /* 包囲の圧はステージで調整する：ステージ1は体数を約半分にし、出現距離を
+         3段にずらして到着をばらけさせ、囲まれても同時接触が重ならないようにする。
+         ステージが進むほど元の体数・距離に戻る */
+      var sIdx = 0;
+      for (var si = 0; si < STAGES.length; si++) if (STAGES[si].id === G.stageId) sIdx = si;
+      var nMul = [0.5, 0.7, 0.85, 1, 1][sIdx] || 1;
+      var stagger = [55, 30, 15, 0, 0][sIdx] || 0;
+      n = Math.max(6, Math.round(n * nMul));
       var d = Math.max(W, H) * 0.58 + 30;
       for (var j = 0; j < n; j++) {
         var a = (j / n) * Math.PI * 2 + Math.random() * 0.2;
-        var rp = clampToStage(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d, 24);
+        var dj = d + (j % 3) * stagger;
+        var rp = clampToStage(G.player.x + Math.cos(a) * dj, G.player.y + Math.sin(a) * dj, 24);
         if (withElite && j === 0) addEnemy('skel', rp.x, rp.y, { elite: true, hpMul: 8, rMul: 1.8, scMul: 1.8, dmgMul: 1.4, xpMul: 8 });
         else addEnemy(pickType(min), rp.x, rp.y, null);
       }
@@ -3015,7 +3026,11 @@
         else if (ev.kind === 'rush2') spawnRushEvent(34);
         else if (ev.kind === 'surround') spawnSurroundEvent(18, false);
         else if (ev.kind === 'surround2') spawnSurroundEvent(24, true);
-        else if (ev.kind === 'vacuum') gemVacuumAll('節目ボーナス：全ジェム回収！');
+        else if (ev.kind === 'vacuum') {
+          gemVacuumAll('節目ボーナス：全ジェム回収！');
+          /* 終盤の節目（34秒）では回復アイテムも1つ落とし、ボス戦前の立て直しを助ける */
+          if (ev.t >= 30) spawnPickup('heal', G.player.x + 70, G.player.y + 30);
+        }
       }
     }
 
@@ -3247,6 +3262,8 @@
         var k = PICKUP_KEYS[i], def = PICKUP_DEFS[k];
         if (lv < def.gate) continue;
         var w = def.w * (def.w <= 2 ? 1 + luck * 2 : 1);
+        /* 中盤（25秒）以降は回復アイテムの出やすさを少し上げる */
+        if (k === 'heal' && G.time >= 25) w *= 2.2;
         entries.push({ k: k, w: w }); tot += w;
       }
       var roll = Math.random() * tot;
