@@ -267,6 +267,43 @@
       .charcard .ct.trade { color: #ff8f9a; }
       #chardetail .dmods { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 7px 10px; margin-top: 4px; }
 
+      /* ---------- Stage select ---------- */
+      #stagecount { font-size: 12px; color: var(--ink-dim); text-align: left; margin: -6px 0 10px; line-height: 1.6; }
+      #stagecount b { color: var(--gold); font-variant-numeric: tabular-nums; }
+      #stagegrid { display: flex; flex-direction: column; gap: 9px; }
+      .stagecard {
+        position: relative; display: flex; gap: 11px; align-items: center; text-align: left;
+        background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 8px; padding: 11px 12px; min-height: 70px; color: var(--ink); width: 100%;
+      }
+      .stagecard.sel { border-color: var(--gold); background: rgba(232, 194, 104, 0.1); box-shadow: 0 0 12px rgba(232, 194, 104, 0.25); }
+      .stagecard.locked { opacity: 0.62; }
+      .stagecard .sic {
+        flex: 0 0 auto; width: 44px; height: 44px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 20px; font-weight: 800; color: #0b0817;
+        font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      }
+      .stagecard .sn { font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+      .stagecard .sd { font-size: 11.5px; color: var(--ink-dim); margin-top: 2px; line-height: 1.45; }
+      .stagecard .sm { font-size: 11.5px; color: var(--cyan); font-weight: 700; margin-top: 2px; }
+      .stagecard .sbadge {
+        flex: 0 0 auto; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px;
+        border: 1px solid rgba(82,255,168,0.6); color: #9dffc8; background: rgba(82,255,168,0.1);
+      }
+      .stagecard .sbadge.coffin { border-color: rgba(232,194,104,0.6); color: var(--gold); background: rgba(232,194,104,0.1); }
+      #stagedetail { margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 14px; text-align: left; }
+      #stagedetail .dn { font-size: 19px; font-weight: 800; }
+      #stagedetail .ddesc { font-size: 13px; line-height: 1.7; margin: 8px 0 4px; color: #d9d2f2; }
+      #stagedetail .dmods {
+        font-size: 12.5px; color: var(--ink-dim); line-height: 1.85;
+        background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 6px; padding: 7px 10px; margin-top: 6px;
+      }
+      #stagedetail .dmods b { color: var(--ink); }
+      #stagedetail .dcond { font-size: 12.5px; color: #ffb3ba; line-height: 1.6; margin-top: 6px; }
+      #stagestart { margin-top: 14px; max-width: none; }
+
       /* ---------- Shop ---------- */
       .shoprow {
         display: flex; align-items: center; gap: 11px; text-align: left;
@@ -433,6 +470,19 @@
         </div>
       </div>
 
+      <div id="stagesel" class="overlay hidden">
+        <div class="panel">
+          <div class="topbar">
+            <button id="stageback" class="backbtn" type="button">← 戻る</button>
+            <div class="ttl">戦場を選べ</div>
+            <div class="coinpill" id="stagecoins">◆ 0 G</div>
+          </div>
+          <div id="stagecount"></div>
+          <div id="stagegrid"></div>
+          <div id="stagedetail"></div>
+        </div>
+      </div>
+
       <div id="shop" class="overlay hidden">
         <div class="panel">
           <div class="topbar">
@@ -455,6 +505,10 @@
             <li>2分ごとにボス級の敵が出現し、倒すと宝箱を落とします</li>
             <li>30分生き残ればクリア。その先は死神が追ってきます</li>
             <li>コインは戦士の購入と永続強化に使います</li>
+            <li>戦場は5つ。森→書庫→工廠→塔→大聖堂の順で、前の戦場で一定レベルに届くと次の戦場が解禁されます。戦場ごとに地形と補正が変わります</li>
+            <li>各戦場には棺が1つ眠っています。近づくと守り手が現れ、全て倒すと棺が開いて、中の戦士が解禁されます</li>
+            <li>戦場のあちこちにある光源（森は松明、書庫・塔・大聖堂は燭台、工廠はランプ）は攻撃で壊せます。壊すと抽選でピックアップが1個落ちます：焼き鳥（HP回復）、金貨（小・中・大）、破魔の鈴（画面内の敵を全滅）、氷結の砂時計（全ての敵を10秒凍結）、引き寄せの渦（落ちている全ジェムを吸い寄せ）、火吹きの実（10秒間、向いた方向へ炎を噴く）、四つ葉の芽（運が少し上昇）。レアなものほど、育ってから出やすくなります</li>
+            <li>各戦場の決まった場所にはパッシブが置かれています。拾うと通常の6枠を超えて持つことができ、すでに持っているものはレベルが上がります。画面の端に出る印が方向を教えてくれます</li>
           </ul>
           <button id="howtoclose" class="bigbtn" type="button">閉じる</button>
         </div>
@@ -494,6 +548,7 @@
             <div class="stat"><div class="v" id="clear-lv">1</div><div class="k">レベル</div></div>
             <div class="stat"><div class="v" id="clear-coins">0</div><div class="k">獲得コイン</div></div>
           </div>
+          <div class="chestcoins" id="clear-bonus"></div>
           <button id="continuebtn" class="bigbtn" type="button">死神に挑む（続ける）</button>
           <button id="clear-end" class="ghostbtn" type="button">ここで帰還する</button>
         </div>
@@ -614,6 +669,14 @@
       else if (name === 'clear') { beep(523, 0.14, 'triangle', 0.13); setTimeout(function(){beep(659,0.14,'triangle',0.13);}, 120); setTimeout(function(){beep(784,0.14,'triangle',0.13);}, 240); setTimeout(function(){beep(1046,0.34,'triangle',0.14);}, 360); }
       else if (name === 'buy') { beep(880, 0.08, 'square', 0.07, 1180); setTimeout(function(){beep(1320,0.14,'square',0.07,1760);}, 70); }
       else if (name === 'unlock') { beep(659, 0.12, 'triangle', 0.12); setTimeout(function(){beep(880,0.12,'triangle',0.12);}, 100); setTimeout(function(){beep(1174,0.3,'triangle',0.13);}, 200); }
+      else if (name === 'shatter') { noiseBurst(0.16, 0.12, 'shatter', 90); beep(240, 0.14, 'triangle', 0.07, 90, 'shatter2', 90); }
+      else if (name === 'healfx') { beep(660, 0.12, 'sine', 0.1, 990); setTimeout(function(){beep(990,0.2,'sine',0.09,1320);}, 80); }
+      else if (name === 'wipefx') { beep(196, 0.5, 'sawtooth', 0.13, 49); beep(784, 0.4, 'sine', 0.1, 1568); noiseBurst(0.35, 0.1, 'wipefx', 200); }
+      else if (name === 'freezefx') { beep(1568, 0.16, 'sine', 0.09, 2093); setTimeout(function(){beep(2093,0.22,'sine',0.08,2637);}, 70); setTimeout(function(){beep(2637,0.3,'sine',0.06,1760);}, 150); }
+      else if (name === 'vacuumfx') beep(280, 0.32, 'sine', 0.11, 1500, 'vacuumfx', 150);
+      else if (name === 'flamefx') { noiseBurst(0.3, 0.12, 'flamefx', 150); beep(160, 0.3, 'sawtooth', 0.07, 320, 'flamefx2', 150); }
+      else if (name === 'luckfx') { beep(1046, 0.09, 'square', 0.06, 1318); setTimeout(function(){beep(1318,0.09,'square',0.06,1568);}, 60); setTimeout(function(){beep(1568,0.16,'square',0.06,2093);}, 120); }
+      else if (name === 'stageitem') { beep(523, 0.11, 'triangle', 0.12); setTimeout(function(){beep(784,0.11,'triangle',0.12);}, 80); setTimeout(function(){beep(1046,0.26,'triangle',0.13);}, 160); }
     }
     /* 暗い環境ドローン（BGM代わり・ごく小さく） */
     var droneOn = false;
@@ -886,19 +949,23 @@
 
     /* ================= 石畳の地面（パターン） ================= */
     var groundPattern = null;
-    function buildGround() {
+    var GPATS = {};
+    function makeGroundPattern(paint) {
       var S = 192, c = document.createElement('canvas');
       c.width = S; c.height = S;
-      var g = c.getContext('2d');
-      g.fillStyle = '#100d18'; g.fillRect(0, 0, S, S);
+      paint(c.getContext('2d'), S);
+      return ctx.createPattern(c, 'repeat');
+    }
+    function stoneTiles(g, S, base, rBase, gBase, bBase) {
+      g.fillStyle = base; g.fillRect(0, 0, S, S);
       var rows = 4, cols = 4, sw = S / cols, sh = S / rows;
       for (var ry = 0; ry < rows; ry++) {
         for (var rx = 0; rx < cols; rx++) {
           var off = (ry % 2) * sw * 0.5;
           var x = rx * sw + off - sw * 0.5, y = ry * sh;
           var v = hash2(rx * 7 + 1, ry * 13 + 5);
-          var tone = 26 + Math.floor(v * 14);
-          g.fillStyle = 'rgb(' + (tone + 6) + ',' + tone + ',' + (tone + 16) + ')';
+          var tone = Math.floor(v * 14);
+          g.fillStyle = 'rgb(' + (rBase + tone) + ',' + (gBase + tone) + ',' + (bBase + tone + 8) + ')';
           g.fillRect(x + 2, y + 2, sw - 4, sh - 4);
           g.fillStyle = 'rgba(255,255,255,0.05)';
           g.fillRect(x + 2, y + 2, sw - 4, 3);
@@ -910,13 +977,97 @@
             g.moveTo(x + 8, y + 10); g.lineTo(x + sw * 0.5, y + sh * 0.5); g.lineTo(x + sw - 12, y + sh - 8);
             g.stroke();
           }
-          if (v < 0.2) {
-            g.fillStyle = 'rgba(70,50,110,0.25)';
-            g.fillRect(x + 6, y + 8, 5, 4);
-          }
         }
       }
-      groundPattern = ctx.createPattern(c, 'repeat');
+    }
+    function buildGround() {
+      /* 森：苔むした土と転がる石 */
+      GPATS.forest = makeGroundPattern(function (g, S) {
+        g.fillStyle = '#131a0e'; g.fillRect(0, 0, S, S);
+        var i, x, y, v;
+        for (i = 0; i < 46; i++) {
+          x = hash2(i * 3, 7) * S; y = hash2(11, i * 5) * S; v = hash2(i, i * 9);
+          g.fillStyle = v > 0.5 ? 'rgba(38,58,26,0.5)' : 'rgba(10,14,6,0.55)';
+          g.beginPath(); g.ellipse(x, y, 14 + v * 22, 9 + v * 13, v * 3, 0, 6.283); g.fill();
+        }
+        for (i = 0; i < 60; i++) {
+          x = hash2(i * 13, 3) * S; y = hash2(5, i * 7) * S;
+          g.fillStyle = 'rgba(96,128,58,0.5)';
+          g.fillRect(x, y, 2, 4); g.fillRect(x + 3, y + 1, 2, 3);
+        }
+        for (i = 0; i < 12; i++) {
+          x = hash2(i * 17, 21) * S; y = hash2(23, i * 3) * S; v = 3 + hash2(i, 4) * 4;
+          g.fillStyle = '#3d4148';
+          g.beginPath(); g.ellipse(x, y, v, v * 0.7, 0, 0, 6.283); g.fill();
+          g.fillStyle = 'rgba(255,255,255,0.08)';
+          g.beginPath(); g.ellipse(x - 1, y - 1, v * 0.5, v * 0.3, 0, 0, 6.283); g.fill();
+        }
+      });
+      /* 書庫：木の板床 */
+      GPATS.library = makeGroundPattern(function (g, S) {
+        g.fillStyle = '#2a1c10'; g.fillRect(0, 0, S, S);
+        var rows = 4, sh = S / rows, ry, rx, v;
+        for (ry = 0; ry < rows; ry++) {
+          var y = ry * sh;
+          g.fillStyle = 'rgb(' + (52 + Math.floor(hash2(ry, 1) * 12)) + ',' + (34 + Math.floor(hash2(ry, 2) * 8)) + ',18)';
+          g.fillRect(0, y + 1, S, sh - 2);
+          g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, y + sh - 2, S, 2);
+          g.fillStyle = 'rgba(255,220,160,0.06)'; g.fillRect(0, y + 1, S, 2);
+          for (rx = 0; rx < 3; rx++) {
+            v = hash2(ry * 9 + rx, rx * 4);
+            g.strokeStyle = 'rgba(30,18,6,0.35)'; g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(v * S, y + 8 + v * 20); g.lineTo(v * S + 40 + v * 60, y + 10 + v * 22);
+            g.stroke();
+          }
+          g.fillStyle = 'rgba(0,0,0,0.6)';
+          g.fillRect(((ry % 2) * 0.5 + 0.25) * S, y, 2, sh);
+        }
+      });
+      /* 工廠：鉄板とリベット */
+      GPATS.factory = makeGroundPattern(function (g, S) {
+        g.fillStyle = '#17181c'; g.fillRect(0, 0, S, S);
+        var cell = 96, cx, cy, v;
+        for (cy = 0; cy < 2; cy++) for (cx = 0; cx < 2; cx++) {
+          v = hash2(cx * 5 + 2, cy * 9 + 4);
+          var tone = 30 + Math.floor(v * 10);
+          g.fillStyle = 'rgb(' + tone + ',' + (tone + 2) + ',' + (tone + 7) + ')';
+          g.fillRect(cx * cell + 2, cy * cell + 2, cell - 4, cell - 4);
+          g.fillStyle = 'rgba(0,0,0,0.4)';
+          g.fillRect(cx * cell, cy * cell + cell - 2, cell, 2);
+          g.fillRect(cx * cell + cell - 2, cy * cell, 2, cell);
+          g.fillStyle = '#0c0d10';
+          [[8, 8], [cell - 8, 8], [8, cell - 8], [cell - 8, cell - 8]].forEach(function (pt) {
+            g.beginPath(); g.arc(cx * cell + pt[0], cy * cell + pt[1], 2.4, 0, 6.283); g.fill();
+          });
+          if (v > 0.62) {
+            g.fillStyle = 'rgba(214,138,78,0.16)';
+            g.beginPath(); g.ellipse(cx * cell + cell * 0.5, cy * cell + cell * 0.55, 20, 12, v * 2, 0, 6.283); g.fill();
+          }
+        }
+      });
+      /* 塔：青みがかった石畳 */
+      GPATS.tower = makeGroundPattern(function (g, S) { stoneTiles(g, S, '#101018', 24, 27, 40); });
+      /* 大聖堂：市松の大理石 */
+      GPATS.cathedral = makeGroundPattern(function (g, S) {
+        var cell = 96, cx, cy;
+        for (cy = 0; cy < 2; cy++) for (cx = 0; cx < 2; cx++) {
+          var light = (cx + cy) % 2 === 0;
+          g.fillStyle = light ? '#2c2740' : '#1d1a2a';
+          g.fillRect(cx * cell, cy * cell, cell, cell);
+          g.fillStyle = 'rgba(255,255,255,0.05)';
+          g.fillRect(cx * cell + 3, cy * cell + 3, cell - 6, 3);
+          g.fillStyle = 'rgba(0,0,0,0.3)';
+          g.fillRect(cx * cell + 3, cy * cell + cell - 6, cell - 6, 3);
+          g.strokeStyle = 'rgba(160,130,220,0.10)'; g.lineWidth = 1;
+          g.beginPath();
+          g.moveTo(cx * cell + 12, cy * cell + cell - 14); g.lineTo(cx * cell + cell * 0.5, cy * cell + 16); g.lineTo(cx * cell + cell - 16, cy * cell + cell - 20);
+          g.stroke();
+        }
+        g.fillStyle = 'rgba(232,194,104,0.5)';
+        g.fillRect(0, 0, 2, 2); g.fillRect(S - 2, S - 2, 2, 2);
+      });
+      groundPattern = GPATS.forest;
     }
     buildGround();
     resize();
@@ -1082,11 +1233,148 @@
       { id: 'greed',  glyph: '貪', color: '#e8c268', name: '貪欲強化',   desc: '獲得コイン +10% / ランク', max: 5, base: 180 }
     ];
 
+    /* ================= ステージ定義（名前・地形・敵名は自作。仕組みと数値の構造は本家準拠） =================
+       解禁チェーン：森（初期）→ 書庫（森でLv20）→ 工廠（書庫でLv40）→ 塔（工廠でLv60）→ 大聖堂（塔でLv80）
+       制限時間は全ステージ30:00。制覇でボーナスコイン +500 */
+    var CORR_H = 250;      /* 回廊の半分の高さ（幅） */
+    var HALL_X = 1600, HALL_Y = 1150; /* 大聖堂ホールの半分の広さ */
+    var STAGES = [
+      { id: 'forest', glyph: '森', color: '#5da85e', name: '霧深き森', terrain: 'open', decor: 'forest',
+        short: '全方向に無限の森 ／ 敵は四方から',
+        desc: '果てしなく広がる霧の森。壁はなく、敵は四方から迫る。木々の奥に古い棺が眠るという',
+        mods: { speed: 0.10 }, unlockFrom: null, unlockLv: 0,
+        foes: { slime: 1.3, bat: 1.3, zombie: 0.8 },
+        coffinPos: { x: 640, y: 430 }, guardType: 'zombie', guardN: 10 },
+      { id: 'library', glyph: '書', color: '#c9a45c', name: '沈黙の書庫', terrain: 'hcorr', decor: 'library',
+        short: '上下が壁の横長回廊 ／ 敵は左右からだけ',
+        desc: '上下を書架の壁に閉ざされた、東西に果てしなく長い回廊。敵は左右からだけ現れる。静寂の中に棺が置かれている',
+        mods: { speed: 0.25, xp: 0.25 }, unlockFrom: 'forest', unlockLv: 20,
+        foes: { ghost: 1.5, skel: 1.3, slime: 0.7 },
+        coffinPos: { x: 980, y: 0 }, guardType: 'ghost', guardN: 10 },
+      { id: 'factory', glyph: '工', color: '#d08a4e', name: '錆びついた工廠', terrain: 'factory', decor: 'factory',
+        short: '四方から出現 ／ 障害物あり',
+        desc: '機械と資材が散らかる工場跡。障害物が進路をふさぐが、敵は四方から来る。資材置き場の陰に棺が隠れている',
+        mods: { speed: 0.25, gold: 0.20 }, unlockFrom: 'library', unlockLv: 40,
+        foes: { zombie: 1.4, brute: 1.3, bat: 0.7 },
+        coffinPos: { x: -720, y: 480 }, guardType: 'brute', guardN: 5 },
+      { id: 'tower', glyph: '塔', color: '#7a9cc9', name: '天衝く塔', terrain: 'vcorr', decor: 'tower',
+        short: '左右が壁の縦長回廊 ／ 敵は上下から',
+        desc: '左右を石壁に閉ざされた、上下に果てしなく長い塔の回廊。敵は上下から現れる。はるか北の小部屋に棺が安置されている',
+        mods: { speed: 0.25, gold: 0.30 }, unlockFrom: 'factory', unlockLv: 60,
+        foes: { skel: 1.4, ghost: 1.2, bat: 1.2 },
+        coffinPos: { x: 0, y: -980 }, guardType: 'skel', guardN: 12 },
+      { id: 'cathedral', glyph: '堂', color: '#b48ae0', name: '星影の大聖堂', terrain: 'hall', decor: 'cathedral',
+        short: '壁に囲まれた広いホール',
+        desc: 'ステンドグラスの光が差す広大なホール。四方を壁に囲まれた最後の戦場で、祭壇の脇に棺が眠る',
+        mods: { speed: 0.40, gold: 0.40 }, unlockFrom: 'tower', unlockLv: 80,
+        foes: { ghost: 1.4, brute: 1.3, skel: 1.2 },
+        coffinPos: { x: 1080, y: -720 }, guardType: 'ghost', guardN: 12 }
+    ];
+    function stageById(id) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].id === id) return STAGES[i]; return STAGES[0]; }
+    /* 各ステージの棺に眠る戦士 */
+    var COFFIN_CHARS = { forest: 'tia', library: 'frost', factory: 'bram', tower: 'iris', cathedral: 'signa' };
+    function coffinStageOf(charId) {
+      for (var i = 0; i < STAGES.length; i++) if (COFFIN_CHARS[STAGES[i].id] === charId) return STAGES[i];
+      return null;
+    }
+    var selectedStage = 'forest';
+
+    /* ================= ステージ配置パッシブ（名前は自作。配置の構造は本家準拠） =================
+       各ステージの決まった場所に置かれ、拾うと通常の6枠を超えて所持できる。
+       すでに持っているものはレベルが上がる。extra は開始時Luck抽選の追加個数の確率（本家の追加抽選構造） */
+    var STAGE_ITEMS = {
+      forest: [
+        { key: 'might', x: 950, y: -40, extra: [0.4, 0.3, 0.1] },
+        { key: 'vigor', x: -60, y: -950 },
+        { key: 'regen', x: 60, y: 950 },
+        { key: 'luck', x: -950, y: 260 },
+        { key: 'amount', x: -720, y: -720 }
+      ],
+      library: [
+        { key: 'magnet', x: 1500, y: 0 },
+        { key: 'haste', x: -1500, y: 0, extra: [0.4, 0.3, 0.1] }
+      ],
+      factory: [
+        { key: 'magnet', x: -1050, y: -720, n: 2 },
+        { key: 'armor', x: 1050, y: -720, n: 2 },
+        { key: 'boots', x: -1050, y: 720, n: 2 },
+        { key: 'area', x: 1050, y: 720, n: 2 }
+      ],
+      tower: [
+        { key: 'pspeed', x: 0, y: 950 },
+        { key: 'haste', x: 0, y: -950 }
+      ],
+      cathedral: [
+        { key: 'growth', x: -1250, y: -820 },
+        { key: 'amount', x: 1250, y: -820 },
+        { key: 'vigor', x: 0, y: 880 }
+      ]
+    };
+    function stageItemNames(st) {
+      var seen = {}, names = [];
+      (STAGE_ITEMS[st.id] || []).forEach(function (d) {
+        if (!seen[d.key]) { seen[d.key] = true; names.push(PASSIVES[d.key].name); }
+      });
+      return names.join('、');
+    }
+
+    /* ================= ピックアップ定義（名前・見た目は自作。重みと解禁Lvの構造は本家準拠） =================
+       w = 光源ドロップ抽選の相対重み / gate = そのラン中のプレイヤーレベルがこの値以上でないと出ない */
+    var PICKUP_DEFS = {
+      heal:   { glyph: '鳥', color: '#ff9d5c', name: '香ばし焼き鳥', w: 12,  gate: 0 },
+      coin1:  { glyph: '金', color: '#e8c268', name: '金貨',         w: 50,  gate: 0 },
+      coin10: { glyph: '袋', color: '#e8c268', name: '金貨袋',       w: 10,  gate: 0 },
+      coin100:{ glyph: '大', color: '#ffd94a', name: '大きな金貨袋', w: 1,   gate: 5 },
+      wipe:   { glyph: '鈴', color: '#f5f0ff', name: '破魔の鈴',     w: 1,   gate: 8 },
+      freeze: { glyph: '氷', color: '#aef3ff', name: '氷結の砂時計', w: 2,   gate: 4 },
+      vacuum: { glyph: '渦', color: '#7affd4', name: '引き寄せの渦', w: 2,   gate: 12 },
+      flame:  { glyph: '炎', color: '#ff8a5c', name: '火吹きの実',   w: 1,   gate: 0 },
+      luck:   { glyph: '葉', color: '#c8ffb0', name: '四つ葉の芽',   w: 0.5, gate: 0 }
+    };
+    var PICKUP_KEYS = Object.keys(PICKUP_DEFS);
+    function stageUnlocked(st) {
+      return !st.unlockFrom || (META.stageBestLevel[st.unlockFrom] || 0) >= st.unlockLv;
+    }
+    function stageModsText(st) {
+      var a = [];
+      if (st.mods.speed) a.push('移動速度 +' + Math.round(st.mods.speed * 100) + '%');
+      if (st.mods.xp) a.push('経験値 +' + Math.round(st.mods.xp * 100) + '%');
+      if (st.mods.gold) a.push('コイン +' + Math.round(st.mods.gold * 100) + '%');
+      return a.length ? a.join(' ／ ') : '補正なし';
+    }
+    /* ステージの地形に座標を収める（回廊・ホールの壁） */
+    function clampToStage(x, y, m) {
+      var st = G && G.stageDef;
+      if (!st) return { x: x, y: y };
+      m = m || 0;
+      if (st.terrain === 'hcorr') y = clamp(y, -CORR_H + m, CORR_H - m);
+      else if (st.terrain === 'vcorr') x = clamp(x, -CORR_H + m, CORR_H - m);
+      else if (st.terrain === 'hall') { x = clamp(x, -HALL_X + m, HALL_X - m); y = clamp(y, -HALL_Y + m, HALL_Y - m); }
+      return { x: x, y: y };
+    }
+    /* 工廠の障害物（セルごとに決定的に配置） */
+    function factoryObstacle(cx, cy) {
+      if (hash2(cx * 1.71 + 31, cy * 2.33 + 7) > 0.40) return null;
+      var x = cx * 460 + 60 + hash2(cx, cy * 3) * 260;
+      var y = cy * 460 + 60 + hash2(cy * 5, cx) * 260;
+      if (x * x + y * y < 280 * 280) return null; /* 出現地点の周囲は空ける */
+      return { x: x, y: y, r: 38, kind: hash2(cx * 7, cy * 11) > 0.5 ? 'crate' : 'machine' };
+    }
+    function pushOutObstacles(ent) {
+      var cx = Math.floor(ent.x / 460), cy = Math.floor(ent.y / 460);
+      for (var i = cx - 1; i <= cx + 1; i++) for (var j = cy - 1; j <= cy + 1; j++) {
+        var o = factoryObstacle(i, j); if (!o) continue;
+        var dx = ent.x - o.x, dy = ent.y - o.y, rr = o.r + ent.r, d2 = dx * dx + dy * dy;
+        if (d2 < rr * rr && d2 > 0.01) { var d = Math.sqrt(d2); ent.x = o.x + dx / d * rr; ent.y = o.y + dy / d * rr; }
+      }
+    }
+
     /* ================= メタ進行（このページを開いている間の記録） ================= */
     var META = {
       coins: 0, totalKills: 0, totalTime: 0, totalRuns: 0, totalBossKills: 0,
       bestTime: 0, bestKills: 0, bestLevel: 0, cleared30: false,
-      owned: { ald: true }, fresh: {}, power: {}
+      owned: { ald: true }, fresh: {}, power: {},
+      stageBestLevel: {}, stageCleared: {}, coffin: {}
     };
     POWERUPS.forEach(function (pu) { META.power[pu.id] = 0; });
     var selectedChar = 'ald';
@@ -1149,7 +1437,8 @@
         totalRuns: META.totalRuns, totalBossKills: META.totalBossKills,
         bestTime: META.bestTime, bestKills: META.bestKills, bestLevel: META.bestLevel,
         cleared30: META.cleared30,
-        owned: META.owned, fresh: META.fresh, power: META.power
+        owned: META.owned, fresh: META.fresh, power: META.power,
+        stageBestLevel: META.stageBestLevel, stageCleared: META.stageCleared, coffin: META.coffin
       };
     }
     function validCount(v) { return typeof v === 'number' && isFinite(v) && v >= 0; }
@@ -1177,6 +1466,17 @@
       for (i = 0; i < numKeys.length; i++) { k = numKeys[i]; META[k] = Math.floor(d[k]); }
       META.cleared30 = d.cleared30;
       META.owned = owned; META.fresh = fresh; META.power = power;
+      var sbl = {}, scleared = {}, cof = {};
+      if (d.stageBestLevel && typeof d.stageBestLevel === 'object' && !Array.isArray(d.stageBestLevel)) {
+        STAGES.forEach(function (st) { if (validCount(d.stageBestLevel[st.id])) sbl[st.id] = Math.floor(d.stageBestLevel[st.id]); });
+      }
+      if (d.stageCleared && typeof d.stageCleared === 'object' && !Array.isArray(d.stageCleared)) {
+        STAGES.forEach(function (st) { if (d.stageCleared[st.id] === true) scleared[st.id] = true; });
+      }
+      if (d.coffin && typeof d.coffin === 'object' && !Array.isArray(d.coffin)) {
+        CHARACTERS.forEach(function (cc) { if (d.coffin[cc.id] === true) cof[cc.id] = true; });
+      }
+      META.stageBestLevel = sbl; META.stageCleared = scleared; META.coffin = cof;
       if (!META.owned[selectedChar]) selectedChar = 'ald';
       return true;
     }
@@ -1297,13 +1597,13 @@
     }
     function charState(c) {
       if (META.owned[c.id]) return 'owned';
-      if (!c.cond || c.cond(META)) return 'buyable';
+      if (!c.cond || c.cond(META) || META.coffin[c.id]) return 'buyable';
       return 'locked';
     }
     function checkUnlocks() {
       var newly = [];
       CHARACTERS.forEach(function (c) {
-        if (!META.owned[c.id] && c.cond && c.cond(META) && !META.fresh[c.id]) {
+        if (!META.owned[c.id] && !META.fresh[c.id] && ((c.cond && c.cond(META)) || META.coffin[c.id])) {
           META.fresh[c.id] = true; newly.push(c);
         }
       });
@@ -1365,13 +1665,16 @@
     function updateRecords() {
       var el = document.getElementById('records');
       if (META.totalRuns === 0) { el.innerHTML = ''; return; }
+      var clearedStages = 0;
+      STAGES.forEach(function (st) { if (META.stageCleared[st.id]) clearedStages++; });
       el.innerHTML = '出撃 <b>' + META.totalRuns + '</b> 回　累計撃破 <b>' + fmtN(META.totalKills) + '</b> 体<br />' +
-        '最長生存 <b>' + fmtTime(META.bestTime) + '</b>　最高レベル <b>' + META.bestLevel + '</b>' +
-        (META.cleared30 ? '<br /><b style="color:var(--good)">30分制覇 達成済み</b>' : '');
+        '最長生存 <b>' + fmtTime(META.bestTime) + '</b>　最高レベル <b>' + META.bestLevel + '</b><br />' +
+        '制覇した戦場 <b>' + clearedStages + ' / ' + STAGES.length + '</b>' +
+        (META.cleared30 ? '　<b style="color:var(--good)">30分制覇 達成済み</b>' : '');
     }
     function goTitle() {
       state = 'title';
-      ['charsel', 'shop', 'howto', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'nameov', 'restoreov'].forEach(hide);
+      ['charsel', 'stagesel', 'shop', 'howto', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'nameov', 'restoreov'].forEach(hide);
       hudEl.classList.remove('on');
       updateRecords();
       show('title');
@@ -1473,13 +1776,15 @@
         '<span class="dw" style="display:block">初期武器：' + WEAPONS[c.weapon].name + '</span></span></div>';
       if (st === 'locked') {
         html += '<div class="dcond">' + c.condText + '<br />条件を満たすと、コインで購入できるようになります。固有能力とステータス修正は解禁後に表示されます</div>';
+        var cst = coffinStageOf(c.id);
+        if (cst) html += '<div class="dcond" style="color:var(--gold)">棺での解禁：『' + cst.name + '』に眠る棺を開けても解禁されます</div>';
       } else {
         html += '<div class="dtrait">' + c.trait + '</div><div class="dmods">ステータス修正：' + c.modText + '</div>';
         if (st === 'buyable') {
           var price = charPrice(c);
           html += '<button id="charbuy" class="bigbtn" type="button"' + (META.coins < price ? ' disabled' : '') + '>◆ ' + fmtN(price) + ' G で購入する</button>';
         } else {
-          html += '<button id="charstart" class="bigbtn" type="button">この戦士で出撃</button>';
+          html += '<button id="charstart" class="bigbtn" type="button">ステージを選んで出撃</button>';
         }
       }
       box.innerHTML = html;
@@ -1500,13 +1805,72 @@
         renderChars();
       });
       var startBtn = document.getElementById('charstart');
-      if (startBtn) startBtn.addEventListener('click', function () { startGame(c.id); });
+      if (startBtn) startBtn.addEventListener('click', function () { openStageSel(c.id); });
     }
     function openCharsel() {
       hide('title'); hide('overov');
       state = 'charsel';
       renderChars();
       show('charsel');
+    }
+
+    /* ================= ステージ選択 ================= */
+    var stageCharId = 'ald';
+    function openStageSel(charId) {
+      stageCharId = charId;
+      hide('charsel');
+      if (!stageUnlocked(stageById(selectedStage))) selectedStage = 'forest';
+      state = 'stagesel';
+      renderStages();
+      show('stagesel');
+    }
+    function renderStages() {
+      document.getElementById('stagecoins').textContent = '◆ ' + fmtN(META.coins) + ' G';
+      var unlockedN = 0, clearedN = 0;
+      STAGES.forEach(function (st) { if (stageUnlocked(st)) unlockedN++; if (META.stageCleared[st.id]) clearedN++; });
+      document.getElementById('stagecount').innerHTML =
+        '解放 <b>' + unlockedN + '</b> / ' + STAGES.length + ' 戦場　制覇 <b>' + clearedN + '</b> 戦場 ― 前の戦場で一定レベルに届くと次の戦場が開きます';
+      var grid = document.getElementById('stagegrid');
+      grid.innerHTML = '';
+      STAGES.forEach(function (st) {
+        var un = stageUnlocked(st);
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'stagecard' + (st.id === selectedStage ? ' sel' : '') + (un ? '' : ' locked');
+        var badges = '';
+        if (META.stageCleared[st.id]) badges += '<span class="sbadge">制覇済み</span>';
+        var cc = charById(COFFIN_CHARS[st.id]);
+        if (META.coffin[cc.id]) badges += '<span class="sbadge coffin">棺 解禁済</span>';
+        card.innerHTML = '<span class="sic" style="background:' + st.color + '">' + st.glyph + '</span>' +
+          '<span style="flex:1 1 auto"><span class="sn">' + (un ? st.name : '？？？') + '</span>' +
+          '<span class="sd" style="display:block">' + (un ? st.short : '解禁条件：『' + stageById(st.unlockFrom).name + '』で Lv' + st.unlockLv + ' 到達') + '</span>' +
+          (un ? '<span class="sm" style="display:block">' + stageModsText(st) + '</span>' : '') +
+          '</span>' + badges;
+        card.addEventListener('click', function () { initAudio(); selectedStage = st.id; renderStages(); });
+        grid.appendChild(card);
+      });
+      renderStageDetail();
+    }
+    function renderStageDetail() {
+      var st = stageById(selectedStage);
+      var un = stageUnlocked(st);
+      var box = document.getElementById('stagedetail');
+      var cc = charById(COFFIN_CHARS[st.id]);
+      var html = '<span class="dn">' + (un ? st.name : '？？？') + '</span>';
+      if (!un) {
+        html += '<div class="dcond">解禁条件：『' + stageById(st.unlockFrom).name + '』の戦いで Lv' + st.unlockLv + ' に到達する<br />' +
+          '（『' + stageById(st.unlockFrom).name + '』での最高到達レベル：Lv' + (META.stageBestLevel[st.unlockFrom] || 0) + '）</div>';
+      } else {
+        html += '<div class="ddesc">' + st.desc + '</div>';
+        html += '<div class="dmods">制限時間 <b>30:00</b>（制覇でボーナスコイン <b>+500 G</b>）<br />補正：<b>' + stageModsText(st) + '</b><br />' +
+          '最高到達レベル：<b>Lv' + (META.stageBestLevel[st.id] || 0) + '</b>' + (META.stageCleared[st.id] ? '　／　<b style="color:var(--good)">制覇済み</b>' : '') + '<br />' +
+          '棺の戦士：<b>' + cc.name + '</b>（' + (META.coffin[cc.id] ? '棺は開かれ、解禁済みです' : 'この戦場のどこかに棺が眠っています') + '）<br />' +
+          '配置アイテム：<b>' + stageItemNames(st) + '</b>（決まった場所に置かれ、拾うと6枠を超えて持てます）</div>';
+        html += '<button id="stagestart" class="bigbtn" type="button">' + charById(stageCharId).name + ' で『' + st.name + '』へ出撃</button>';
+      }
+      box.innerHTML = html;
+      var btn = document.getElementById('stagestart');
+      if (btn) btn.addEventListener('click', function () { startGame(stageCharId, st.id); });
     }
 
     document.getElementById('title').addEventListener('click', function (e) {
@@ -1530,6 +1894,9 @@
     document.getElementById('nameinput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { initAudio(); submitName(); } });
     document.getElementById('shopback').addEventListener('click', function () { closeShop(); });
     document.getElementById('charback').addEventListener('click', function () { goTitle(); });
+    document.getElementById('stageback').addEventListener('click', function () {
+      hide('stagesel'); state = 'charsel'; renderChars(); show('charsel');
+    });
 
     /* ================= ゲーム状態 ================= */
     var GOAL_TIME = 1800;
@@ -1540,7 +1907,7 @@
       return {
         maxHp: 100, armor: 0, regen: 0, speedMul: 1, dmgMul: 1, areaMul: 1,
         cdMul: 1, pspeedMul: 1, magnet: 100, growthMul: 1, greedMul: 1,
-        amount: 0, critC: 0.08, revival: 0
+        amount: 0, critC: 0.08, revival: 0, luck: 0
       };
     }
     function computeStats() {
@@ -1556,6 +1923,13 @@
       s.growthMul *= 1 + pw.growth * 0.03;
       s.regen += pw.regen * 0.08;
       s.greedMul *= 1 + pw.greed * 0.10;
+      /* ステージ補正 */
+      if (G.stageDef) {
+        var sm = G.stageDef.mods;
+        if (sm.speed) s.speedMul *= 1 + sm.speed;
+        if (sm.xp) s.growthMul *= 1 + sm.xp;
+        if (sm.gold) s.greedMul *= 1 + sm.gold;
+      }
       /* キャラ補正 */
       if (m.hp) s.maxHp += m.hp;
       if (m.armor) s.armor += m.armor;
@@ -1584,7 +1958,9 @@
       if (ps.magnet) s.magnet *= 1 + ps.magnet * 0.30;
       if (ps.growth) s.growthMul *= 1 + ps.growth * 0.08;
       if (ps.regen) s.regen += ps.regen * 0.25;
-      if (ps.luck) { s.critC += ps.luck * 0.04; s.greedMul *= 1 + ps.luck * 0.05; }
+      if (ps.luck) { s.critC += ps.luck * 0.04; s.greedMul *= 1 + ps.luck * 0.05; s.luck += ps.luck * 0.10; }
+      /* ピックアップ「四つ葉の芽」で積み上がる、そのランだけの運 */
+      s.luck += G.luckBonus || 0;
       /* キャラ特性（成長型） */
       var lv = p.lv;
       if (c.id === 'ald') s.dmgMul *= 1 + Math.min(0.40, Math.floor(lv / 10) * 0.08);
@@ -1606,10 +1982,13 @@
       if (p.hpInit) { p.hp += (s.maxHp - oldMax); p.hp = clamp(p.hp, 1, p.maxHp); }
       p.hpInit = true;
     }
-    function newGame(charId) {
+    function newGame(charId, stageId) {
       var c = charById(charId);
+      var sd = stageById(stageId || 'forest');
       var g = {
-        charDef: c, time: 0, kills: 0, coinsRun: 0, bossKills: 0, cleared: false,
+        charDef: c, stageDef: sd, stageId: sd.id,
+        coffin: null, coffinChar: null,
+        time: 0, kills: 0, coinsRun: 0, bossKills: 0, cleared: false,
         hurtFlash: 0, shake: 0, hitstop: 0, dieT: 0, xpGlow: 0,
         player: {
           x: 0, y: 0, r: 14, hp: 100, maxHp: 100, hpInit: false,
@@ -1621,10 +2000,37 @@
         spawnT: 3.2, ringT: 26, bossMin: 0, reaperT: 6, auraPulse: 0,
         enemies: [], projs: [], gems: [], coinArr: [], parts: [], novas: [],
         zapFx: [], dmgs: [], rings: [], chests: [],
+        lights: [], lightDead: {}, pickups: [], labels: [], stageItems: [],
+        freezeT: 0, flameT: 0, flameTick: 0, luckBonus: 0,
         cam: { x: 0, y: 0 }
       };
       g.weapons[c.weapon] = 1;
       g.player.revivals = 0;
+      /* 棺：そのステージの戦士が未解禁なら、棺を1つ置く（このステージの地形で収める） */
+      var coffinCharId = COFFIN_CHARS[sd.id];
+      if (coffinCharId && !META.coffin[coffinCharId]) {
+        var cpx = sd.coffinPos.x, cpy = sd.coffinPos.y;
+        if (sd.terrain === 'hcorr') cpy = clamp(cpy, -CORR_H + 60, CORR_H - 60);
+        else if (sd.terrain === 'vcorr') cpx = clamp(cpx, -CORR_H + 60, CORR_H - 60);
+        else if (sd.terrain === 'hall') { cpx = clamp(cpx, -HALL_X + 60, HALL_X - 60); cpy = clamp(cpy, -HALL_Y + 60, HALL_Y - 60); }
+        g.coffin = { x: cpx, y: cpy, state: 'closed' };
+      }
+      /* ステージ配置パッシブ：決まった場所に置く。extra は追加個数の抽選（本家構造） */
+      (STAGE_ITEMS[sd.id] || []).forEach(function (def) {
+        var cnt = def.n || 1;
+        if (def.extra) for (var ei = 0; ei < def.extra.length; ei++) if (Math.random() < def.extra[ei]) cnt++;
+        for (var ii = 0; ii < cnt; ii++) {
+          var ix = def.x + (ii - (cnt - 1) / 2) * 58, iy = def.y + (ii % 2 ? 22 : -22);
+          if (sd.terrain === 'hcorr') iy = clamp(iy, -CORR_H + 60, CORR_H - 60);
+          else if (sd.terrain === 'vcorr') ix = clamp(ix, -CORR_H + 60, CORR_H - 60);
+          else if (sd.terrain === 'hall') { ix = clamp(ix, -HALL_X + 60, HALL_X - 60); iy = clamp(iy, -HALL_Y + 60, HALL_Y - 60); }
+          if (sd.terrain === 'factory') {
+            var ob = factoryObstacle(Math.floor(ix / 460), Math.floor(iy / 460));
+            if (ob) { var odx = ix - ob.x, ody = iy - ob.y; if (odx * odx + ody * ody < 100 * 100) { ix = ob.x + 120; iy = ob.y + 40; } }
+          }
+          g.stageItems.push({ key: def.key, x: ix, y: iy, taken: false, seed: Math.random() * 6.28 });
+        }
+      });
       return g;
     }
     var fireflies = [];
@@ -1667,6 +2073,10 @@
       if (min >= 10) pool.push(['brute', 3]);
       if (min >= 14) { pool[0][1] = 6; pool.push(['brute', 3]); }
       if (min >= 20) pool.push(['ghost', 3], ['skel', 3]);
+      /* ステージごとの敵の傾向 */
+      if (G.stageDef && G.stageDef.foes) {
+        for (var fi3 = 0; fi3 < pool.length; fi3++) pool[fi3][1] *= (G.stageDef.foes[pool[fi3][0]] || 1);
+      }
       var tot = 0, i;
       for (i = 0; i < pool.length; i++) tot += pool[i][1];
       var roll = Math.random() * tot;
@@ -1675,9 +2085,28 @@
     }
     function spawnPos(dist) {
       var p = G.player;
-      var ang = Math.random() * Math.PI * 2;
+      var st = G.stageDef;
       var d = dist || (Math.sqrt(W * W + H * H) / 2 + 70 + Math.random() * 90);
-      return { x: p.x + Math.cos(ang) * d, y: p.y + Math.sin(ang) * d };
+      /* 回廊では開いている方向からだけ出現させる */
+      if (st && !dist && st.terrain === 'hcorr') {
+        return {
+          x: p.x + (Math.random() < 0.5 ? -1 : 1) * (W / 2 + 70 + Math.random() * 90),
+          y: clamp(p.y + (Math.random() - 0.5) * H * 0.9, -CORR_H + 30, CORR_H - 30)
+        };
+      }
+      if (st && !dist && st.terrain === 'vcorr') {
+        return {
+          x: clamp(p.x + (Math.random() - 0.5) * W * 0.9, -CORR_H + 30, CORR_H - 30),
+          y: p.y + (Math.random() < 0.5 ? -1 : 1) * (H / 2 + 70 + Math.random() * 90)
+        };
+      }
+      var ang = Math.random() * Math.PI * 2;
+      var pos = { x: p.x + Math.cos(ang) * d, y: p.y + Math.sin(ang) * d };
+      if (st && (st.terrain === 'hall' || st.terrain === 'hcorr' || st.terrain === 'vcorr')) {
+        var cl = clampToStage(pos.x, pos.y, 46);
+        pos.x = cl.x; pos.y = cl.y;
+      }
+      return pos;
     }
     function addEnemy(type, x, y, opts) {
       if (G.enemies.length >= 430) return null;
@@ -1745,7 +2174,8 @@
           var d = Math.max(W, H) * 0.62 + 40;
           for (var j = 0; j < n; j++) {
             var a = (j / n) * Math.PI * 2;
-            addEnemy(pickType(min), G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d, null);
+            var rp = clampToStage(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d, 24);
+            addEnemy(pickType(min), rp.x, rp.y, null);
           }
         }
       }
@@ -1819,7 +2249,7 @@
         G.shake = Math.min(11, G.shake + 5); G.hitstop = Math.max(G.hitstop, 0.1);
       } else {
         dropGem(e.x, e.y, e.xp);
-        if (Math.random() < 0.05 + (G.passives.luck || 0) * 0.006) dropCoins(e.x, e.y, 1);
+        if (Math.random() < 0.05 + (p.stats ? p.stats.luck : 0) * 0.06) dropCoins(e.x, e.y, 1);
         var big = e.type === 'brute';
         burst(e.x, e.y, e.type === 'slime' ? '#7ed957' : (e.type === 'ghost' ? '#cfd8ea' : (e.type === 'brute' ? '#c9d189' : '#b9a8e8')), big ? 17 : 9, big ? 190 : 130);
         if (big) G.shake = Math.min(10, G.shake + 3.5);
@@ -1829,6 +2259,169 @@
     }
 
     /* ================= 武器 ================= */
+    /* ================= 光源オブジェクト（壊すとピックアップを落とす） =================
+       見た目はステージ別：森＝松明、書庫・塔・大聖堂＝燭台、工廠＝工場ランプ。耐久は本家準拠で HP10 */
+    var LIGHT_CELL = 430;
+    function lightKind() {
+      var d = G.stageDef ? G.stageDef.decor : 'forest';
+      if (d === 'factory') return 'lamp';
+      if (d === 'forest') return 'torch';
+      return 'candel';
+    }
+    function lightPosForCell(cx, cy) {
+      if (hash2(cx * 3.7 + 13.1, cy * 2.9 + 7.7) > 0.5) return null;
+      var x = cx * LIGHT_CELL + 60 + hash2(cx * 5 + 1, cy * 3 + 2) * (LIGHT_CELL - 120);
+      var y = cy * LIGHT_CELL + 60 + hash2(cy * 7 + 3, cx * 3 + 4) * (LIGHT_CELL - 120);
+      if (x * x + y * y < 300 * 300) return null; /* 出現地点の周囲は空ける */
+      var cl = clampToStage(x, y, 52);
+      x = cl.x; y = cl.y;
+      if (G.stageDef && G.stageDef.terrain === 'factory') {
+        var ob = factoryObstacle(Math.floor(x / 460), Math.floor(y / 460));
+        if (ob) { var odx = x - ob.x, ody = y - ob.y; if (odx * odx + ody * ody < 95 * 95) return null; }
+      }
+      return { x: x, y: y };
+    }
+    function ensureLights() {
+      var p = G.player;
+      var cx0 = Math.floor((p.x - 1150) / LIGHT_CELL), cx1 = Math.floor((p.x + 1150) / LIGHT_CELL);
+      var cy0 = Math.floor((p.y - 1150) / LIGHT_CELL), cy1 = Math.floor((p.y + 1150) / LIGHT_CELL);
+      for (var cx = cx0; cx <= cx1; cx++) for (var cy = cy0; cy <= cy1; cy++) {
+        var key = cx + ',' + cy, i, exists = false;
+        for (i = 0; i < G.lights.length; i++) if (G.lights[i].key === key && !G.lights[i].dead) { exists = true; break; }
+        if (exists) continue;
+        if (G.lightDead[key] !== undefined && G.time - G.lightDead[key] < 45) continue; /* 壊れてから45秒は再出現しない */
+        var pos = lightPosForCell(cx, cy);
+        if (!pos) continue;
+        G.lights.push({ key: key, x: pos.x, y: pos.y, hp: 10, maxHp: 10, flash: 0, orbCd: 0, mk: {}, seed: Math.random() * 6.28, dead: false });
+      }
+      for (var j = G.lights.length - 1; j >= 0; j--) {
+        var L = G.lights[j], dx = L.x - p.x, dy = L.y - p.y;
+        if (dx * dx + dy * dy > 1500 * 1500) G.lights.splice(j, 1);
+      }
+    }
+    function damageLight(L, dmg) {
+      if (!L || L.dead) return;
+      L.hp -= dmg; L.flash = 0.09;
+      if (L.hp <= 0) breakLight(L);
+    }
+    function damageLightsAt(x, y, r, dmg, srcId) {
+      for (var i = 0; i < G.lights.length; i++) {
+        var L = G.lights[i]; if (L.dead) continue;
+        var dx = L.x - x, dy = L.y - y, rr = r + 16;
+        if (dx * dx + dy * dy > rr * rr) continue;
+        if (srcId !== null && srcId !== undefined) {
+          if (L.mk[srcId]) continue;
+          L.mk[srcId] = 1;
+        }
+        damageLight(L, dmg);
+      }
+    }
+    function breakLight(L) {
+      L.dead = true;
+      G.lightDead[L.key] = G.time;
+      burst(L.x, L.y, '#ffb35c', 12, 170);
+      burst(L.x, L.y, '#6b4a2a', 8, 120);
+      burst(L.x, L.y, '#fff0b0', 6, 200);
+      sfx('shatter');
+      G.shake = Math.min(10, G.shake + 1.2);
+      spawnPickup(rollPickupKind(), L.x, L.y);
+    }
+    /* 光源ドロップ抽選：重みと解禁Lvは本家構造。運が高いほどレア（重み2以下）の出やすさが上がる */
+    function rollPickupKind() {
+      var lv = G.player.lv, luck = G.player.stats ? G.player.stats.luck : 0;
+      var tot = 0, i, entries = [];
+      for (i = 0; i < PICKUP_KEYS.length; i++) {
+        var k = PICKUP_KEYS[i], def = PICKUP_DEFS[k];
+        if (lv < def.gate) continue;
+        var w = def.w * (def.w <= 2 ? 1 + luck * 2 : 1);
+        entries.push({ k: k, w: w }); tot += w;
+      }
+      var roll = Math.random() * tot;
+      for (i = 0; i < entries.length; i++) { roll -= entries[i].w; if (roll <= 0) return entries[i].k; }
+      return 'coin1';
+    }
+    function spawnPickup(kind, x, y) {
+      if (G.pickups.length >= 60) G.pickups.splice(0, G.pickups.length - 59);
+      G.pickups.push({ kind: kind, x: x, y: y, seed: Math.random() * 6.28 });
+    }
+    function addLabel(x, y, txt, color) {
+      G.labels.push({ x: x, y: y - 26, txt: txt, color: color, life: 1.0, max: 1.0 });
+      if (G.labels.length > 24) G.labels.splice(0, G.labels.length - 24);
+    }
+    function pickupFx(x, y, color) {
+      G.rings.push({ x: x, y: y, r: 6, life: 0.4, max: 0.4 });
+      burst(x, y, color, 14, 150);
+      burst(x, y, '#ffffff', 5, 110);
+    }
+    /* ================= ピックアップ取得 ================= */
+    function applyPickup(kind, x, y) {
+      var p = G.player, def = PICKUP_DEFS[kind];
+      pickupFx(x, y, def.color);
+      if (kind === 'heal') {
+        p.hp = Math.min(p.maxHp, p.hp + 30);
+        addLabel(x, y, 'HP +30', '#9dff9d');
+        sfx('healfx');
+      } else if (kind === 'coin1' || kind === 'coin10' || kind === 'coin100') {
+        var amt = kind === 'coin1' ? 1 : (kind === 'coin10' ? 10 : 100);
+        addCoins(amt);
+        addLabel(x, y, '+' + amt + ' G', '#ffd94a');
+        sfx('coin');
+      } else if (kind === 'wipe') {
+        /* 画面内の敵を全滅（ボス級と死神は耐性持ち） */
+        var lim = Math.max(W, H) * 0.75 + 60, lim2 = lim * lim, killed = 0;
+        for (var i = 0; i < G.enemies.length; i++) {
+          var e = G.enemies[i];
+          if (e.dead || e.boss || e.reaper) continue;
+          var dx = e.x - p.x, dy = e.y - p.y;
+          if (dx * dx + dy * dy < lim2) { killEnemy(e); killed++; }
+        }
+        G.enemies = G.enemies.filter(function (en) { return !en.dead; });
+        flashEl.style.transition = 'none'; flashEl.style.opacity = '0.55';
+        setTimeout(function () { flashEl.style.transition = 'opacity 0.5s ease-out'; flashEl.style.opacity = '0'; }, 30);
+        G.rings.push({ x: p.x, y: p.y, r: 20, life: 0.6, max: 0.6 });
+        addLabel(x, y, def.name + '！', '#f5f0ff');
+        if (killed > 0) banner('破魔の鈴が ' + killed + ' 体を消し去った！', false);
+        sfx('wipefx');
+      } else if (kind === 'freeze') {
+        G.freezeT = 10;
+        burst(p.x, p.y, '#aef3ff', 22, 190);
+        addLabel(x, y, '全ての敵が凍った（10秒）', '#aef3ff');
+        sfx('freezefx');
+      } else if (kind === 'vacuum') {
+        for (var gi = 0; gi < G.gems.length; gi++) G.gems[gi].mag = true;
+        addLabel(x, y, '全ジェムを引き寄せた', '#7affd4');
+        sfx('vacuumfx');
+      } else if (kind === 'flame') {
+        G.flameT = 10; G.flameTick = 0;
+        addLabel(x, y, '火吹き（10秒）', '#ffb35c');
+        sfx('flamefx');
+      } else if (kind === 'luck') {
+        G.luckBonus += 0.10;
+        computeStats();
+        addLabel(x, y, '運 +10%', '#c8ffb0');
+        sfx('luckfx');
+      }
+      updateHud();
+    }
+    /* ================= ステージ配置パッシブ取得 ================= */
+    function takeStageItem(it) {
+      it.taken = true;
+      var info = PASSIVES[it.key], cur = G.passives[it.key] || 0;
+      G.rings.push({ x: it.x, y: it.y, r: 10, life: 0.6, max: 0.6 });
+      burst(it.x, it.y, '#ffd94a', 20, 190);
+      burst(it.x, it.y, info.color, 12, 140);
+      if (cur >= info.max) {
+        addCoins(25);
+        addLabel(it.x, it.y, info.name + ' はMAX（コイン+25）', '#ffd94a');
+        sfx('coin');
+      } else {
+        G.passives[it.key] = cur + 1;
+        addLabel(it.x, it.y, info.name + (cur > 0 ? ' Lv' + (cur + 1) + '！' : ' を手に入れた！'), '#ffd94a');
+        sfx('stageitem');
+      }
+      computeStats(); refreshInv(); updateHud();
+    }
+
     function nearestEnemy(x, y, maxD, skip) {
       var best = null, bd = maxD * maxD;
       for (var i = 0; i < G.enemies.length; i++) {
@@ -1986,6 +2579,11 @@
               damageEnemy(ue, dmgU, Math.cos(uka) * 46, Math.sin(uka) * 46);
             }
           }
+          for (var li2 = 0; li2 < G.lights.length; li2++) {
+            var ll2 = G.lights[li2]; if (ll2.dead) continue;
+            var lx2 = ll2.x - p.x, ly2 = ll2.y - p.y, lr2 = aR + 16;
+            if (lx2 * lx2 + ly2 * ly2 < lr2 * lr2) damageLight(ll2, dmgU);
+          }
         }
       }
     }
@@ -2008,6 +2606,15 @@
             damageEnemy(e, dmg, Math.cos(ka) * 130, Math.sin(ka) * 130);
             break;
           }
+        }
+      }
+      for (i = 0; i < G.lights.length; i++) {
+        var L = G.lights[i]; if (L.dead || L.orbCd > 0) continue;
+        for (var b2 = 0; b2 < blades; b2++) {
+          var a2 = G.timers.orbitA + (b2 / blades) * Math.PI * 2;
+          var bx3 = p.x + Math.cos(a2) * R, by3 = p.y + Math.sin(a2) * R;
+          var dx3 = L.x - bx3, dy3 = L.y - by3, rr3 = 18 + 16;
+          if (dx3 * dx3 + dy3 * dy3 < rr3 * rr3) { L.orbCd = 0.38; damageLight(L, dmg); break; }
         }
       }
     }
@@ -2045,12 +2652,26 @@
       if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 26);
       if (G.xpGlow > 0) G.xpGlow = Math.max(0, G.xpGlow - dt);
       if (G.auraPulse > 0) G.auraPulse = Math.max(0, G.auraPulse - dt);
+      for (i = G.labels.length - 1; i >= 0; i--) {
+        var lb = G.labels[i];
+        lb.life -= dt; lb.y -= 44 * dt;
+        if (lb.life <= 0) G.labels.splice(i, 1);
+      }
+      for (i = G.lights.length - 1; i >= 0; i--) {
+        var L9 = G.lights[i];
+        if (L9.flash > 0) L9.flash -= dt;
+        if (L9.orbCd > 0) L9.orbCd -= dt;
+        if (L9.dead) G.lights.splice(i, 1);
+      }
     }
 
     /* ================= 更新 ================= */
     function update(dt) {
       var p = G.player, st = p.stats;
       G.time += dt;
+      if (G.freezeT > 0) G.freezeT = Math.max(0, G.freezeT - dt);
+      if (G.flameT > 0) G.flameT = Math.max(0, G.flameT - dt);
+      ensureLights();
       if (p.invuln > 0) p.invuln -= dt;
       if (G.hurtFlash > 0) G.hurtFlash = Math.max(0, G.hurtFlash - dt * 2.4);
       if (st.regen > 0 && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + st.regen * dt);
@@ -2059,13 +2680,46 @@
       var spd = p.baseSpeed * st.speedMul;
       p.x += mv.x * spd * dt; p.y += mv.y * spd * dt;
       if (mv.x !== 0 || mv.y !== 0) { p.walk += dt * 10; if (mv.x) p.face = mv.x > 0 ? 1 : -1; }
+      /* 地形の壁と障害物 */
+      if (G.stageDef) {
+        var pcl = clampToStage(p.x, p.y, p.r); p.x = pcl.x; p.y = pcl.y;
+        if (G.stageDef.terrain === 'factory') pushOutObstacles(p);
+      }
 
       spawnTick(dt);
       fireWeapons(dt);
       orbitDamage(dt);
 
+      /* 火吹きの実：向いている方向へ炎を噴く（10秒間） */
+      if (G.flameT > 0 && state === 'playing') {
+        G.flameTick -= dt;
+        var frange = 215 * st.areaMul;
+        if (G.flameTick <= 0) {
+          G.flameTick = 0.12;
+          var fdmg = 13 * st.dmgMul;
+          for (var fi9 = 0; fi9 < G.enemies.length; fi9++) {
+            var fe = G.enemies[fi9]; if (fe.dead) continue;
+            var fdx9 = fe.x - p.x, fdy9 = fe.y - p.y;
+            if (fdx9 * p.face <= 0) continue;
+            var fd9 = Math.sqrt(fdx9 * fdx9 + fdy9 * fdy9) || 1;
+            if (fd9 < frange + fe.r && Math.abs(fdy9) < fd9 * 0.92) damageEnemy(fe, fdmg, fdx9 / fd9 * 30, fdy9 / fd9 * 30);
+          }
+          damageLightsAt(p.x + p.face * frange * 0.55, p.y, frange * 0.55, fdmg, null);
+          sfx('flamefx');
+        }
+        for (var fp = 0; fp < 2; fp++) {
+          if (G.parts.length > 480) break;
+          var fsp = 200 + Math.random() * 190;
+          G.parts.push({ x: p.x + p.face * 16, y: p.y - 4 + (Math.random() * 22 - 11),
+            vx: p.face * fsp, vy: (Math.random() * 60 - 30),
+            life: 0.3 + Math.random() * 0.22, max: 0.5,
+            color: Math.random() < 0.4 ? '#ffd94a' : '#ff8a3c', r: 2.5 + Math.random() * 3 });
+        }
+      }
+
       /* 敵の移動・分離・接触 */
       var i, j, e, dx, dy, d;
+      var frozen = G.freezeT > 0;
       var cell = 52, grid = {};
       for (i = 0; i < G.enemies.length; i++) {
         e = G.enemies[i];
@@ -2077,12 +2731,17 @@
         if (e.flash > 0) e.flash -= dt;
         if (e.touchCd > 0) e.touchCd -= dt;
         if (e.orbitCd > 0) e.orbitCd -= dt;
+        if (frozen) continue; /* 凍結中は移動も接触ダメージもしない */
         dx = p.x - e.x; dy = p.y - e.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
         var spE = e.sp;
         if (e.reaper) spE = p.baseSpeed * st.speedMul * 1.12;
         e.x += (dx / d * spE + e.kx) * dt;
         e.y += (dy / d * spE + e.ky) * dt;
         e.kx *= Math.pow(0.0018, dt); e.ky *= Math.pow(0.0018, dt);
+        if (G.stageDef) {
+          var ecl = clampToStage(e.x, e.y, e.r * 0.4); e.x = ecl.x; e.y = ecl.y;
+          if (G.stageDef.terrain === 'factory') pushOutObstacles(e);
+        }
         /* 近くの敵同士を軽く押し分け */
         var gx = Math.floor(e.x / cell), gy = Math.floor(e.y / cell);
         var cellArr = grid[gx + ',' + gy];
@@ -2126,6 +2785,7 @@
         }
         if (pr.kind === 'axe') { pr.vy += 640 * dt; pr.spin += dt * 9; }
         pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+        damageLightsAt(pr.x, pr.y, pr.kind === 'slash' ? Math.max(pr.wdt, pr.hgt) / 2 : pr.r + 4, pr.dmg, pr.id);
         if (pr.trail) { pr.trail.push({ x: pr.x, y: pr.y }); if (pr.trail.length > 6) pr.trail.shift(); }
         var consumed = false;
         for (j = 0; j < G.enemies.length; j++) {
@@ -2205,14 +2865,60 @@
           }
         }
       }
+      /* ピックアップ（光源ドロップ） */
+      if (state === 'playing') {
+        for (i = G.pickups.length - 1; i >= 0; i--) {
+          var pk = G.pickups[i];
+          var pkx = p.x - pk.x, pky = p.y - pk.y, pr2 = p.r + 19;
+          if (pkx * pkx + pky * pky < pr2 * pr2) {
+            G.pickups.splice(i, 1);
+            applyPickup(pk.kind, pk.x, pk.y);
+          }
+        }
+        /* ステージ配置パッシブ */
+        for (i = 0; i < G.stageItems.length; i++) {
+          var sit = G.stageItems[i];
+          if (sit.taken) continue;
+          var six = p.x - sit.x, siy = p.y - sit.y, sr2 = p.r + 21;
+          if (six * six + siy * siy < sr2 * sr2) takeStageItem(sit);
+        }
+      }
+      /* 棺ギミック：近づくと守り手が出現し、全滅させると開く */
+      if (G.coffin && state === 'playing') {
+        var cf = G.coffin;
+        var fdx = p.x - cf.x, fdy = p.y - cf.y, fd2 = fdx * fdx + fdy * fdy;
+        if (cf.state === 'closed' && fd2 < 250 * 250) {
+          cf.state = 'guarded';
+          var gn = G.stageDef.guardN;
+          for (var gi2 = 0; gi2 < gn; gi2++) {
+            var ga = (gi2 / gn) * Math.PI * 2;
+            var ge = addEnemy(G.stageDef.guardType, cf.x + Math.cos(ga) * 130, cf.y + Math.sin(ga) * 130, { hpMul: 2.6, dmgMul: 1.2, spMul: 1.05 });
+            if (ge) ge.guard = true;
+          }
+          banner('棺を守る者たち！', true);
+          sfx('boss');
+          G.shake = Math.min(11, G.shake + 4);
+        } else if (cf.state === 'guarded') {
+          var anyGuard = false;
+          for (var gi3 = 0; gi3 < G.enemies.length; gi3++) {
+            if (G.enemies[gi3].guard && !G.enemies[gi3].dead) { anyGuard = true; break; }
+          }
+          if (!anyGuard) openCoffin();
+        }
+      }
       updateFx(dt);
       G.cam.x = p.x - W / 2; G.cam.y = p.y - H / 2;
 
       if (!G.cleared && state === 'playing' && G.time >= GOAL_TIME) {
-        G.cleared = true; META.cleared30 = true; scheduleSave();
+        G.cleared = true; META.cleared30 = true;
+        META.stageCleared[G.stageId] = true;
+        var clearBonus = Math.round(500 * p.stats.greedMul);
+        addCoins(500);
+        scheduleSave();
         document.getElementById('clear-kills').textContent = fmtN(G.kills);
         document.getElementById('clear-lv').textContent = p.lv;
         document.getElementById('clear-coins').textContent = fmtN(G.coinsRun);
+        document.getElementById('clear-bonus').textContent = '『' + G.stageDef.name + '』制覇ボーナス ＋' + fmtN(clearBonus) + ' G';
         show('clearov'); state = 'clear'; sfx('clear');
       }
       updateHud();
@@ -2337,6 +3043,28 @@
       else if (c.kind === 'coins') addCoins(25);
     }
 
+    /* ================= 棺 ================= */
+    function openCoffin() {
+      var cf = G.coffin;
+      if (!cf || cf.state === 'open') return;
+      cf.state = 'open';
+      burst(cf.x, cf.y, '#ffd94a', 32, 210);
+      burst(cf.x, cf.y, '#ffffff', 12, 150);
+      G.rings.push({ x: cf.x, y: cf.y, r: 12, life: 0.7, max: 0.7 });
+      var cid = COFFIN_CHARS[G.stageId];
+      if (cid && !META.coffin[cid]) {
+        META.coffin[cid] = true;
+        META.fresh[cid] = true;
+        G.coffinChar = charById(cid);
+        banner(G.coffinChar.name + ' の棺が開いた！', false);
+        sfx('unlock');
+        saveNow();
+      } else {
+        banner('棺が開いた', false);
+        sfx('chest');
+      }
+    }
+
     /* ================= 宝箱・進化 ================= */
     function evoCandidate() {
       for (var i = 0; i < WKEYS.length; i++) {
@@ -2440,7 +3168,10 @@
       xpfill.classList.toggle('glow', G.xpGlow > 0);
       lvbadge.textContent = 'Lv ' + p.lv;
       timetext.textContent = fmtTime(G.time);
-      goaltext.textContent = G.cleared ? '死神が迫っている…' : '目標 30:00 生存';
+      var goalBase = G.cleared ? '死神が迫っている…' : (G.stageDef ? G.stageDef.name + ' ／ 30:00 生存' : '目標 30:00 生存');
+      if (G.freezeT > 0) goalBase += ' ／ 凍結 ' + Math.ceil(G.freezeT) + '秒';
+      if (G.flameT > 0) goalBase += ' ／ 火吹き ' + Math.ceil(G.flameT) + '秒';
+      goaltext.textContent = goalBase;
       killtext.textContent = '撃破 ' + fmtN(G.kills);
       cointext.textContent = '◆ ' + fmtN(G.coinsRun) + ' G';
       hurtEl.style.opacity = G.hurtFlash > 0 ? (G.hurtFlash * 0.9) : 0;
@@ -2455,20 +3186,20 @@
 
     /* ================= 開始・終了 ================= */
     var darkEl = document.getElementById('darkfade');
-    function startGame(charId) {
+    function startGame(charId, stageId) {
       initAudio();
-      G = newGame(charId);
+      G = newGame(charId, stageId || (G && G.stageDef ? G.stageDef.id : 'forest'));
       computeStats();
       var p = G.player;
       p.hp = p.maxHp;
       p.revivals = p.stats.revival;
       darkEl.style.opacity = '0'; flashEl.style.opacity = '0';
-      ['title', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'charsel', 'shop'].forEach(hide);
+      ['title', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'charsel', 'stagesel', 'shop'].forEach(hide);
       hudEl.classList.add('on');
       state = 'playing';
       G.cam.x = p.x - W / 2; G.cam.y = p.y - H / 2;
       refreshInv(); updateHud();
-      banner('夜が始まる', false);
+      banner(G.stageDef.name, false);
     }
     function startDeath() {
       if (state !== 'playing') return;
@@ -2487,6 +3218,16 @@
       if (G.time > META.bestTime) META.bestTime = Math.floor(G.time);
       if (G.kills > META.bestKills) META.bestKills = G.kills;
       if (G.player.lv > META.bestLevel) META.bestLevel = G.player.lv;
+      /* ステージ記録：この戦場での最高到達レベルと、次ステージの解禁判定 */
+      var prevStageBest = META.stageBestLevel[G.stageId] || 0;
+      if (G.player.lv > prevStageBest) META.stageBestLevel[G.stageId] = G.player.lv;
+      var stageUnlockLine = '';
+      var nextStage = null;
+      for (var si = 0; si < STAGES.length; si++) if (STAGES[si].unlockFrom === G.stageId) nextStage = STAGES[si];
+      if (nextStage && prevStageBest < nextStage.unlockLv && G.player.lv >= nextStage.unlockLv) {
+        stageUnlockLine = '<b>' + nextStage.name + '</b>（新しい戦場が解禁されました）';
+      }
+      if (G.cleared) META.stageCleared[G.stageId] = true;
       var newly = checkUnlocks();
       saveNow();
       hudEl.classList.remove('on');
@@ -2498,11 +3239,16 @@
       document.getElementById('over-coins').textContent = fmtN(G.coinsRun);
       document.getElementById('over-clear').style.display = G.cleared ? 'block' : 'none';
       var note = document.getElementById('unlocknotes');
-      if (newly.length) {
+      var noteLines = [];
+      if (G.coffinChar) noteLines.push('<b>' + G.coffinChar.name + '</b>（『' + G.stageDef.name + '』の棺を開けて解禁）');
+      newly.forEach(function (c) {
+        if (G.coffinChar && c.id === G.coffinChar.id) return;
+        noteLines.push('<b>' + c.name + '</b>（新しい戦士が解禁されました）');
+      });
+      if (stageUnlockLine) noteLines.push(stageUnlockLine);
+      if (noteLines.length) {
         note.style.display = 'block';
-        note.innerHTML = '✦ 新しい戦士が解禁されました ✦<br />' + newly.map(function (c) {
-          return '<b>' + c.name + '</b>（◆ ' + fmtN(charPrice(c)) + ' G で購入可能）';
-        }).join('<br />');
+        note.innerHTML = '✦ 解禁 ✦<br />' + noteLines.join('<br />') + (newly.length ? '<br />解禁された戦士は ◆ コインで購入できます' : '');
         sfx('unlock');
       } else note.style.display = 'none';
       state = 'over';
@@ -2510,7 +3256,7 @@
     }
     function gameOver() { finishRun(); }
 
-    document.getElementById('retrybtn').addEventListener('click', function () { startGame(G.charDef.id); });
+    document.getElementById('retrybtn').addEventListener('click', function () { startGame(G.charDef.id, G.stageId); });
     document.getElementById('over-charsel').addEventListener('click', function () { hide('overov'); openCharsel(); });
     document.getElementById('over-title-btn').addEventListener('click', function () { goTitle(); });
     document.getElementById('continuebtn').addEventListener('click', function () {
@@ -2525,7 +3271,7 @@
       show('pauseov');
     });
     document.getElementById('resumebtn').addEventListener('click', function () { hide('pauseov'); if (state === 'paused') state = 'playing'; });
-    document.getElementById('pause-restart').addEventListener('click', function () { startGame(G.charDef.id); });
+    document.getElementById('pause-restart').addEventListener('click', function () { startGame(G.charDef.id, G.stageId); });
     document.getElementById('pause-quit').addEventListener('click', function () { hide('pauseov'); finishRun(); });
     var mutebtn = document.getElementById('mutebtn');
     function syncMute() {
@@ -2547,7 +3293,7 @@
         ['移動速度', pct(s.speedMul)], ['範囲', pct(s.areaMul)], ['武器間隔', pct(s.cdMul)],
         ['弾速', pct(s.pspeedMul)], ['吸引範囲', Math.round(s.magnet)], ['経験値', pct(s.growthMul)],
         ['回復', s.regen.toFixed(2) + ' /秒'], ['弾数', '+' + s.amount], ['クリティカル', Math.round(s.critC * 100) + '%'],
-        ['復活', '残り ' + p.revivals + ' 回']
+        ['幸運', Math.round(s.luck * 100) + '%'], ['復活', '残り ' + p.revivals + ' 回']
       ];
       var html = rows.map(function (r) { return '<div class="pr"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('');
       var wlist = WKEYS.filter(function (k) { return G.weapons[k]; }).map(function (k) {
@@ -2567,59 +3313,459 @@
     /* ================= 描画 ================= */
     function drawBackground() {
       var cam = G.cam;
+      var st = G.stageDef || STAGES[0];
       var ox = -(((cam.x % 192) + 192) % 192), oy = -(((cam.y % 192) + 192) % 192);
       ctx.save();
       ctx.translate(ox, oy);
-      ctx.fillStyle = groundPattern;
+      ctx.fillStyle = GPATS[st.decor] || groundPattern;
       ctx.fillRect(0, 0, W + 192, H + 192);
       ctx.restore();
-      /* 装飾（墓・枯れ木・松明） */
-      var cell = 300;
+      var t = performance.now() / 1000;
+      if (st.decor === 'forest') drawDecorForest(cam, t);
+      else if (st.decor === 'library') drawDecorLibrary(cam, t);
+      else if (st.decor === 'factory') drawDecorFactory(cam, t);
+      else if (st.decor === 'tower') drawDecorTower(cam, t);
+      else if (st.decor === 'cathedral') drawDecorCathedral(cam, t);
+      drawWalls(st, cam, t);
+    }
+    function decorCells(cam, cell, fn) {
       var x0 = Math.floor(cam.x / cell) - 1, x1 = Math.floor((cam.x + W) / cell) + 1;
       var y0 = Math.floor(cam.y / cell) - 1, y1 = Math.floor((cam.y + H) / cell) + 1;
-      var t = performance.now() / 1000;
-      for (var cx = x0; cx <= x1; cx++) {
-        for (var cy = y0; cy <= y1; cy++) {
-          var r = hash2(cx * 3 + 11, cy * 7 + 3);
-          var wx = cx * cell + hash2(cx, cy) * 190 + 40 - cam.x;
-          var wy = cy * cell + hash2(cy, cx * 5) * 190 + 40 - cam.y;
-          if (r < 0.10) {
-            /* 墓石 */
-            ctx.fillStyle = 'rgba(0,0,0,0.35)';
-            ctx.beginPath(); ctx.ellipse(wx, wy + 16, 14, 4.5, 0, 0, 6.283); ctx.fill();
-            ctx.fillStyle = '#4a465e';
-            ctx.beginPath();
-            ctx.moveTo(wx - 10, wy + 16); ctx.lineTo(wx - 10, wy - 6);
-            ctx.arc(wx, wy - 6, 10, Math.PI, 0);
-            ctx.lineTo(wx + 10, wy + 16); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#5d5872';
-            ctx.fillRect(wx - 1.5, wy - 10, 3, 12); ctx.fillRect(wx - 5, wy - 5, 10, 3);
-          } else if (r < 0.17) {
-            /* 枯れ木 */
-            ctx.strokeStyle = '#241c30'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(wx, wy + 18); ctx.lineTo(wx + 2, wy - 14);
-            ctx.moveTo(wx + 2, wy - 6); ctx.lineTo(wx - 12, wy - 18);
-            ctx.moveTo(wx + 2, wy - 10); ctx.lineTo(wx + 14, wy - 22);
-            ctx.stroke();
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(wx - 12, wy - 18); ctx.lineTo(wx - 18, wy - 24);
-            ctx.moveTo(wx + 14, wy - 22); ctx.lineTo(wx + 20, wy - 26);
-            ctx.stroke();
-          } else if (r < 0.215) {
-            /* 松明 */
-            var fl = 0.75 + 0.25 * Math.sin(t * 11 + cx * 3 + cy);
-            var tg = ctx.createRadialGradient(wx, wy - 16, 2, wx, wy - 16, 44 * fl);
-            tg.addColorStop(0, 'rgba(255,170,60,0.30)'); tg.addColorStop(1, 'rgba(255,170,60,0)');
-            ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(wx, wy - 16, 44 * fl, 0, 6.283); ctx.fill();
-            ctx.fillStyle = '#3a2c1c'; ctx.fillRect(wx - 2, wy - 12, 4, 26);
-            ctx.fillStyle = '#ffb35c';
-            ctx.beginPath(); ctx.ellipse(wx, wy - 17, 4.5, 7 * fl, 0, 0, 6.283); ctx.fill();
-            ctx.fillStyle = '#fff0b0';
-            ctx.beginPath(); ctx.ellipse(wx, wy - 15, 2, 3.5 * fl, 0, 0, 6.283); ctx.fill();
-          }
+      for (var cx = x0; cx <= x1; cx++) for (var cy = y0; cy <= y1; cy++) fn(cx, cy);
+    }
+    function drawTorchAt(wx, wy, t, seed) {
+      var fl = 0.75 + 0.25 * Math.sin(t * 11 + seed);
+      var tg = ctx.createRadialGradient(wx, wy - 16, 2, wx, wy - 16, 44 * fl);
+      tg.addColorStop(0, 'rgba(255,170,60,0.30)'); tg.addColorStop(1, 'rgba(255,170,60,0)');
+      ctx.fillStyle = tg; ctx.beginPath(); ctx.arc(wx, wy - 16, 44 * fl, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#3a2c1c'; ctx.fillRect(wx - 2, wy - 12, 4, 26);
+      ctx.fillStyle = '#ffb35c';
+      ctx.beginPath(); ctx.ellipse(wx, wy - 17, 4.5, 7 * fl, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff0b0';
+      ctx.beginPath(); ctx.ellipse(wx, wy - 15, 2, 3.5 * fl, 0, 0, 6.283); ctx.fill();
+    }
+    /* 森の装飾（墓・枯れ木・松明） */
+    function drawDecorForest(cam, t) {
+      var cell = 300;
+      decorCells(cam, cell, function (cx, cy) {
+        var r = hash2(cx * 3 + 11, cy * 7 + 3);
+        var wx = cx * cell + hash2(cx, cy) * 190 + 40 - cam.x;
+        var wy = cy * cell + hash2(cy, cx * 5) * 190 + 40 - cam.y;
+        if (r < 0.10) {
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath(); ctx.ellipse(wx, wy + 16, 14, 4.5, 0, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#4a465e';
+          ctx.beginPath();
+          ctx.moveTo(wx - 10, wy + 16); ctx.lineTo(wx - 10, wy - 6);
+          ctx.arc(wx, wy - 6, 10, Math.PI, 0);
+          ctx.lineTo(wx + 10, wy + 16); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#5d5872';
+          ctx.fillRect(wx - 1.5, wy - 10, 3, 12); ctx.fillRect(wx - 5, wy - 5, 10, 3);
+        } else if (r < 0.17) {
+          ctx.strokeStyle = '#1c2413'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(wx, wy + 18); ctx.lineTo(wx + 2, wy - 14);
+          ctx.moveTo(wx + 2, wy - 6); ctx.lineTo(wx - 12, wy - 18);
+          ctx.moveTo(wx + 2, wy - 10); ctx.lineTo(wx + 14, wy - 22);
+          ctx.stroke();
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(wx - 12, wy - 18); ctx.lineTo(wx - 18, wy - 24);
+          ctx.moveTo(wx + 14, wy - 22); ctx.lineTo(wx + 20, wy - 26);
+          ctx.stroke();
+        } else if (r < 0.215) {
+          drawTorchAt(wx, wy, t, cx * 3 + cy);
         }
+      });
+    }
+    /* 書庫の装飾（中央の絨毯・燭台・机） */
+    function drawDecorLibrary(cam, t) {
+      var top = -46 - cam.y, bot = 46 - cam.y;
+      if (bot > 0 && top < H) {
+        ctx.fillStyle = 'rgba(122,32,44,0.20)';
+        ctx.fillRect(0, Math.max(0, top), W, Math.min(H, bot) - Math.max(0, top));
+        ctx.fillStyle = 'rgba(232,194,104,0.35)';
+        if (top >= 0) ctx.fillRect(0, top, W, 2);
+        if (bot <= H) ctx.fillRect(0, bot - 2, W, 2);
+      }
+      var cell = 340;
+      decorCells(cam, cell, function (cx, cy) {
+        var r = hash2(cx * 3 + 11, cy * 7 + 3);
+        var wx = cx * cell + hash2(cx, cy) * 200 + 50 - cam.x;
+        var wy = clamp(cy * cell + hash2(cy, cx * 5) * 200 + 50, -CORR_H + 52, CORR_H - 52) - cam.y;
+        if (r < 0.16) {
+          /* 机 */
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.beginPath(); ctx.ellipse(wx, wy + 12, 30, 6, 0, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#4a2f16'; ctx.fillRect(wx - 30, wy - 8, 60, 16);
+          ctx.fillStyle = '#5d3c1e'; ctx.fillRect(wx - 30, wy - 8, 60, 4);
+          ctx.fillStyle = '#c9d2e0'; ctx.fillRect(wx - 8, wy - 6, 14, 9);
+          ctx.fillStyle = '#7a2030'; ctx.fillRect(wx + 10, wy - 5, 10, 8);
+        } else if (r < 0.30) {
+          drawTorchAt(wx, wy, t, cx * 5 + cy * 2);
+        }
+      });
+    }
+    /* 工廠の装飾（障害物そのもの＋油染み） */
+    function drawDecorFactory(cam, t) {
+      void t;
+      var cell = 460;
+      var x0 = Math.floor(cam.x / cell) - 1, x1 = Math.floor((cam.x + W) / cell) + 1;
+      var y0 = Math.floor(cam.y / cell) - 1, y1 = Math.floor((cam.y + H) / cell) + 1;
+      for (var cx = x0; cx <= x1; cx++) for (var cy = y0; cy <= y1; cy++) {
+        var o = factoryObstacle(cx, cy);
+        if (!o) {
+          if (hash2(cx * 13, cy * 17) > 0.72) {
+            var sx = cx * cell + hash2(cx, cy) * 300 + 60 - cam.x;
+            var sy = cy * cell + hash2(cy, cx) * 300 + 60 - cam.y;
+            ctx.fillStyle = 'rgba(6,6,8,0.5)';
+            ctx.beginPath(); ctx.ellipse(sx, sy, 26, 13, hash2(cx, cy * 3) * 3, 0, 6.283); ctx.fill();
+          }
+          continue;
+        }
+        var wx = o.x - cam.x, wy = o.y - cam.y;
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath(); ctx.ellipse(wx, wy + o.r * 0.8, o.r * 1.05, o.r * 0.32, 0, 0, 6.283); ctx.fill();
+        if (o.kind === 'crate') {
+          ctx.fillStyle = '#5d4226'; ctx.fillRect(wx - o.r, wy - o.r, o.r * 2, o.r * 2);
+          ctx.fillStyle = '#6f4f2c'; ctx.fillRect(wx - o.r, wy - o.r, o.r * 2, 6);
+          ctx.strokeStyle = '#3d2a14'; ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(wx - o.r + 4, wy - o.r + 4); ctx.lineTo(wx + o.r - 4, wy + o.r - 4);
+          ctx.moveTo(wx + o.r - 4, wy - o.r + 4); ctx.lineTo(wx - o.r + 4, wy + o.r - 4);
+          ctx.stroke();
+          ctx.strokeStyle = '#3d2a14'; ctx.lineWidth = 3; ctx.strokeRect(wx - o.r + 2, wy - o.r + 2, o.r * 2 - 4, o.r * 2 - 4);
+        } else {
+          ctx.fillStyle = '#3c4149'; ctx.fillRect(wx - o.r, wy - o.r * 0.8, o.r * 2, o.r * 1.6);
+          ctx.fillStyle = '#4a505a'; ctx.fillRect(wx - o.r, wy - o.r * 0.8, o.r * 2, 7);
+          ctx.fillStyle = '#23262c'; ctx.fillRect(wx - o.r * 0.55, wy - o.r * 0.35, o.r * 1.1, o.r * 0.6);
+          ctx.fillStyle = '#d08a4e'; ctx.beginPath(); ctx.arc(wx, wy, 5, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = '#2c2f36'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(wx + o.r * 0.4, wy - o.r * 0.8); ctx.lineTo(wx + o.r * 0.4, wy - o.r * 1.35); ctx.stroke();
+        }
+      }
+    }
+    /* 塔の装飾（壁際の燭台は drawWalls 側、ここは床の紋様） */
+    function drawDecorTower(cam, t) {
+      void t;
+      var cell = 380;
+      decorCells(cam, cell, function (cx, cy) {
+        var r = hash2(cx * 3 + 11, cy * 7 + 3);
+        if (r > 0.3) return;
+        var wx = cx * cell + hash2(cx, cy) * 220 + 50 - cam.x;
+        var wy = cy * cell + hash2(cy, cx * 5) * 220 + 50 - cam.y;
+        ctx.strokeStyle = 'rgba(140,160,220,0.13)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(wx, wy, 16, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.arc(wx, wy, 9, 0, 6.283); ctx.stroke();
+        ctx.fillStyle = 'rgba(140,160,220,0.13)';
+        ctx.beginPath(); ctx.arc(wx, wy, 2.5, 0, 6.283); ctx.fill();
+      });
+    }
+    /* 大聖堂の装飾（長椅子・燭台・差し込む光） */
+    function drawDecorCathedral(cam, t) {
+      var cell = 360;
+      decorCells(cam, cell, function (cx, cy) {
+        var r = hash2(cx * 3 + 11, cy * 7 + 3);
+        var wx = cx * cell + hash2(cx, cy) * 210 + 50 - cam.x;
+        var wy = cy * cell + hash2(cy, cx * 5) * 210 + 50 - cam.y;
+        if (r < 0.15) {
+          /* 長椅子 */
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.beginPath(); ctx.ellipse(wx, wy + 13, 36, 6, 0, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#4a2f42'; ctx.fillRect(wx - 36, wy - 6, 72, 15);
+          ctx.fillStyle = '#5d3a52'; ctx.fillRect(wx - 36, wy - 12, 72, 7);
+          ctx.fillStyle = '#3a2434'; ctx.fillRect(wx - 36, wy + 9, 6, 8); ctx.fillRect(wx + 30, wy + 9, 6, 8);
+        } else if (r < 0.27) {
+          drawTorchAt(wx, wy, t, cx * 3 + cy * 7);
+        } else if (r < 0.36) {
+          var lg = ctx.createRadialGradient(wx, wy, 4, wx, wy, 74);
+          lg.addColorStop(0, 'rgba(255,226,150,0.10)'); lg.addColorStop(1, 'rgba(255,226,150,0)');
+          ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(wx, wy, 74, 40, 0.5, 0, 6.283); ctx.fill();
+        }
+      });
+    }
+    /* 壁（回廊の書架・塔の石壁・ホールの外周） */
+    function drawWalls(st, cam, t) {
+      if (st.terrain === 'hcorr') {
+        drawShelfWall(cam, -100000, -CORR_H - cam.y);
+        drawShelfWall(cam, CORR_H - cam.y, 100000);
+      } else if (st.terrain === 'vcorr') {
+        drawStoneWallV(cam, -100000, -CORR_H - cam.x, t);
+        drawStoneWallV(cam, CORR_H - cam.x, 100000, t);
+      } else if (st.terrain === 'hall') {
+        var x0 = -HALL_X - cam.x, x1 = HALL_X - cam.x, y0 = -HALL_Y - cam.y, y1 = HALL_Y - cam.y;
+        ctx.fillStyle = '#0c0916';
+        if (y0 > 0) ctx.fillRect(0, 0, W, y0);
+        if (y1 < H) ctx.fillRect(0, y1, W, H - y1);
+        if (x0 > 0) ctx.fillRect(0, Math.max(0, y0), x0, Math.min(H, y1) - Math.max(0, y0));
+        if (x1 < W) ctx.fillRect(x1, Math.max(0, y0), W - x1, Math.min(H, y1) - Math.max(0, y0));
+        ctx.strokeStyle = 'rgba(232,194,104,0.55)'; ctx.lineWidth = 3;
+        ctx.strokeRect(x0, y0, HALL_X * 2, HALL_Y * 2);
+        ctx.strokeStyle = 'rgba(180,138,224,0.25)'; ctx.lineWidth = 9;
+        ctx.strokeRect(x0 - 7, y0 - 7, HALL_X * 2 + 14, HALL_Y * 2 + 14);
+      }
+    }
+    function drawShelfWall(cam, yTop, yBot) {
+      var y0 = Math.max(0, yTop), y1 = Math.min(H, yBot);
+      if (y1 <= y0) return;
+      ctx.fillStyle = '#1e1106';
+      ctx.fillRect(0, y0, W, y1 - y0);
+      var rowH = 46;
+      var oy = ((cam.y % rowH) + rowH) % rowH;
+      var palette = ['#6e352a', '#2c4468', '#3a5c34', '#7d6124', '#52355f', '#84644a', '#274a56'];
+      for (var sy = y0 - oy - rowH; sy < y1; sy += rowH) {
+        var rowIdx = Math.round((sy + cam.y) / rowH);
+        ctx.fillStyle = '#33200d';
+        ctx.fillRect(0, sy + rowH - 5, W, 5);
+        var ox = ((cam.x % 15) + 15) % 15;
+        for (var sx = -ox - 15; sx < W + 15; sx += 15) {
+          var colIdx = Math.round((sx + cam.x) / 15);
+          var h = hash2(colIdx * 3, rowIdx * 7);
+          if (h < 0.12) continue;
+          ctx.fillStyle = palette[Math.floor(h * 41) % palette.length];
+          var bh = rowH - 12 - Math.floor(h * 5);
+          ctx.fillRect(sx + 1.5, sy + (rowH - 5 - bh), 11, bh);
+          ctx.fillStyle = 'rgba(255,235,190,0.20)';
+          ctx.fillRect(sx + 1.5, sy + (rowH - 5 - bh), 11, 2);
+        }
+      }
+      /* 回廊との境目 */
+      ctx.fillStyle = '#8a6c24';
+      if (yBot > 0 && yBot <= H) ctx.fillRect(0, yBot - 3, W, 3);
+      if (yTop >= 0 && yTop < H) ctx.fillRect(0, yTop, W, 3);
+    }
+    function drawStoneWallV(cam, xLeft, xRight, t) {
+      var x0 = Math.max(0, xLeft), x1 = Math.min(W, xRight);
+      if (x1 <= x0) return;
+      ctx.fillStyle = '#100e1a';
+      ctx.fillRect(x0, 0, x1 - x0, H);
+      var rowH = 64;
+      var oy = ((cam.y % rowH) + rowH) % rowH;
+      for (var sy = -oy - rowH; sy < H + rowH; sy += rowH) {
+        var rowIdx = Math.round((sy + cam.y) / rowH);
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(x0, sy + rowH - 3, x1 - x0, 3);
+        ctx.fillStyle = 'rgba(150,170,230,0.07)';
+        ctx.fillRect(x0, sy, x1 - x0, 3);
+        if (rowIdx % 3 === 0) {
+          /* 柱の張り出しと燭台 */
+          var px = xLeft < -9999 ? x1 - 14 : x0 + 14;
+          void px;
+          var cxp = xLeft < -9999 ? x1 - 12 : x0 + 12;
+          ctx.fillStyle = '#1d1a2e';
+          ctx.fillRect(xLeft < -9999 ? x1 - 22 : x0, sy + 6, 22, rowH - 12);
+          drawTorchAt(cxp, sy + rowH / 2 - 6, t, rowIdx * 3);
+        }
+      }
+      ctx.fillStyle = '#5d5872';
+      if (xRight > 0 && xRight <= W) ctx.fillRect(xRight - 3, 0, 3, H);
+      if (xLeft >= 0 && xLeft < W) ctx.fillRect(xLeft, 0, 3, H);
+    }
+    /* ================= 光源・ピックアップ・配置パッシブの描画 ================= */
+    function drawLights(t) {
+      var cam = G.cam, kind = lightKind();
+      for (var i = 0; i < G.lights.length; i++) {
+        var L = G.lights[i]; if (L.dead) continue;
+        var x = L.x - cam.x, y = L.y - cam.y;
+        if (x < -70 || x > W + 70 || y < -80 || y > H + 70) continue;
+        var fl = 0.78 + 0.22 * Math.sin(t * 11 + L.seed * 7);
+        var dmgA = clamp(1 - L.hp / L.maxHp, 0, 1) * 0.4;
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath(); ctx.ellipse(x, y + 14, 15, 4.5, 0, 0, 6.283); ctx.fill();
+        var gg = ctx.createRadialGradient(x, y - 18, 2, x, y - 18, 52 * fl);
+        gg.addColorStop(0, 'rgba(255,176,66,0.34)'); gg.addColorStop(1, 'rgba(255,176,66,0)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y - 18, 52 * fl, 0, 6.283); ctx.fill();
+        if (kind === 'torch') {
+          /* 松明：石台＋柄＋鉄籠の炎 */
+          ctx.fillStyle = '#4a465e'; ctx.fillRect(x - 9, y + 8, 18, 7);
+          ctx.fillStyle = '#5d4a2e'; ctx.fillRect(x - 2.5, y - 12, 5, 22);
+          ctx.strokeStyle = '#2c2c34'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(x - 7, y - 12); ctx.lineTo(x + 7, y - 12); ctx.moveTo(x - 6, y - 22); ctx.lineTo(x + 6, y - 22); ctx.stroke();
+          ctx.fillStyle = '#ffb35c';
+          ctx.beginPath(); ctx.ellipse(x, y - 19, 5.5, 8.5 * fl, 0, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#fff0b0';
+          ctx.beginPath(); ctx.ellipse(x, y - 17, 2.4, 4.2 * fl, 0, 0, 6.283); ctx.fill();
+        } else if (kind === 'lamp') {
+          /* 工場ランプ：鉄柱＋吊りランプ */
+          ctx.fillStyle = '#2c2f36'; ctx.fillRect(x - 2.5, y - 26, 5, 40);
+          ctx.fillStyle = '#3c4149'; ctx.fillRect(x - 10, y + 10, 20, 5);
+          ctx.fillStyle = '#23262c'; ctx.fillRect(x - 9, y - 34, 18, 6);
+          ctx.fillStyle = '#ffd98a'; ctx.fillRect(x - 6, y - 28, 12, 9);
+          ctx.strokeStyle = '#14161a'; ctx.lineWidth = 1.6; ctx.strokeRect(x - 6, y - 28, 12, 9);
+          ctx.fillStyle = 'rgba(255,240,190,' + (0.5 + 0.3 * fl) + ')'; ctx.fillRect(x - 2, y - 26, 4, 5);
+        } else {
+          /* 燭台：真鍮の台＋3本の蝋燭 */
+          ctx.fillStyle = '#8a6c24'; ctx.fillRect(x - 8, y + 10, 16, 4);
+          ctx.fillStyle = '#a8842f'; ctx.fillRect(x - 1.8, y - 8, 3.6, 19);
+          ctx.fillRect(x - 10, y - 4, 20, 3);
+          ctx.fillStyle = '#e8e2d2';
+          ctx.fillRect(x - 11.5, y - 13, 3, 9); ctx.fillRect(x - 1.5, y - 17, 3, 13); ctx.fillRect(x + 8.5, y - 13, 3, 9);
+          ctx.fillStyle = '#ffb35c';
+          ctx.beginPath(); ctx.ellipse(x - 10, y - 15.5, 2.2, 3.6 * fl, 0, 0, 6.283); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x, y - 19.5, 2.4, 4 * fl, 0, 0, 6.283); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + 10, y - 15.5, 2.2, 3.6 * fl, 0, 0, 6.283); ctx.fill();
+        }
+        if (dmgA > 0) { ctx.fillStyle = 'rgba(10,6,4,' + dmgA + ')'; ctx.beginPath(); ctx.arc(x, y - 8, 17, 0, 6.283); ctx.fill(); }
+        if (L.flash > 0) {
+          ctx.fillStyle = 'rgba(255,255,255,' + clamp(L.flash / 0.09, 0, 1) * 0.55 + ')';
+          ctx.beginPath(); ctx.arc(x, y - 8, 17, 0, 6.283); ctx.fill();
+        }
+      }
+    }
+    function drawPickups(t) {
+      var cam = G.cam;
+      for (var i = 0; i < G.pickups.length; i++) {
+        var pk = G.pickups[i], def = PICKUP_DEFS[pk.kind];
+        var x = pk.x - cam.x, y = pk.y - cam.y + Math.sin(t * 3.2 + pk.seed) * 2;
+        if (x < -34 || x > W + 34 || y < -34 || y > H + 34) continue;
+        var pulse = 0.5 + 0.5 * Math.sin(t * 4.4 + pk.seed * 5);
+        var gg = ctx.createRadialGradient(x, y, 2, x, y, 26 + pulse * 6);
+        gg.addColorStop(0, 'rgba(255,255,255,0.20)'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y, 26 + pulse * 6, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath(); ctx.ellipse(x, y + 13, 11, 3.6, 0, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 13.5, 0, 6.283);
+        ctx.fillStyle = def.color; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(10,6,20,0.85)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+        ctx.fillStyle = '#17102a';
+        ctx.font = '800 13px "Hiragino Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(def.glyph, x, y + 4.5);
+      }
+    }
+    function drawStageItems(t) {
+      var cam = G.cam;
+      for (var i = 0; i < G.stageItems.length; i++) {
+        var it = G.stageItems[i]; if (it.taken) continue;
+        var info = PASSIVES[it.key];
+        var x = it.x - cam.x, y = it.y - cam.y;
+        if (x < -60 || x > W + 60 || y < -60 || y > H + 60) {
+          /* 画面外マーカー：配置パッシブの方向を示す */
+          var mx = clamp(x, 34, W - 34), my = clamp(y, 92, H - 40);
+          var pulse = 0.6 + 0.4 * Math.sin(t * 4 + it.seed);
+          ctx.save();
+          ctx.globalAlpha = 0.5 + 0.35 * pulse;
+          ctx.fillStyle = info.color;
+          ctx.beginPath();
+          ctx.moveTo(mx, my - 11); ctx.lineTo(mx + 9, my); ctx.lineTo(mx, my + 11); ctx.lineTo(mx - 9, my);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0b0817';
+          ctx.font = '800 10px "Hiragino Sans", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(info.glyph, mx, my + 3.5);
+          ctx.restore();
+          continue;
+        }
+        var bob = Math.sin(t * 2.6 + it.seed) * 2.2;
+        var yy = y + bob;
+        var pulse2 = 0.5 + 0.5 * Math.sin(t * 3.4 + it.seed * 5);
+        var gg = ctx.createRadialGradient(x, yy, 2, x, yy, 40 + pulse2 * 8);
+        gg.addColorStop(0, 'rgba(255,217,74,0.30)'); gg.addColorStop(1, 'rgba(255,217,74,0)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, yy, 40 + pulse2 * 8, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath(); ctx.ellipse(x, y + 16, 14, 4.5, 0, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,217,74,' + (0.55 + 0.35 * pulse2) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, yy, 19, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, yy, 16.5, 0, 6.283);
+        ctx.fillStyle = info.color; ctx.fill();
+        ctx.fillStyle = '#17102a';
+        ctx.font = '800 16px "Hiragino Sans", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(info.glyph, x, yy + 5.5);
+        ctx.font = '700 10.5px "Hiragino Sans", sans-serif';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,10,0.75)';
+        ctx.strokeText(info.name, x, yy + 33);
+        ctx.fillStyle = '#ffe9a8';
+        ctx.fillText(info.name, x, yy + 33);
+      }
+    }
+    function drawFlameCone(t) {
+      if (G.flameT <= 0) return;
+      var cam = G.cam, p = G.player;
+      var x = p.x - cam.x, y = p.y - cam.y;
+      var range = 215 * p.stats.areaMul;
+      ctx.save();
+      ctx.translate(x + p.face * 14, y - 4);
+      ctx.scale(p.face, 1);
+      var flick = 0.85 + 0.15 * Math.sin(t * 23);
+      var gr = ctx.createLinearGradient(0, 0, range, 0);
+      gr.addColorStop(0, 'rgba(255,170,60,' + 0.34 * flick + ')');
+      gr.addColorStop(0.6, 'rgba(255,110,40,' + 0.20 * flick + ')');
+      gr.addColorStop(1, 'rgba(255,80,30,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(range, -range * 0.52 * flick);
+      ctx.lineTo(range, range * 0.52 * flick);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function drawCoffin(t) {
+      var cam = G.cam, cf = G.coffin;
+      var x = cf.x - cam.x, y = cf.y - cam.y;
+      var onScreen = x > -90 && x < W + 90 && y > -90 && y < H + 90;
+      if (!onScreen) {
+        /* 画面外マーカー：棺の方向を示す */
+        if (cf.state !== 'open') {
+          var mx = clamp(x, 34, W - 34), my = clamp(y, 92, H - 40);
+          var pulse = 0.6 + 0.4 * Math.sin(t * 4);
+          ctx.save();
+          ctx.globalAlpha = 0.55 + 0.35 * pulse;
+          ctx.fillStyle = '#e8c268';
+          ctx.beginPath();
+          ctx.moveTo(mx, my - 11); ctx.lineTo(mx + 9, my); ctx.lineTo(mx, my + 11); ctx.lineTo(mx - 9, my);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0b0817';
+          ctx.font = '800 10px "Hiragino Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('棺', mx, my + 3.5);
+          ctx.restore();
+        }
+        return;
+      }
+      /* 守り手がいる間は棺の周囲に結界の輪 */
+      if (cf.state === 'guarded') {
+        ctx.strokeStyle = 'rgba(255,93,108,' + (0.35 + 0.2 * Math.sin(t * 5)) + ')';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(x, y, 150, 0, 6.283); ctx.stroke();
+      }
+      if (cf.state === 'open') {
+        var og = ctx.createRadialGradient(x, y, 2, x, y, 62);
+        og.addColorStop(0, 'rgba(255,217,74,0.4)'); og.addColorStop(1, 'rgba(255,217,74,0)');
+        ctx.fillStyle = og; ctx.beginPath(); ctx.arc(x, y, 62, 0, 6.283); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(x, y + 20, 36, 9, 0, 0, 6.283); ctx.fill();
+      /* 棺本体（石棺） */
+      ctx.fillStyle = '#3f3a4e';
+      ctx.beginPath();
+      ctx.moveTo(x - 20, y - 24); ctx.lineTo(x + 20, y - 24); ctx.lineTo(x + 30, y + 18); ctx.lineTo(x - 30, y + 18);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4d4763';
+      ctx.beginPath();
+      ctx.moveTo(x - 20, y - 24); ctx.lineTo(x + 20, y - 24); ctx.lineTo(x + 24, y - 8); ctx.lineTo(x - 24, y - 8);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x - 20, y - 24); ctx.lineTo(x + 20, y - 24); ctx.lineTo(x + 30, y + 18); ctx.lineTo(x - 30, y + 18);
+      ctx.closePath(); ctx.stroke();
+      if (cf.state === 'open') {
+        /* 開いた蓋（ずらして置く） */
+        ctx.fillStyle = '#57516e';
+        ctx.beginPath();
+        ctx.moveTo(x + 16, y - 30); ctx.lineTo(x + 52, y - 30); ctx.lineTo(x + 58, y + 8); ctx.lineTo(x + 22, y + 8);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,240,180,' + (0.5 + 0.3 * Math.sin(t * 3)) + ')';
+        ctx.fillRect(x - 14, y - 20, 28, 5);
+      }
+      /* 十字の紋 */
+      ctx.fillStyle = cf.state === 'open' ? '#ffd94a' : '#c9b458';
+      ctx.fillRect(x - 2, y - 14, 4, 22);
+      ctx.fillRect(x - 7, y - 7, 14, 4);
+      if (cf.state === 'closed') {
+        ctx.fillStyle = 'rgba(232,194,104,' + (0.35 + 0.25 * Math.sin(t * 2.6)) + ')';
+        ctx.font = '800 11px "Hiragino Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('棺', x, y - 34);
       }
     }
     var GEM_COL = { blue: '#39d0ff', green: '#52ffa8', red: '#ff4d6d' };
@@ -2627,6 +3773,9 @@
       var cam = G.cam, p = G.player, i;
       var inRun = (state === 'playing' || state === 'dying' || state === 'levelup' || state === 'chest' || state === 'clear' || state === 'paused');
       drawBackground();
+      drawLights(t);
+      drawStageItems(t);
+      drawPickups(t);
       /* ジェム */
       for (i = 0; i < G.gems.length; i++) {
         var g = G.gems[i], gx = g.x - cam.x, gy = g.y - cam.y + Math.sin(t * 3 + g.seed) * 1.6;
@@ -2685,6 +3834,8 @@
         ctx.fillRect(bx - 15, by - 2.5, 30, 3.5);
         ctx.fillStyle = '#fff3b0'; ctx.fillRect(bx - 3.5, by - 4, 7, 8);
       }
+      /* 棺 */
+      if (G.coffin) drawCoffin(t);
       /* 光の輪 */
       for (i = 0; i < G.rings.length; i++) {
         var rg2 = G.rings[i], rx = rg2.x - cam.x, ry = rg2.y - cam.y;
@@ -2722,6 +3873,8 @@
           ctx.fillRect(fx3 - 1.5, fy3 - 1.5, 3, 3);
         }
       }
+      /* 火吹きの炎コーン */
+      if (inRun) drawFlameCone(t);
       /* 敵 */
       for (i = 0; i < G.enemies.length; i++) drawEnemy(G.enemies[i], t);
       /* 旋回刃 */
@@ -2784,6 +3937,19 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillText(dn2.txt, dnx, dny);
         }
+      }
+      ctx.globalAlpha = 1;
+      /* 取得ラベル（ピックアップ・配置パッシブ） */
+      ctx.textAlign = 'center';
+      for (i = 0; i < G.labels.length; i++) {
+        var lb2 = G.labels[i], lx9 = lb2.x - cam.x, ly9 = lb2.y - cam.y;
+        if (lx9 < -90 || lx9 > W + 90 || ly9 < -30 || ly9 > H + 30) continue;
+        ctx.globalAlpha = clamp(lb2.life / lb2.max, 0, 1);
+        ctx.font = '800 15px "Hiragino Sans", sans-serif';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,10,0.8)';
+        ctx.strokeText(lb2.txt, lx9, ly9);
+        ctx.fillStyle = lb2.color;
+        ctx.fillText(lb2.txt, lx9, ly9);
       }
       ctx.globalAlpha = 1;
     }
@@ -2852,6 +4018,17 @@
       var flip = G.player.x < e.x;
       var alpha = e.type === 'ghost' ? 0.88 : 1;
       drawSpr(spr, x, y + bobY, e.sc, flip, e.flash > 0, alpha);
+      if (G.freezeT > 0 && !e.reaper) {
+        /* 凍結中は氷の膜をかぶせる */
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = '#9fdcff';
+        ctx.fillRect(x - e.r - 2, y - e.r - 8 + bobY, (e.r + 2) * 2, (e.r + 4) * 2);
+        ctx.globalAlpha = 0.8;
+        ctx.strokeStyle = '#e6f7ff'; ctx.lineWidth = 1.6;
+        ctx.strokeRect(x - e.r - 2, y - e.r - 8 + bobY, (e.r + 2) * 2, (e.r + 4) * 2);
+        ctx.restore();
+      }
       if (e.reaper) {
         /* 大鎌 */
         ctx.strokeStyle = '#4a4238'; ctx.lineWidth = 4; ctx.lineCap = 'round';
@@ -2943,7 +4120,7 @@
       ctx.translate(shx, shy);
       drawWorld(t);
       ctx.restore();
-      var menuState = (state === 'title' || state === 'charsel' || state === 'shop' || state === 'howto' || state === 'name');
+      var menuState = (state === 'title' || state === 'charsel' || state === 'stagesel' || state === 'shop' || state === 'howto' || state === 'name');
       if (menuState) drawFogAndLights(t);
     }
 
@@ -2965,7 +4142,7 @@
       } else if (state === 'levelup' || state === 'chest' || state === 'clear' || state === 'over') {
         updateFx(dt);
         if (state !== 'over') updateHud();
-      } else if (state === 'title' || state === 'charsel' || state === 'shop' || state === 'howto' || state === 'name') {
+      } else if (state === 'title' || state === 'charsel' || state === 'stagesel' || state === 'shop' || state === 'howto' || state === 'name') {
         G.cam.x = Math.sin(ts / 5200) * 160;
         G.cam.y = Math.cos(ts / 6700) * 120;
         updateFx(dt);
