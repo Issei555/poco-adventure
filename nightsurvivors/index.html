@@ -996,6 +996,30 @@
       SPR.knightRex = makeSprite(KNIGHT_ROWS, { P: '#dc2626', M: '#1f2937', V: '#0a0a0a', S: '#e0aa76', C: '#7f1d1d', A: '#374151', B: '#111827', E: '#ef4444' });
       SPR.hoodLila = makeSprite(HOOD_ROWS, { H: '#a78bfa', F: '#f2c99a', E: '#4c1d95', R: '#c4b5fd', T: '#7c3aed' });
       SPR.wizOrin = makeSprite(WIZARD_ROWS, wizPal('#f59e0b', '#b45309'));
+      SPR.hoodRuka = makeSprite(HOOD_ROWS, { H: '#f97316', F: '#f2c99a', E: '#7c2d12', R: '#fb923c', T: '#9a3412' });
+      SPR.wizCecile = makeSprite(WIZARD_ROWS, wizPal('#0ea5e9', '#075985'));
+      SPR.hoodHayate = makeSprite(HOOD_ROWS, { H: '#06b6d4', F: '#f2c99a', E: '#164e63', R: '#22d3ee', T: '#155e75' });
+      SPR.knightGord = makeSprite(KNIGHT_ROWS, { P: '#e8c268', M: '#a8873a', V: '#241c08', S: '#e0aa76', C: '#6b4e12', A: '#c9a94e', B: '#7a5c1e', E: '#f5f0ff' });
+      SPR.wizMira = makeSprite(WIZARD_ROWS, wizPal('#84cc16', '#3f6212'));
+      SPR.hoodVenom = makeSprite(HOOD_ROWS, { H: '#65a30d', F: '#d9f99d', E: '#7c3aed', R: '#4d7c0f', T: '#365314' });
+      SPR.knightGratton = makeSprite(KNIGHT_ROWS, { P: '#991b1b', M: '#57534e', V: '#0c0a09', S: '#d6a679', C: '#450a0a', A: '#44403c', B: '#292524', E: '#fca5a5' });
+      SPR.wizMugen = makeSprite(WIZARD_ROWS, wizPal('#111827', '#030712', '#e5e7eb', '#facc15'));
+      SPR.wizShiori = makeSprite(WIZARD_ROWS, wizPal('#78350f', '#d6d3d1', '#f2c99a', '#451a03'));
+      SPR.knightTetsuro = makeSprite(KNIGHT_ROWS, { P: '#f59e0b', M: '#78716c', V: '#1c1917', S: '#e0aa76', C: '#292524', A: '#57534e', B: '#44403c', E: '#fdba74' });
+      SPR.hoodYue = makeSprite(HOOD_ROWS, { H: '#e0e7ff', F: '#f2c99a', E: '#1e3a8a', R: '#eef2ff', T: '#818cf8' });
+      SPR.knightSeraphi = makeSprite(KNIGHT_ROWS, { P: '#fbbf24', M: '#f8fafc', V: '#334155', S: '#f2c99a', C: '#b45309', A: '#e2e8f0', B: '#94a3b8', E: '#0ea5e9' });
+      SPR.knightOuga = makeSprite(KNIGHT_ROWS, { P: '#7f1d1d', M: '#991b1b', V: '#0a0a0a', S: '#e0aa76', C: '#450a0a', A: '#7f1d1d', B: '#450a0a', E: '#fbbf24' });
+      SPR.wizChronos = makeSprite(WIZARD_ROWS, wizPal('#164e63', '#0e3a4a', '#ffe9d6', '#fde047'));
+      SPR.hoodHitsugi = makeSprite(HOOD_ROWS, { H: '#44403c', F: '#d6d3d1', E: '#a8a29e', R: '#292524', T: '#0c0a09' });
+      SPR.knightReiji = makeSprite(KNIGHT_ROWS, { P: '#1e293b', M: '#334155', V: '#020617', S: '#d6a679', C: '#0f172a', A: '#1e293b', B: '#0f172a', E: '#38bdf8' });
+      SPR.wizSenri = makeSprite(WIZARD_ROWS, wizPal('#facc15', '#a16207'));
+      SPR.wizSeiji = makeSprite(WIZARD_ROWS, wizPal('#f8fafc', '#cbd5e1', '#f2c99a', '#0f172a'));
+      SPR.hoodWanda = makeSprite(HOOD_ROWS, { H: '#d97706', F: '#f2c99a', E: '#451a03', R: '#b45309', T: '#78350f' });
+      SPR.knightFudou = makeSprite(KNIGHT_ROWS, { P: '#78716c', M: '#a8a29e', V: '#1c1917', S: '#e0aa76', C: '#44403c', A: '#78716c', B: '#57534e', E: '#dc2626' });
+      SPR.wizFortuna = makeSprite(WIZARD_ROWS, wizPal('#16a34a', '#14532d', '#f2c99a', '#facc15'));
+      SPR.hoodHikari = makeSprite(HOOD_ROWS, { H: '#fef08a', F: '#f2c99a', E: '#b45309', R: '#fde68a', T: '#f59e0b' });
+      SPR.wizAbyss = makeSprite(WIZARD_ROWS, wizPal('#0b0b12', '#131320', '#9aa3b2', '#c084fc'));
+      SPR.knightMaster = makeSprite(KNIGHT_ROWS, { P: '#f5f0ff', M: '#e8c268', V: '#241c08', S: '#f2c99a', C: '#312e81', A: '#f0d98a', B: '#8a6c24', E: '#312e81' });
       SPR.bat = makeSprite(BAT_ROWS, { W: '#5a3a6e', B: '#7a5296', E: '#ffd23e', F: '#ffffff' });
       SPR.skel = makeSprite(SKEL_ROWS, { W: '#e8e6da', K: '#101018' });
       SPR.slime = makeSprite(SLIME_ROWS, { G: '#4fae5a', g: '#35703c', H: '#bfffc8', K: '#0e2412' });
@@ -1327,7 +1351,105 @@
       { id: 'orin', name: 'オリン', spr: 'wizOrin', scale: 3.2, arch: 'wiz', weapon: 'orbit', ctype: 'growth',
         trait: '黄金の円環：1レベルごとに威力 +1.5%、移動も少しずつ速くなる（移動は最大 +30%）。金帽の大賢者は終わりなく円を描く',
         mods: { hp: 20, area: 0.10 }, modText: '最大HP +20 / 範囲 +10% ／ 成長：1Lvごとに威力 +1.5%・移動 +0.5%（移動最大 +30%）',
-        cond: function (M) { return M.totalKills >= 10000; }, condText: '解禁条件：累計 10,000 体撃破', basePrice: 8000 }
+        cond: function (M) { return M.totalKills >= 10000; }, condText: '解禁条件：累計 10,000 体撃破', basePrice: 8000 },
+      /* ===== 第5段階で追加：通常キャラ（29体まで） ===== */
+      { id: 'ruka', name: 'ルカ', spr: 'hoodRuka', scale: 3, arch: 'hood', weapon: 'whip', ctype: 'fixed',
+        trait: '旅の鞭使い：足が速く、鞭の扱いに長ける。橙フードの旅人はどこへでも行く',
+        mods: { speed: 0.15, hp: 10 }, modText: '移動 +15% / 最大HP +10',
+        cond: function (M) { return M.totalRuns >= 15; }, condText: '解禁条件：出撃 15 回', basePrice: 3200 },
+      { id: 'cecile', name: 'セシル', spr: 'wizCecile', scale: 3, arch: 'wiz', weapon: 'fire', ctype: 'growth',
+        trait: '広がる火環：5レベルごとに範囲 +6%（最大 +30%）。空色帽の魔術師の炎は戦うほど広がる',
+        mods: {}, modText: '固定補正なし ／ 成長：5Lvごとに範囲 +6%（最大 +30%）',
+        cond: function (M) { return M.bestLevel >= 35; }, condText: '解禁条件：1回の戦いで レベル35 到達', basePrice: 4200 },
+      { id: 'hayate', name: 'ハヤテ', spr: 'hoodHayate', scale: 3, arch: 'hood', weapon: 'tracer', ctype: 'boost',
+        trait: '疾走の開幕：開始から約5分間は威力が最大 +55%、時間とともに薄れる。水色フードの跳弾使いは出だしが全て',
+        mods: {}, modText: '固定補正なし ／ 序盤：威力 最大 +55%（約5分で減衰）',
+        cond: function (M) { return M.totalKills >= 6000; }, condText: '解禁条件：累計 6,000 体撃破', basePrice: 3600 },
+      { id: 'gord', name: 'ゴルド', spr: 'knightGord', scale: 3.3, arch: 'knight', weapon: 'cross', ctype: 'trade',
+        trait: '黄金の嗅覚：コインと運に全てを賭ける。金鎧の守銭奴は戦場でも稼ぎを忘れない',
+        mods: { greed: 0.60, crit: 0.10, hp: -30 }, modText: '獲得コイン +60% / クリティカル率 +10% / 最大HP -30',
+        cond: function (M) { return M.totalBossKills >= 15; }, condText: '解禁条件：ボス級を累計 15 体撃破', basePrice: 3800 },
+      { id: 'mira', name: 'ミラ', spr: 'wizMira', scale: 3, arch: 'wiz', weapon: 'clock', ctype: 'fixed',
+        trait: '時環の才：武器が速く回り、範囲も広いが、体は華奢。芽吹き帽の時環使い',
+        mods: { haste: 0.10, area: 0.10, hp: -10 }, modText: '武器間隔 -10% / 範囲 +10% / 最大HP -10',
+        cond: function (M) { return M.bestTime >= 1080; }, condText: '解禁条件：1回の戦いで 18:00 生存', basePrice: 3400 },
+      /* ===== 隠しキャラ（19体）：解禁するまでキャラ選択画面に姿を見せない ===== */
+      { id: 'fortuna', name: 'フォルトゥナ', spr: 'wizFortuna', scale: 3, arch: 'wiz', weapon: 'cross', ctype: 'fixed', hidden: true,
+        trait: '運命の女神：クリティカルとコイン運に全振りした運特化。緑帽の女神は笑う者にだけ微笑む',
+        mods: { crit: 0.35, greed: 1.00, hp: -40 }, modText: 'クリティカル率 +35% / 獲得コイン +100% / 最大HP -40',
+        cond: function (M) { return M.totalKills >= 7777; }, condText: '解禁条件：累計 7,777 体撃破', basePrice: 7777 },
+      { id: 'venom', name: 'ヴェノム', spr: 'hoodVenom', scale: 3, arch: 'hood', weapon: 'pool', ctype: 'trade', hidden: true,
+        trait: '毒沼の住人：弾数を増やし足も速いが、一撃の火力は鈍る。毒緑フードの沼歩き',
+        mods: { amount: 1, might: -0.10, speed: 0.20 }, modText: '弾数 +1 / 威力 -10% / 移動 +20%',
+        cond: function (M) { return M.totalKills >= 20000; }, condText: '解禁条件：累計 20,000 体撃破', basePrice: 6000 },
+      { id: 'gratton', name: 'グラトン', spr: 'knightGratton', scale: 3.5, arch: 'knight', weapon: 'axe', ctype: 'growth', hidden: true,
+        trait: '喰らうほど強く：1レベルごとに威力 +2%（最大 +80%）。深紅の重騎士は戦場を喰らって育つ',
+        mods: { hp: 30 }, modText: '最大HP +30 ／ 成長：1Lvごとに威力 +2%（最大 +80%）',
+        cond: function (M) { return M.totalKills >= 30000; }, condText: '解禁条件：累計 30,000 体撃破', basePrice: 7000 },
+      { id: 'mugen', name: 'ムゲン', spr: 'wizMugen', scale: 3, arch: 'wiz', weapon: 'penta', ctype: 'growth', hidden: true,
+        trait: '無限の学び：1レベルごとに経験値 +3%（最大 +90%）。漆黒帽の求道者は終わりなく育ち続ける',
+        mods: {}, modText: '固定補正なし ／ 成長：1Lvごとに経験値 +3%（最大 +90%）',
+        cond: function (M) { return M.totalKills >= 50000; }, condText: '解禁条件：累計 50,000 体撃破', basePrice: 9000 },
+      { id: 'shiori', name: 'シヲリ', spr: 'wizShiori', scale: 3, arch: 'wiz', weapon: 'grimoire', ctype: 'fixed', hidden: true,
+        trait: '書庫の守り手：学びが速く、武器の回転も速い。茶帽の司書は全ての書を読み尽くした',
+        mods: { growth: 0.25, haste: 0.10 }, modText: '経験値 +25% / 武器間隔 -10%',
+        cond: function (M) { return !!M.stageCleared.library; }, condText: '解禁条件：『沈黙の書庫』を制覇', basePrice: 5000 },
+      { id: 'tetsuro', name: 'テツロウ', spr: 'knightTetsuro', scale: 3.3, arch: 'knight', weapon: 'missile', ctype: 'fixed', hidden: true,
+        trait: '工廠の技師：弾が速く範囲も広いが、足はやや重い。橙羽の技師は機械と共に戦う',
+        mods: { pspeed: 0.30, area: 0.10, speed: -0.05 }, modText: '弾速 +30% / 範囲 +10% / 移動 -5%',
+        cond: function (M) { return !!M.stageCleared.factory; }, condText: '解禁条件：『錆びついた工廠』を制覇', basePrice: 5500 },
+      { id: 'yue', name: 'ユエ', spr: 'hoodYue', scale: 3, arch: 'hood', weapon: 'lance', ctype: 'boost', hidden: true,
+        trait: '月下の先制：開始から約3分間は武器の間隔が最大 -35%短い。月白フードの槍使いは序盤に全てを賭ける',
+        mods: {}, modText: '固定補正なし ／ 序盤：武器間隔 最大 -35%（約3分で減衰）',
+        cond: function (M) { return !!M.stageCleared.tower; }, condText: '解禁条件：『天衝く塔』を制覇', basePrice: 6000 },
+      { id: 'seraphi', name: 'セラフィ', spr: 'knightSeraphi', scale: 3.2, arch: 'knight', weapon: 'quad', ctype: 'fixed', hidden: true,
+        trait: '大聖堂の守護者：倒れても一度だけ復活し、全方位を薙ぐ。金羽の守護騎士',
+        mods: { revival: 1, might: 0.20, hp: 30 }, modText: '復活 1回 / 威力 +20% / 最大HP +30',
+        cond: function (M) { return !!M.stageCleared.cathedral; }, condText: '解禁条件：『星影の大聖堂』を制覇', basePrice: 8000 },
+      { id: 'ouga', name: 'オウガ', spr: 'knightOuga', scale: 3.7, arch: 'knight', weapon: 'slash', ctype: 'trade', hidden: true,
+        trait: '覇王の巨躯：威力と範囲と体力を大きく得る代わりに、足が大きく鈍る。全ての戦場を制した王',
+        mods: { might: 0.50, area: 0.25, speed: -0.20, hp: 50 }, modText: '威力 +50% / 範囲 +25% / 最大HP +50 / 移動 -20%',
+        cond: function (M) { return M.stageCleared.forest && M.stageCleared.library && M.stageCleared.factory && M.stageCleared.tower && M.stageCleared.cathedral; }, condText: '解禁条件：全ての戦場を制覇', basePrice: 8500 },
+      { id: 'chronos', name: 'クロノス', spr: 'wizChronos', scale: 3, arch: 'wiz', weapon: 'clock', ctype: 'growth', hidden: true,
+        trait: '時の蓄積：戦いが長引くほど強くなる。1分ごとに威力 +3%（最大 +90%）。深海帽の時喰い',
+        mods: { haste: 0.05 }, modText: '武器間隔 -5% ／ 成長：1分ごとに威力 +3%（最大 +90%）',
+        cond: function (M) { return M.cleared30; }, condText: '解禁条件：30:00 生存を達成', basePrice: 9000 },
+      { id: 'hitsugi', name: 'ヒツギ', spr: 'hoodHitsugi', scale: 3, arch: 'hood', weapon: 'song', ctype: 'fixed', hidden: true,
+        trait: '棺の番人：全ての棺を開けた者だけが知る存在。ジェムを異常なほど引き寄せ、傷も癒える。灰フードの番人',
+        mods: { magnet: 1.00, regen: 0.6, crit: 0.15 }, modText: '吸引 +100% / 回復 +0.6/秒 / クリティカル率 +15%',
+        cond: function (M) { return M.coffin.tia && M.coffin.frost && M.coffin.bram && M.coffin.iris && M.coffin.signa; }, condText: '解禁条件：全ての棺を開ける', basePrice: 7500 },
+      { id: 'reiji', name: 'レイジ', spr: 'knightReiji', scale: 3.3, arch: 'knight', weapon: 'cross', ctype: 'trade', hidden: true,
+        trait: '首狩りの契約：強敵を狩り続けた者の剣は急所を外さない。代わりに体は脆い。蒼黒の首狩り騎士',
+        mods: { crit: 0.30, might: 0.30, hp: -50 }, modText: 'クリティカル率 +30% / 威力 +30% / 最大HP -50',
+        cond: function (M) { return M.totalBossKills >= 50; }, condText: '解禁条件：ボス級を累計 50 体撃破', basePrice: 6500 },
+      { id: 'abyss', name: 'アビス', spr: 'wizAbyss', scale: 3, arch: 'wiz', weapon: 'song', ctype: 'trade', hidden: true,
+        trait: '深淵の玻璃：最大HPはわずか 11。代わりに威力 +80%と高い急所率を持つ、極限のガラス砲。深淵帽の歌い手',
+        mods: { might: 0.80, hp: -89, crit: 0.20 }, modText: '威力 +80% / クリティカル率 +20% / 最大HP -89（11になる）',
+        cond: function (M) { return M.totalBossKills >= 100; }, condText: '解禁条件：ボス級を累計 100 体撃破', basePrice: 10000 },
+      { id: 'senri', name: 'センリ', spr: 'wizSenri', scale: 3, arch: 'wiz', weapon: 'zap', ctype: 'growth', hidden: true,
+        trait: '加速する雷：1レベルごとに弾速 +1.5%（最大 +45%）。雷は戦うほど速く遠くへ届く。黄帽の雷詠み',
+        mods: { pspeed: 0.10 }, modText: '弾速 +10% ／ 成長：1Lvごとに弾速 +1.5%（最大 +45%）',
+        cond: function (M) { return M.bestKills >= 3000; }, condText: '解禁条件：1回の戦いで 3,000 体撃破', basePrice: 6000 },
+      { id: 'seiji', name: 'セイジ', spr: 'wizSeiji', scale: 3, arch: 'wiz', weapon: 'orbit', ctype: 'growth', hidden: true,
+        trait: '極まる円環：1レベルごとに威力 +1%（最大 +100%）。白帽の賢者は高みでこそ本領を発揮する',
+        mods: {}, modText: '固定補正なし ／ 成長：1Lvごとに威力 +1%（最大 +100%）',
+        cond: function (M) { return M.bestLevel >= 50; }, condText: '解禁条件：1回の戦いで レベル50 到達', basePrice: 8000 },
+      { id: 'wanda', name: 'ワンダ', spr: 'hoodWanda', scale: 3, arch: 'hood', weapon: 'wisp', ctype: 'fixed', hidden: true,
+        trait: '永遠の旅人：足が速くジェムも集めるが、体は軽い。琥珀フードの旅人は止まることを知らない',
+        mods: { speed: 0.25, magnet: 0.50, hp: -20 }, modText: '移動 +25% / 吸引 +50% / 最大HP -20',
+        cond: function (M) { return M.totalRuns >= 25; }, condText: '解禁条件：出撃 25 回', basePrice: 5000 },
+      { id: 'fudou', name: 'フドウ', spr: 'knightFudou', scale: 3.6, arch: 'knight', weapon: 'aura', ctype: 'fixed', hidden: true,
+        trait: '不動の岩壁：防御と回復で絶対に倒れない。代わりに足は岩のように重い。灰鎧の不動騎士',
+        mods: { armor: 4, regen: 1.2, speed: -0.25, hp: 60 }, modText: '防御 +4 / 回復 +1.2/秒 / 最大HP +60 / 移動 -25%',
+        cond: function (M) { return M.bestTime >= 1500; }, condText: '解禁条件：1回の戦いで 25:00 生存', basePrice: 7000 },
+      { id: 'hikari', name: 'ヒカリ', spr: 'hoodHikari', scale: 3, arch: 'hood', weapon: 'bolt', ctype: 'boost', hidden: true,
+        trait: '光速の開幕：開始から約4分間は移動速度が最大 +80%。淡黄フードの光使いは誰にも追いつけない',
+        mods: {}, modText: '固定補正なし ／ 序盤：移動 最大 +80%（約4分で減衰）',
+        cond: function (M) { return M.totalTime >= 18000; }, condText: '解禁条件：累計プレイ 5時間', basePrice: 6500 },
+      { id: 'master', name: 'マスター', spr: 'knightMaster', scale: 3.2, arch: 'knight', weapon: 'lance', ctype: 'growth', hidden: true,
+        trait: '全戦士の師：全ての通常の戦士を従えた者だけが辿り着く境地。全能力が高く、範囲は戦うほど広がる。白金の師範',
+        mods: { hp: 40, might: 0.15, speed: 0.10, area: 0.10 }, modText: '最大HP +40 / 威力 +15% / 移動 +10% / 範囲 +10% ／ 成長：1Lvごとに範囲 +0.5%（最大 +40%）',
+        cond: function (M) { var n = 0; for (var i = 0; i < CHARACTERS.length; i++) if (!CHARACTERS[i].hidden && M.owned[CHARACTERS[i].id]) n++; return n >= 29; }, condText: '解禁条件：通常の戦士を全て所持', basePrice: 12000 }
     ];
     function charById(id) { for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === id) return CHARACTERS[i]; return CHARACTERS[0]; }
 
@@ -1863,6 +1985,8 @@
       grid.innerHTML = '';
       CHARACTERS.forEach(function (c) {
         var st = charState(c);
+        /* 隠しキャラは解禁するまで存在自体を伏せる（カード自体を出さない） */
+        if (c.hidden && st === 'locked') return;
         var card = document.createElement('button');
         card.type = 'button';
         card.className = 'charcard' + (c.id === selectedChar ? ' sel' : '') + (st === 'locked' ? ' locked' : '');
@@ -2110,6 +2234,16 @@
       if (c.id === 'yuna') s.growthMul *= 1 + Math.min(0.60, lv * 0.02);
       if (c.id === 'lila') s.dmgMul *= 1 + 0.60 * Math.max(0, 1 - (lv - 1) * 0.05);
       if (c.id === 'orin') { s.dmgMul *= 1 + lv * 0.015; s.speedMul *= 1 + Math.min(0.30, lv * 0.005); }
+      if (c.id === 'cecile') s.areaMul *= 1 + Math.min(0.30, Math.floor(lv / 5) * 0.06);
+      if (c.id === 'hayate') s.dmgMul *= 1 + 0.55 * Math.max(0, 1 - G.time / 300);
+      if (c.id === 'gratton') s.dmgMul *= 1 + Math.min(0.80, lv * 0.02);
+      if (c.id === 'mugen') s.growthMul *= 1 + Math.min(0.90, lv * 0.03);
+      if (c.id === 'yue') s.cdMul *= 1 - 0.35 * Math.max(0, 1 - G.time / 180);
+      if (c.id === 'chronos') s.dmgMul *= 1 + Math.min(0.90, Math.floor(G.time / 60) * 0.03);
+      if (c.id === 'senri') s.pspeedMul *= 1 + Math.min(0.45, lv * 0.015);
+      if (c.id === 'seiji') s.dmgMul *= 1 + Math.min(1.00, lv * 0.01);
+      if (c.id === 'hikari') s.speedMul *= 1 + 0.80 * Math.max(0, 1 - G.time / 240);
+      if (c.id === 'master') s.areaMul *= 1 + Math.min(0.40, lv * 0.005);
       s.maxHp = Math.max(1, s.maxHp);
       var oldMax = p.maxHp || s.maxHp;
       p.stats = s;
@@ -2123,7 +2257,7 @@
       var g = {
         charDef: c, stageDef: sd, stageId: sd.id,
         coffin: null, coffinChar: null,
-        time: 0, kills: 0, coinsRun: 0, bossKills: 0, cleared: false,
+        time: 0, kills: 0, coinsRun: 0, bossKills: 0, cleared: false, midUnlocks: [],
         hurtFlash: 0, shake: 0, hitstop: 0, dieT: 0, xpGlow: 0,
         player: {
           x: 0, y: 0, r: 14, hp: 100, maxHp: 100, hpInit: false,
@@ -3403,6 +3537,7 @@
       if (!G.cleared && state === 'playing' && G.time >= GOAL_TIME) {
         G.cleared = true; META.cleared30 = true;
         META.stageCleared[G.stageId] = true;
+        noteMidUnlocks();
         var clearBonus = Math.round(500 * p.stats.greedMul);
         addCoins(500);
         scheduleSave();
@@ -3561,6 +3696,7 @@
         banner('棺が開いた', false);
         sfx('chest');
       }
+      noteMidUnlocks();
     }
 
     /* ================= 宝箱・進化 ================= */
@@ -3725,6 +3861,23 @@
       burst(G.player.x, G.player.y, '#ffffff', 10, 140);
       sfx('die');
     }
+    /* 戦闘中に条件を満たした解禁は、その場で通知し、結果画面の記録にも残す */
+    function noteMidUnlocks() {
+      if (!G) return;
+      var nu = checkUnlocks();
+      if (!nu.length) return;
+      var hiddenNames = [];
+      nu.forEach(function (c) {
+        var dup = false;
+        for (var i = 0; i < G.midUnlocks.length; i++) if (G.midUnlocks[i].id === c.id) dup = true;
+        if (!dup) G.midUnlocks.push(c);
+        if (c.hidden) hiddenNames.push('『' + c.name + '』');
+      });
+      if (hiddenNames.length) {
+        setTimeout(function () { banner('隠し戦士 ' + hiddenNames.join('') + ' が姿を現した！', false); sfx('unlock'); }, 2600);
+      }
+      saveNow();
+    }
     function finishRun() {
       META.totalRuns++;
       META.totalKills += G.kills;
@@ -3744,6 +3897,11 @@
       }
       if (G.cleared) META.stageCleared[G.stageId] = true;
       var newly = checkUnlocks();
+      (G.midUnlocks || []).forEach(function (mc) {
+        var dup = false;
+        for (var i = 0; i < newly.length; i++) if (newly[i].id === mc.id) dup = true;
+        if (!dup) newly.push(mc);
+      });
       saveNow();
       hudEl.classList.remove('on');
       bossbarEl.classList.remove('on');
@@ -3758,7 +3916,8 @@
       if (G.coffinChar) noteLines.push('<b>' + G.coffinChar.name + '</b>（『' + G.stageDef.name + '』の棺を開けて解禁）');
       newly.forEach(function (c) {
         if (G.coffinChar && c.id === G.coffinChar.id) return;
-        noteLines.push('<b>' + c.name + '</b>（新しい戦士が解禁されました）');
+        if (c.hidden) noteLines.push('<b>' + c.name + '</b>（隠し戦士が姿を現しました）');
+        else noteLines.push('<b>' + c.name + '</b>（新しい戦士が解禁されました）');
       });
       if (stageUnlockLine) noteLines.push(stageUnlockLine);
       if (noteLines.length) {
