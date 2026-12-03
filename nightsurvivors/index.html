@@ -86,7 +86,7 @@
         font-size: 13px; font-weight: 800; color: #0b0817;
         border: 1px solid rgba(255,255,255,0.45); box-shadow: 0 2px 6px rgba(0,0,0,0.5);
       }
-      .chip .clv {
+      .chip svg, .ic svg, .sic svg, .pic svg { width:72%; height:72%; display:block; } .chip .clv {
         position: absolute; right: -3px; bottom: -4px; font-size: 9px; font-weight: 800;
         background: #0b0817; color: #fff; border: 1px solid rgba(255,255,255,0.5);
         border-radius: 3px; padding: 0 3px; line-height: 1.35;
@@ -457,7 +457,7 @@
           </div>
           <div id="timerbox">
             <div id="timetext">0:00</div>
-            <div id="goaltext">目標 30:00 生存</div>
+            <div id="goaltext">目標 1:00 ／ 45秒で最終ボス</div>
           </div>
           <div id="statbox">
             <div id="killtext">撃破 0</div>
@@ -561,8 +561,8 @@
             <li>武器は6つ、パッシブは6つまで。武器は20種、パッシブは通常17種あり、武器を最大まで育て、対応パッシブを持った状態で宝箱を開けると「進化」します。一部の武器は対応パッシブも最大レベルが必要です</li>
             <li>進化の対応表は「進化図鑑」で確認できます（タイトル画面と一時停止画面から開けます）。持っている武器の進化先と、必要なパッシブが一目で分かります</li>
             <li>指輪や刻印などの特殊パッシブ4種はレベルアップには出ず、戦場に置かれたものを拾って手に入れます。6枠を超えて持てます</li>
-            <li>2分ごとにボス級の敵が出現し、倒すと宝箱を落とします</li>
-            <li>30分生き残ればクリア。その先は死神が追ってきます</li>
+            <li>開始45秒で最終ボスが出現します。倒せば即クリア、倒せなくても60秒生き残ればクリアです。エリートを倒すと宝箱が落ちます</li>
+            <li>1ステージは60秒。最終ボス撃破か60秒生存でクリアです</li>
             <li>コインは戦士の購入と永続強化に使います</li>
             <li>戦場は5つ。森→書庫→工廠→塔→大聖堂の順で、前の戦場で一定レベルに届くと次の戦場が解禁されます。戦場ごとに地形と補正が変わります</li>
             <li>各戦場には棺が1つ眠っています。近づくと守り手が現れ、全て倒すと棺が開いて、中の戦士が解禁されます</li>
@@ -586,7 +586,7 @@
           <div class="clearmark" style="color: var(--accent);">✦ 宝箱 ✦</div>
           <h2 id="chest-title">宝箱を開けた！</h2>
           <div class="chestreward">
-            <span class="ic" id="chest-ic">弾</span>
+            <span class="ic" id="chest-ic"></span>
             <span style="flex:1 1 auto">
               <span class="nm" id="chest-name">魔法弾</span>
               <span class="ds" id="chest-desc" style="display:block"></span>
@@ -600,15 +600,15 @@
       <div id="clearov" class="overlay hidden">
         <div class="panel">
           <div class="clearmark">★ 制覇 ★</div>
-          <h2>30分 生き残りました！</h2>
-          <p class="sub">夜明けは近い。けれど死神が、もう背後に迫っています</p>
+          <h2 id="clear-title">ステージクリア！</h2>
+          <p class="sub" id="clear-sub">最終ボスを倒すか、60秒を生き抜きました</p>
           <div class="stats">
             <div class="stat"><div class="v" id="clear-kills">0</div><div class="k">倒した敵</div></div>
             <div class="stat"><div class="v" id="clear-lv">1</div><div class="k">レベル</div></div>
             <div class="stat"><div class="v" id="clear-coins">0</div><div class="k">獲得コイン</div></div>
           </div>
           <div class="chestcoins" id="clear-bonus"></div>
-          <button id="continuebtn" class="bigbtn" type="button">死神に挑む（続ける）</button>
+          <button id="continuebtn" class="bigbtn" type="button">そのまま続けて遊ぶ</button>
           <button id="clear-end" class="ghostbtn" type="button">ここで帰還する</button>
         </div>
       </div>
@@ -616,7 +616,7 @@
       <div id="overov" class="overlay hidden">
         <div class="panel">
           <h2 id="over-title" style="color: var(--danger);">戦いの記録</h2>
-          <div class="clearmark" id="over-clear" style="display:none;">30分制覇 達成！</div>
+          <div class="clearmark" id="over-clear" style="display:none;">ステージ制覇 達成！</div>
           <div class="stats">
             <div class="stat"><div class="v" id="over-time">0:00</div><div class="k">生存時間</div></div>
             <div class="stat"><div class="v" id="over-kills">0</div><div class="k">倒した敵</div></div>
@@ -1177,6 +1177,73 @@
     <script>
     'use strict';
     /* ================= データ定義 ================= */
+
+    /* ===== 絵アイコン（SVGピクトグラム：文字は使わない） ===== */
+    var ICON_INNER = {
+      slash:'<path d="M4 20C10 19 18 11 20 4 13 6 5 14 4 20Z" fill="#1a1230"/><circle cx="5" cy="19" r="2" fill="#1a1230"/>',
+      bolt:'<circle cx="12" cy="12" r="6" fill="none" stroke="#1a1230" stroke-width="2.4"/><circle cx="12" cy="12" r="2.2" fill="#1a1230"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#1a1230" stroke-width="2.2" stroke-linecap="round"/>',
+      knife:'<path d="M20 4 9 15l-2 5 5-2L20 4Z" fill="#1a1230"/><path d="M7 13l4 4" stroke="#fff" stroke-width="1.4" opacity=".35"/>',
+      orbit:'<circle cx="12" cy="12" r="3" fill="#1a1230"/><ellipse cx="12" cy="12" rx="10" ry="4.5" fill="none" stroke="#1a1230" stroke-width="2" transform="rotate(-25 12 12)"/><circle cx="20" cy="8" r="2.4" fill="#1a1230"/>',
+      aura:'<path d="M12 2c1 5-5 7-5 12a5 5 0 0 0 10 0c0-3-2-4-3-7-1 2-2 2-2-1 0-2 0-3 0-4Z" fill="#1a1230"/>',
+      zap:'<path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z" fill="#1a1230"/>',
+      axe:'<path d="M14 3a7 7 0 0 1 7 7c-3 0-5-1-6-3l-7 10-3-2 7-10A7 7 0 0 1 14 3Z" fill="#1a1230"/><rect x="4" y="15" width="4" height="7" rx="1" transform="rotate(35 6 18)" fill="#1a1230"/>',
+      wisp:'<path d="M12 3a7 7 0 0 1 7 7c0 5-3 6-3 9l-2-2-2 3-2-3-2 2c0-3-3-4-3-9a7 7 0 0 1 7-7Z" fill="#1a1230"/><circle cx="9.5" cy="11" r="1.4" fill="#fff"/><circle cx="14.5" cy="11" r="1.4" fill="#fff"/>',
+      whip:'<path d="M3 5c7 0 7 6 12 6 4 0 6-2 6-5" fill="none" stroke="#1a1230" stroke-width="2.6" stroke-linecap="round"/><path d="M3 12c6 0 8 7 14 5" fill="none" stroke="#1a1230" stroke-width="2.2" stroke-linecap="round" opacity=".65"/><rect x="2" y="3" width="5" height="4" rx="1" fill="#1a1230"/>',
+      cross:'<path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3Z" fill="#1a1230"/>',
+      fire:'<circle cx="11" cy="13" r="7" fill="#1a1230"/><path d="M11 3c1 3-2 4-2 6" stroke="#1a1230" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M17 8l4-3-1 5" fill="#1a1230"/>',
+      pool:'<ellipse cx="12" cy="16" rx="9" ry="4.5" fill="#1a1230" opacity=".85"/><path d="M12 5c1 3-3 4-3 7a3 3 0 0 0 6 0c0-2-1-3-2-4 0 1-1 1-1-1 0-1 0-2 0-2Z" fill="#1a1230"/>',
+      tracer:'<circle cx="6" cy="18" r="3" fill="#1a1230"/><circle cx="13" cy="9" r="3" fill="#1a1230" opacity=".75"/><circle cx="19" cy="15" r="2.4" fill="#1a1230" opacity=".5"/><path d="M8 15l3-3M15 11l2 2" stroke="#1a1230" stroke-width="1.6" stroke-dasharray="2 2"/>',
+      penta:'<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2Z" fill="#1a1230"/>',
+      quad:'<path d="M12 2l2.5 5h-5L12 2ZM12 22l-2.5-5h5L12 22ZM2 12l5-2.5v5L2 12ZM22 12l-5 2.5v-5L22 12Z" fill="#1a1230"/><circle cx="12" cy="12" r="2" fill="#1a1230"/>',
+      song:'<path d="M9 18V6l10-2v11" fill="none" stroke="#1a1230" stroke-width="2.4"/><circle cx="6.5" cy="18" r="3" fill="#1a1230"/><circle cx="16.5" cy="15" r="3" fill="#1a1230"/>',
+      clock:'<circle cx="12" cy="12" r="9" fill="none" stroke="#1a1230" stroke-width="2.4"/><path d="M12 12V6M12 12l5 3" stroke="#1a1230" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.8" fill="#1a1230"/>',
+      missile:'<path d="M12 2c3 2 5 6 5 10l-5 5-5-5c0-4 2-8 5-10Z" fill="#1a1230"/><circle cx="12" cy="9" r="2" fill="#fff"/><path d="M7 13l-3 5 4-1M17 13l3 5-4-1M12 18v4" stroke="#1a1230" stroke-width="2" fill="none"/>',
+      grimoire:'<path d="M5 4c2-1 5-1 7 1 2-2 5-2 7-1v14c-2-1-5-1-7 1-2-2-5-2-7-1V4Z" fill="#1a1230"/><path d="M12 5v14" stroke="#fff" stroke-width="1.4" opacity=".4"/>',
+      lance:'<path d="M19 3l2-1-1 2-9 13-3 1 1-3L19 3Z" fill="#1a1230"/><path d="M6 15l3 3-4 3 1-4-2-1 2-1Z" fill="#1a1230" opacity=".7"/>',
+      might:'<path d="M7 8v8M17 8v8M4 10v4M20 10v4" stroke="#1a1230" stroke-width="3" stroke-linecap="round"/><rect x="7" y="11" width="10" height="2.6" fill="#1a1230"/>',
+      armor:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11C7.5 20 4 16 4 11V5l8-3Z" fill="#1a1230"/><path d="M12 5v14" stroke="#fff" stroke-width="1.4" opacity=".3"/>',
+      vigor:'<path d="M12 21C6 16 3 12.5 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.5-3 7-9 12Z" fill="#1a1230"/>',
+      hp:'<path d="M12 21C6 16 3 12.5 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.5-3 7-9 12Z" fill="#1a1230"/>',
+      boots:'<path d="M4 4v9l7 3h9v4H4v-6" fill="#1a1230"/><path d="M15 5c3-2 6-1 7 1-2 1-4 3-5 5l-2-2V5Z" fill="#1a1230" opacity=".65"/>',
+      speed:'<path d="M4 4v9l7 3h9v4H4v-6" fill="#1a1230"/><path d="M15 5c3-2 6-1 7 1-2 1-4 3-5 5l-2-2V5Z" fill="#1a1230" opacity=".65"/>',
+      area:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#1a1230" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#1a1230"/>',
+      haste:'<circle cx="12" cy="12" r="3.2" fill="#1a1230"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" stroke="#1a1230" stroke-width="2.4" stroke-linecap="round"/>',
+      pspeed:'<path d="M20 3C12 5 6 11 5 19l2 2c8-1 14-8 13-18Z" fill="#1a1230"/><path d="M5 19C8 14 12 10 17 7" stroke="#fff" stroke-width="1.4" opacity=".35" fill="none"/>',
+      amount:'<circle cx="8" cy="8" r="3.4" fill="#1a1230"/><circle cx="16" cy="8" r="3.4" fill="#1a1230" opacity=".7"/><circle cx="12" cy="16" r="3.4" fill="#1a1230" opacity=".5"/><path d="M19 15v6M16 18h6" stroke="#1a1230" stroke-width="2.2" stroke-linecap="round"/>',
+      magnet:'<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3H6Z" fill="#1a1230"/><rect x="6" y="3" width="4" height="4" fill="#fff" opacity=".55"/><rect x="14" y="3" width="4" height="4" fill="#fff" opacity=".55"/>',
+      growth:'<path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5V3Z" fill="#1a1230"/><path d="M5 3v18" stroke="#fff" stroke-width="1.6" opacity=".35"/><path d="M9 8h6M9 12h6" stroke="#fff" stroke-width="1.4" opacity=".5"/>',
+      regen:'<path d="M12 2c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12Z" fill="#1a1230"/><path d="M12 9v8M8 13h8" stroke="#fff" stroke-width="2" opacity=".7"/>',
+      luck:'<circle cx="8" cy="8" r="4" fill="#1a1230"/><circle cx="16" cy="8" r="4" fill="#1a1230"/><circle cx="8" cy="15" r="4" fill="#1a1230"/><circle cx="16" cy="15" r="4" fill="#1a1230" opacity=".8"/><path d="M12 14c0 4-1 6-3 8" stroke="#1a1230" stroke-width="2" fill="none"/>',
+      duration:'<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10" fill="none" stroke="#1a1230" stroke-width="2.2"/>',
+      greed:'<path d="M9 3h6l-1 3h3l2 5H5l2-5h3L9 3Z" fill="#1a1230"/><circle cx="9" cy="15" r="4.5" fill="#1a1230"/><circle cx="16" cy="17" r="3.5" fill="#1a1230" opacity=".7"/>',
+      revival:'<path d="M20 3C13 4 7 9 6 16l-2 5 5-2C16 18 20 11 20 3Z" fill="#1a1230"/><path d="M6 16C9 11 13 8 17 6" stroke="#fff" stroke-width="1.3" opacity=".35" fill="none"/>',
+      curse:'<circle cx="12" cy="10" r="7" fill="#1a1230"/><circle cx="9" cy="10" r="1.8" fill="#fff"/><circle cx="15" cy="10" r="1.8" fill="#fff"/><path d="M8 17v4M12 17v4M16 17v4" stroke="#1a1230" stroke-width="2.2"/>',
+      omni:'<path d="M12 2l9 5v10l-9 5-9-5V7l9-5Z" fill="#1a1230"/><path d="M3 7l9 5 9-5M12 12v10" stroke="#fff" stroke-width="1.3" opacity=".4" fill="none"/>',
+      silver:'<circle cx="12" cy="12" r="7" fill="none" stroke="#1a1230" stroke-width="3.4"/><path d="M12 2l2 3h-4l2-3Z" fill="#1a1230"/>',
+      goldring:'<circle cx="12" cy="12" r="7" fill="none" stroke="#1a1230" stroke-width="3.4"/><path d="M12 2l2 3h-4l2-3Z" fill="#1a1230"/>',
+      metaleft:'<rect x="3" y="3" width="18" height="18" rx="4" fill="#1a1230"/><path d="M15 7l-6 5 6 5V7Z" fill="#fff"/>',
+      metaright:'<rect x="3" y="3" width="18" height="18" rx="4" fill="#1a1230"/><path d="M9 7l6 5-6 5V7Z" fill="#fff"/>',
+      heal:'<ellipse cx="10" cy="10" rx="6" ry="5" transform="rotate(-30 10 10)" fill="#1a1230"/><circle cx="17" cy="16" r="2.6" fill="#1a1230"/><circle cx="20" cy="19" r="2.6" fill="#1a1230"/><path d="M14 13l3 3" stroke="#1a1230" stroke-width="3"/>',
+      coin1:'<circle cx="12" cy="12" r="9" fill="#1a1230"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/>',
+      coin10:'<path d="M9 4h6l1 4c3 1 5 4 5 7a9 6 0 0 1-18 0c0-3 2-6 5-7l1-4Z" fill="#1a1230"/><path d="M8 10h8" stroke="#fff" stroke-width="1.4" opacity=".4"/>',
+      coin100:'<path d="M9 4h6l1 4c3 1 5 4 5 7a9 6 0 0 1-18 0c0-3 2-6 5-7l1-4Z" fill="#1a1230"/><circle cx="12" cy="15" r="3" fill="#fff" opacity=".65"/>',
+      coins:'<path d="M9 4h6l1 4c3 1 5 4 5 7a9 6 0 0 1-18 0c0-3 2-6 5-7l1-4Z" fill="#1a1230"/>',
+      wipe:'<path d="M12 3a6 6 0 0 1 6 6c0 4 1 5 2 6H4c1-1 2-2 2-6a6 6 0 0 1 6-6Z" fill="#1a1230"/><circle cx="12" cy="19" r="2.4" fill="#1a1230"/><path d="M12 3V1" stroke="#1a1230" stroke-width="2"/>',
+      freeze:'<path d="M12 2v20M4 6l16 12M20 6L4 18" stroke="#1a1230" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#1a1230"/>',
+      vacuum:'<path d="M12 12a3 3 0 0 1 3 3 5 5 0 0 1-5 5 7 7 0 0 1-7-7 9 9 0 0 1 9-9 11 11 0 0 1 9 7" fill="none" stroke="#1a1230" stroke-width="2.4" stroke-linecap="round"/>',
+      flame:'<path d="M12 2c1 5-5 7-5 12a5 5 0 0 0 10 0c0-3-2-4-3-7-1 2-2 2-2-1 0-2 0-3 0-4Z" fill="#1a1230"/>',
+      forest:'<path d="M12 2l6 9h-3l5 7H4l5-7H6l6-9Z" fill="#1a1230"/><rect x="11" y="18" width="2.4" height="4" fill="#1a1230"/>',
+      library:'<path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5V3Z" fill="#1a1230"/><path d="M9 7h6M9 11h6M9 15h4" stroke="#fff" stroke-width="1.4" opacity=".5"/>',
+      factory:'<path d="M3 21V10l6 4v-4l6 4V6h6v15H3Z" fill="#1a1230"/><rect x="16" y="2" width="3" height="5" fill="#1a1230"/>',
+      tower:'<path d="M9 22V8L7 5h3V2h4v3h3l-2 3v14H9Z" fill="#1a1230"/><rect x="11" y="11" width="2.4" height="4" fill="#fff" opacity=".6"/>',
+      cathedral:'<path d="M11 2h2v3h3v2h-3v3l7 5v7H4v-7l7-5V7H8V5h3V2Z" fill="#1a1230"/>'
+    };
+    function iconHTML(key) {
+      var inner = ICON_INNER[key] || ICON_INNER.omni;
+      return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inner + '</svg>';
+    }
+    function iconKeyForPower(id) { return id === 'hp' ? 'vigor' : (id === 'speed' ? 'boots' : id); }
+
     /* 武器20種（名前・見た目・説明は自作。攻撃の型と進化対応の構造は本家準拠）
        maxLv: 原則8（氷結の槍のみ7）／ pair: 進化に必要なパッシブ（配列は複数必須）
        pairMax: true の武器は、対応パッシブも最大レベルが進化条件 */
@@ -1303,8 +1370,8 @@
         mods: { hp: -30, magnet: 1.20 }, modText: '最大HP -30 / 吸引 +120%',
         cond: function (M) { return M.bestKills >= 300; }, condText: '解禁条件：1回の戦いで 300 体撃破', basePrice: 600 },
       { id: 'kaito', name: 'カイト', spr: 'hoodKaito', scale: 3, arch: 'hood', weapon: 'knife', ctype: 'boost',
-        trait: '疾風の序盤：開始から約4分間は武器の間隔が最大 -45%短く、時間とともに薄れる。蒼フードの先行者',
-        mods: {}, modText: '固定補正なし ／ 序盤：武器間隔 最大 -45%（約4分で減衰）',
+        trait: '疾風の序盤：開始から約45秒間は武器の間隔が最大 -45%短く、時間とともに薄れる。蒼フードの先行者',
+        mods: {}, modText: '固定補正なし ／ 序盤：武器間隔 最大 -45%（約45秒で減衰）',
         cond: function (M) { return M.totalKills >= 800; }, condText: '解禁条件：累計 800 体撃破', basePrice: 700 },
       { id: 'rosa', name: 'ローザ', spr: 'hoodRosa', scale: 3, arch: 'hood', weapon: 'aura', ctype: 'fixed',
         trait: '慈雨：毎秒少しずつ回復し、ジェムを強く引き寄せる。白フードの癒し手',
@@ -1317,11 +1384,11 @@
       { id: 'vargas', name: 'バルガス', spr: 'knightVargas', scale: 3.7, arch: 'knight', weapon: 'axe', ctype: 'trade',
         trait: '巨躯：体が大きく範囲も広いが、足は遅い。銅肌の大男は山のように進む',
         mods: { hp: 40, area: 0.15, speed: -0.10 }, modText: '最大HP +40 / 範囲 +15% / 移動 -10%',
-        cond: function (M) { return M.bestTime >= 600; }, condText: '解禁条件：1回の戦いで 10:00 生存', basePrice: 1200 },
+        cond: function (M) { return M.bestTime >= 30; }, condText: '解禁条件：1回の戦いで 0:30 生存', basePrice: 1200 },
       { id: 'garo', name: 'ガロ', spr: 'knightGaro', scale: 3.7, arch: 'knight', weapon: 'slash', ctype: 'trade',
         trait: '鈍重の砲台：移動 -40%の代わりに、弾速と範囲が +40%。青銅の巨漢は動かない砲台になる',
         mods: { speed: -0.40, pspeed: 0.40, area: 0.40 }, modText: '移動 -40% / 弾速 +40% / 範囲 +40%',
-        cond: function (M) { return M.bestTime >= 900; }, condText: '解禁条件：1回の戦いで 15:00 生存', basePrice: 1500 },
+        cond: function (M) { return M.bestTime >= 40; }, condText: '解禁条件：1回の戦いで 0:40 生存', basePrice: 1500 },
       { id: 'ember', name: 'エンバー', spr: 'wizEmber', scale: 3, arch: 'wiz', weapon: 'axe', ctype: 'boost',
         trait: '爆発の幕開け：開始時は範囲 +80%。レベルが上がるにつれて炎は落ち着いていく。緋帽の爆発娘',
         mods: {}, modText: '固定補正なし ／ 序盤：範囲 +80%（レベルで減衰）',
@@ -1333,7 +1400,7 @@
       { id: 'frost', name: 'フロスト', spr: 'wizFrost', scale: 3, arch: 'wiz', weapon: 'wisp', ctype: 'fixed',
         trait: '永久凍土の時計：全武器の間隔 -15%。氷帽の時詠みは敵の時間まで凍らせる',
         mods: { haste: 0.15, speed: 0.05 }, modText: '武器間隔 -15% / 移動 +5%',
-        cond: function (M) { return M.bestLevel >= 20; }, condText: '解禁条件：1回の戦いで レベル20 到達', basePrice: 2200 },
+        cond: function (M) { return M.bestLevel >= 6; }, condText: '解禁条件：1回の戦いで レベル6 到達', basePrice: 2200 },
       { id: 'necro', name: 'ネクロ', spr: 'wizNecro', scale: 3, arch: 'wiz', weapon: 'orbit', ctype: 'growth',
         trait: '死の蓄積：1レベルごとに威力 +1%（最大 +60%）。黒帽の死霊術師は死を糧に育つ',
         mods: {}, modText: '固定補正なし ／ 成長：1Lvごとに威力 +1%（最大 +60%）',
@@ -1345,15 +1412,15 @@
       { id: 'luna', name: 'ルナ', spr: 'wizLuna', scale: 3, arch: 'wiz', weapon: 'wisp', ctype: 'boost',
         trait: '月光の加速：開始直後は武器が高速で回り、徐々に通常へ戻る。月帽の夢詠み',
         mods: { area: 0.20 }, modText: '範囲 +20% / 開始時クールダウン大幅減（減衰）',
-        cond: function (M) { return M.bestLevel >= 25; }, condText: '解禁条件：1回の戦いで レベル25 到達', basePrice: 3000 },
+        cond: function (M) { return M.bestLevel >= 7; }, condText: '解禁条件：1回の戦いで レベル7 到達', basePrice: 3000 },
       { id: 'iris', name: 'アイリス', spr: 'knightIris', scale: 3, arch: 'knight', weapon: 'orbit', ctype: 'growth',
         trait: '加速する剣舞：1レベルごとに移動速度 +1%（最大 +25%）。銀青の剣士は戦うほど速くなる',
         mods: { hp: 10 }, modText: '最大HP +10 ／ 成長：1Lvごとに移動 +1%（最大 +25%）',
-        cond: function (M) { return M.bestTime >= 1200; }, condText: '解禁条件：1回の戦いで 20:00 生存', basePrice: 3500 },
+        cond: function (M) { return M.bestTime >= 50; }, condText: '解禁条件：1回の戦いで 0:50 生存', basePrice: 3500 },
       { id: 'yuna', name: 'ユナ', spr: 'wizYuna', scale: 3, arch: 'wiz', weapon: 'zap', ctype: 'growth',
         trait: '貪欲な学び：1レベルごとに経験値 +2%（最大 +60%）。桃帽の秀才は誰より貪欲に学ぶ',
         mods: { greed: 0.10 }, modText: '獲得コイン +10% ／ 成長：1Lvごとに経験値 +2%（最大 +60%）',
-        cond: function (M) { return M.bestLevel >= 30; }, condText: '解禁条件：1回の戦いで レベル30 到達', basePrice: 4000 },
+        cond: function (M) { return M.bestLevel >= 8; }, condText: '解禁条件：1回の戦いで レベル8 到達', basePrice: 4000 },
       { id: 'rex', name: 'レックス', spr: 'knightRex', scale: 3.4, arch: 'knight', weapon: 'axe', ctype: 'trade',
         trait: '狂戦士の契約：威力 +45%の代わりに体と足を差し出す。紅黒の狂騎士は痛みを力に変える',
         mods: { might: 0.45, hp: -40, speed: -0.10 }, modText: '威力 +45% / 最大HP -40 / 移動 -10%',
@@ -1365,7 +1432,7 @@
       { id: 'signa', name: '女王シグナ', spr: 'knightSigna', scale: 3.2, arch: 'knight', weapon: 'bolt', ctype: 'growth',
         trait: '全てを統べる：全能力が高く、レベルごとにさらに伸びる。白金の女王は夜そのものを従える',
         mods: { hp: 60, might: 0.25, speed: 0.15, area: 0.15 }, modText: '最大HP +60 / 威力 +25% / 移動 +15% / 範囲 +15% ／ 成長：レベルごとに威力・経験値微増',
-        cond: function (M) { return M.cleared30; }, condText: '解禁条件：30:00 生存を達成', basePrice: 6666 },
+        cond: function (M) { return M.cleared30; }, condText: '解禁条件：ステージを制覇（最終ボス撃破か1:00生存）', basePrice: 6666 },
       { id: 'orin', name: 'オリン', spr: 'wizOrin', scale: 3.2, arch: 'wiz', weapon: 'orbit', ctype: 'growth',
         trait: '黄金の円環：1レベルごとに威力 +1.5%、移動も少しずつ速くなる（移動は最大 +30%）。金帽の大賢者は終わりなく円を描く',
         mods: { hp: 20, area: 0.10 }, modText: '最大HP +20 / 範囲 +10% ／ 成長：1Lvごとに威力 +1.5%・移動 +0.5%（移動最大 +30%）',
@@ -1378,10 +1445,10 @@
       { id: 'cecile', name: 'セシル', spr: 'wizCecile', scale: 3, arch: 'wiz', weapon: 'fire', ctype: 'growth',
         trait: '広がる火環：5レベルごとに範囲 +6%（最大 +30%）。空色帽の魔術師の炎は戦うほど広がる',
         mods: {}, modText: '固定補正なし ／ 成長：5Lvごとに範囲 +6%（最大 +30%）',
-        cond: function (M) { return M.bestLevel >= 35; }, condText: '解禁条件：1回の戦いで レベル35 到達', basePrice: 4200 },
+        cond: function (M) { return M.bestLevel >= 9; }, condText: '解禁条件：1回の戦いで レベル9 到達', basePrice: 4200 },
       { id: 'hayate', name: 'ハヤテ', spr: 'hoodHayate', scale: 3, arch: 'hood', weapon: 'tracer', ctype: 'boost',
-        trait: '疾走の開幕：開始から約5分間は威力が最大 +55%、時間とともに薄れる。水色フードの跳弾使いは出だしが全て',
-        mods: {}, modText: '固定補正なし ／ 序盤：威力 最大 +55%（約5分で減衰）',
+        trait: '疾走の開幕：開始から約55秒間は威力が最大 +55%、時間とともに薄れる。水色フードの跳弾使いは出だしが全て',
+        mods: {}, modText: '固定補正なし ／ 序盤：威力 最大 +55%（約55秒で減衰）',
         cond: function (M) { return M.totalKills >= 6000; }, condText: '解禁条件：累計 6,000 体撃破', basePrice: 3600 },
       { id: 'gord', name: 'ゴルド', spr: 'knightGord', scale: 3.3, arch: 'knight', weapon: 'cross', ctype: 'trade',
         trait: '黄金の嗅覚：コインと運に全てを賭ける。金鎧の守銭奴は戦場でも稼ぎを忘れない',
@@ -1390,7 +1457,7 @@
       { id: 'mira', name: 'ミラ', spr: 'wizMira', scale: 3, arch: 'wiz', weapon: 'clock', ctype: 'fixed',
         trait: '時環の才：武器が速く回り、範囲も広いが、体は華奢。芽吹き帽の時環使い',
         mods: { haste: 0.10, area: 0.10, hp: -10 }, modText: '武器間隔 -10% / 範囲 +10% / 最大HP -10',
-        cond: function (M) { return M.bestTime >= 1080; }, condText: '解禁条件：1回の戦いで 18:00 生存', basePrice: 3400 },
+        cond: function (M) { return M.bestTime >= 45; }, condText: '解禁条件：1回の戦いで 0:45 生存', basePrice: 3400 },
       /* ===== 隠しキャラ（19体）：解禁するまでキャラ選択画面に姿を見せない ===== */
       { id: 'fortuna', name: 'フォルトゥナ', spr: 'wizFortuna', scale: 3, arch: 'wiz', weapon: 'cross', ctype: 'fixed', hidden: true,
         trait: '運命の女神：クリティカルとコイン運に全振りした運特化。緑帽の女神は笑う者にだけ微笑む',
@@ -1417,8 +1484,8 @@
         mods: { pspeed: 0.30, area: 0.10, speed: -0.05 }, modText: '弾速 +30% / 範囲 +10% / 移動 -5%',
         cond: function (M) { return !!M.stageCleared.factory; }, condText: '解禁条件：『錆びついた工廠』を制覇', basePrice: 5500 },
       { id: 'yue', name: 'ユエ', spr: 'hoodYue', scale: 3, arch: 'hood', weapon: 'lance', ctype: 'boost', hidden: true,
-        trait: '月下の先制：開始から約3分間は武器の間隔が最大 -35%短い。月白フードの槍使いは序盤に全てを賭ける',
-        mods: {}, modText: '固定補正なし ／ 序盤：武器間隔 最大 -35%（約3分で減衰）',
+        trait: '月下の先制：開始から約35秒間は武器の間隔が最大 -35%短い。月白フードの槍使いは序盤に全てを賭ける',
+        mods: {}, modText: '固定補正なし ／ 序盤：武器間隔 最大 -35%（約35秒で減衰）',
         cond: function (M) { return !!M.stageCleared.tower; }, condText: '解禁条件：『天衝く塔』を制覇', basePrice: 6000 },
       { id: 'seraphi', name: 'セラフィ', spr: 'knightSeraphi', scale: 3.2, arch: 'knight', weapon: 'quad', ctype: 'fixed', hidden: true,
         trait: '大聖堂の守護者：倒れても一度だけ復活し、全方位を薙ぐ。金羽の守護騎士',
@@ -1429,9 +1496,9 @@
         mods: { might: 0.50, area: 0.25, speed: -0.20, hp: 50 }, modText: '威力 +50% / 範囲 +25% / 最大HP +50 / 移動 -20%',
         cond: function (M) { return M.stageCleared.forest && M.stageCleared.library && M.stageCleared.factory && M.stageCleared.tower && M.stageCleared.cathedral; }, condText: '解禁条件：全ての戦場を制覇', basePrice: 8500 },
       { id: 'chronos', name: 'クロノス', spr: 'wizChronos', scale: 3, arch: 'wiz', weapon: 'clock', ctype: 'growth', hidden: true,
-        trait: '時の蓄積：戦いが長引くほど強くなる。1分ごとに威力 +3%（最大 +90%）。深海帽の時喰い',
-        mods: { haste: 0.05 }, modText: '武器間隔 -5% ／ 成長：1分ごとに威力 +3%（最大 +90%）',
-        cond: function (M) { return M.cleared30; }, condText: '解禁条件：30:00 生存を達成', basePrice: 9000 },
+        trait: '時の蓄積：戦いが長引くほど強くなる。10秒ごとに威力 +3%（最大 +90%）。深海帽の時喰い',
+        mods: { haste: 0.05 }, modText: '武器間隔 -5% ／ 成長：10秒ごとに威力 +3%（最大 +90%）',
+        cond: function (M) { return M.cleared30; }, condText: '解禁条件：ステージを制覇（最終ボス撃破か1:00生存）', basePrice: 9000 },
       { id: 'hitsugi', name: 'ヒツギ', spr: 'hoodHitsugi', scale: 3, arch: 'hood', weapon: 'song', ctype: 'fixed', hidden: true,
         trait: '棺の番人：全ての棺を開けた者だけが知る存在。ジェムを異常なほど引き寄せ、傷も癒える。灰フードの番人',
         mods: { magnet: 1.00, regen: 0.6, crit: 0.15 }, modText: '吸引 +100% / 回復 +0.6/秒 / クリティカル率 +15%',
@@ -1451,7 +1518,7 @@
       { id: 'seiji', name: 'セイジ', spr: 'wizSeiji', scale: 3, arch: 'wiz', weapon: 'orbit', ctype: 'growth', hidden: true,
         trait: '極まる円環：1レベルごとに威力 +1%（最大 +100%）。白帽の賢者は高みでこそ本領を発揮する',
         mods: {}, modText: '固定補正なし ／ 成長：1Lvごとに威力 +1%（最大 +100%）',
-        cond: function (M) { return M.bestLevel >= 50; }, condText: '解禁条件：1回の戦いで レベル50 到達', basePrice: 8000 },
+        cond: function (M) { return M.bestLevel >= 11; }, condText: '解禁条件：1回の戦いで レベル11 到達', basePrice: 8000 },
       { id: 'wanda', name: 'ワンダ', spr: 'hoodWanda', scale: 3, arch: 'hood', weapon: 'wisp', ctype: 'fixed', hidden: true,
         trait: '永遠の旅人：足が速くジェムも集めるが、体は軽い。琥珀フードの旅人は止まることを知らない',
         mods: { speed: 0.25, magnet: 0.50, hp: -20 }, modText: '移動 +25% / 吸引 +50% / 最大HP -20',
@@ -1459,11 +1526,11 @@
       { id: 'fudou', name: 'フドウ', spr: 'knightFudou', scale: 3.6, arch: 'knight', weapon: 'aura', ctype: 'fixed', hidden: true,
         trait: '不動の岩壁：防御と回復で絶対に倒れない。代わりに足は岩のように重い。灰鎧の不動騎士',
         mods: { armor: 4, regen: 1.2, speed: -0.25, hp: 60 }, modText: '防御 +4 / 回復 +1.2/秒 / 最大HP +60 / 移動 -25%',
-        cond: function (M) { return M.bestTime >= 1500; }, condText: '解禁条件：1回の戦いで 25:00 生存', basePrice: 7000 },
+        cond: function (M) { return M.bestTime >= 55; }, condText: '解禁条件：1回の戦いで 0:55 生存', basePrice: 7000 },
       { id: 'hikari', name: 'ヒカリ', spr: 'hoodHikari', scale: 3, arch: 'hood', weapon: 'bolt', ctype: 'boost', hidden: true,
-        trait: '光速の開幕：開始から約4分間は移動速度が最大 +80%。淡黄フードの光使いは誰にも追いつけない',
-        mods: {}, modText: '固定補正なし ／ 序盤：移動 最大 +80%（約4分で減衰）',
-        cond: function (M) { return M.totalTime >= 18000; }, condText: '解禁条件：累計プレイ 5時間', basePrice: 6500 },
+        trait: '光速の開幕：開始から約45秒間は移動速度が最大 +80%。淡黄フードの光使いは誰にも追いつけない',
+        mods: {}, modText: '固定補正なし ／ 序盤：移動 最大 +80%（約45秒で減衰）',
+        cond: function (M) { return M.totalTime >= 1800; }, condText: '解禁条件：累計プレイ 30分', basePrice: 6500 },
       { id: 'master', name: 'マスター', spr: 'knightMaster', scale: 3.2, arch: 'knight', weapon: 'lance', ctype: 'growth', hidden: true,
         trait: '全戦士の師：全ての通常の戦士を従えた者だけが辿り着く境地。全能力が高く、範囲は戦うほど広がる。白金の師範',
         mods: { hp: 40, might: 0.15, speed: 0.10, area: 0.10 }, modText: '最大HP +40 / 威力 +15% / 移動 +10% / 範囲 +10% ／ 成長：1Lvごとに範囲 +0.5%（最大 +40%）',
@@ -1485,7 +1552,7 @@
 
     /* ================= ステージ定義（名前・地形・敵名は自作。仕組みと数値の構造は本家準拠） =================
        解禁チェーン：森（初期）→ 書庫（森でLv20）→ 工廠（書庫でLv40）→ 塔（工廠でLv60）→ 大聖堂（塔でLv80）
-       制限時間は全ステージ30:00。制覇でボーナスコイン +500 */
+       制限時間は全ステージ1:00（60秒）。最終ボス撃破か生存で制覇、ボーナスコイン +500 */
     var CORR_H = 250;      /* 回廊の半分の高さ（幅） */
     var HALL_X = 1600, HALL_Y = 1150; /* 大聖堂ホールの半分の広さ */
     var STAGES = [
@@ -1498,25 +1565,25 @@
       { id: 'library', glyph: '書', color: '#c9a45c', name: '沈黙の書庫', terrain: 'hcorr', decor: 'library',
         short: '上下が壁の横長回廊 ／ 敵は左右からだけ',
         desc: '上下を書架の壁に閉ざされた、東西に果てしなく長い回廊。敵は左右からだけ現れる。静寂の中に棺が置かれている',
-        mods: { speed: 0.25, xp: 0.25 }, unlockFrom: 'forest', unlockLv: 20,
+        mods: { speed: 0.25, xp: 0.25 }, unlockFrom: 'forest', unlockLv: 5,
         foes: { ghost: 1.5, skel: 1.3, slime: 0.7 },
         coffinPos: { x: 980, y: 0 }, guardType: 'ghost', guardN: 10 },
       { id: 'factory', glyph: '工', color: '#d08a4e', name: '錆びついた工廠', terrain: 'factory', decor: 'factory',
         short: '四方から出現 ／ 障害物あり',
         desc: '機械と資材が散らかる工場跡。障害物が進路をふさぐが、敵は四方から来る。資材置き場の陰に棺が隠れている',
-        mods: { speed: 0.25, gold: 0.20 }, unlockFrom: 'library', unlockLv: 40,
+        mods: { speed: 0.25, gold: 0.20 }, unlockFrom: 'library', unlockLv: 7,
         foes: { zombie: 1.4, brute: 1.3, bat: 0.7 },
         coffinPos: { x: -720, y: 480 }, guardType: 'brute', guardN: 5 },
       { id: 'tower', glyph: '塔', color: '#7a9cc9', name: '天衝く塔', terrain: 'vcorr', decor: 'tower',
         short: '左右が壁の縦長回廊 ／ 敵は上下から',
         desc: '左右を石壁に閉ざされた、上下に果てしなく長い塔の回廊。敵は上下から現れる。はるか北の小部屋に棺が安置されている',
-        mods: { speed: 0.25, gold: 0.30 }, unlockFrom: 'factory', unlockLv: 60,
+        mods: { speed: 0.25, gold: 0.30 }, unlockFrom: 'factory', unlockLv: 9,
         foes: { skel: 1.4, ghost: 1.2, bat: 1.2 },
         coffinPos: { x: 0, y: -980 }, guardType: 'skel', guardN: 12 },
       { id: 'cathedral', glyph: '堂', color: '#b48ae0', name: '星影の大聖堂', terrain: 'hall', decor: 'cathedral',
         short: '壁に囲まれた広いホール',
         desc: 'ステンドグラスの光が差す広大なホール。四方を壁に囲まれた最後の戦場で、祭壇の脇に棺が眠る',
-        mods: { speed: 0.40, gold: 0.40 }, unlockFrom: 'tower', unlockLv: 80,
+        mods: { speed: 0.40, gold: 0.40 }, unlockFrom: 'tower', unlockLv: 11,
         foes: { ghost: 1.4, brute: 1.3, skel: 1.2 },
         coffinPos: { x: 1080, y: -720 }, guardType: 'ghost', guardN: 12 }
     ];
@@ -1584,10 +1651,10 @@
       heal:   { glyph: '鳥', color: '#ff9d5c', name: '香ばし焼き鳥', w: 12,  gate: 0 },
       coin1:  { glyph: '金', color: '#e8c268', name: '金貨',         w: 50,  gate: 0 },
       coin10: { glyph: '袋', color: '#e8c268', name: '金貨袋',       w: 10,  gate: 0 },
-      coin100:{ glyph: '大', color: '#ffd94a', name: '大きな金貨袋', w: 1,   gate: 5 },
-      wipe:   { glyph: '鈴', color: '#f5f0ff', name: '破魔の鈴',     w: 1,   gate: 8 },
-      freeze: { glyph: '氷', color: '#aef3ff', name: '氷結の砂時計', w: 2,   gate: 4 },
-      vacuum: { glyph: '渦', color: '#7affd4', name: '引き寄せの渦', w: 2,   gate: 12 },
+      coin100:{ glyph: '大', color: '#ffd94a', name: '大きな金貨袋', w: 1,   gate: 3 },
+      wipe:   { glyph: '鈴', color: '#f5f0ff', name: '破魔の鈴',     w: 1,   gate: 4 },
+      freeze: { glyph: '氷', color: '#aef3ff', name: '氷結の砂時計', w: 2,   gate: 2 },
+      vacuum: { glyph: '渦', color: '#7affd4', name: '引き寄せの渦', w: 2,   gate: 5 },
       flame:  { glyph: '炎', color: '#ff8a5c', name: '火吹きの実',   w: 1,   gate: 0 },
       luck:   { glyph: '葉', color: '#c8ffb0', name: '四つ葉の芽',   w: 0.5, gate: 0 }
     };
@@ -1930,7 +1997,7 @@
       el.innerHTML = '出撃 <b>' + META.totalRuns + '</b> 回　累計撃破 <b>' + fmtN(META.totalKills) + '</b> 体<br />' +
         '最長生存 <b>' + fmtTime(META.bestTime) + '</b>　最高レベル <b>' + META.bestLevel + '</b><br />' +
         '制覇した戦場 <b>' + clearedStages + ' / ' + STAGES.length + '</b>' +
-        (META.cleared30 ? '　<b style="color:var(--good)">30分制覇 達成済み</b>' : '');
+        (META.cleared30 ? '　<b style="color:var(--good)">ステージ制覇 達成済み</b>' : '');
     }
     function goTitle() {
       state = 'title';
@@ -1963,7 +2030,7 @@
         row.className = 'shoprow';
         var pips = '';
         for (var i = 0; i < pu.max; i++) pips += '<span class="pip' + (i < rank ? ' on' : '') + '"></span>';
-        row.innerHTML = '<span class="ic" style="background:' + pu.color + '">' + pu.glyph + '</span>' +
+        row.innerHTML = '<span class="ic" style="background:' + pu.color + '">' + iconHTML(iconKeyForPower(pu.id)) + '</span>' +
           '<span style="flex:1 1 auto"><span class="nm">' + pu.name + '</span>' +
           '<span class="ds" style="display:block">' + pu.desc + '</span>' +
           '<span class="pips">' + pips + '</span></span>';
@@ -2103,7 +2170,7 @@
         if (META.stageCleared[st.id]) badges += '<span class="sbadge">制覇済み</span>';
         var cc = charById(COFFIN_CHARS[st.id]);
         if (META.coffin[cc.id]) badges += '<span class="sbadge coffin">棺 解禁済</span>';
-        card.innerHTML = '<span class="sic" style="background:' + st.color + '">' + st.glyph + '</span>' +
+        card.innerHTML = '<span class="sic" style="background:' + st.color + '">' + iconHTML(st.id) + '</span>' +
           '<span style="flex:1 1 auto"><span class="sn">' + st.name + '</span>' +
           '<span class="sd" style="display:block">' + (un ? st.short : '解禁条件：『' + stageById(st.unlockFrom).name + '』で Lv' + st.unlockLv + ' 到達') + '</span>' +
           (un ? '<span class="sm" style="display:block">' + stageModsText(st) + '</span>' : '') +
@@ -2124,7 +2191,7 @@
           '（『' + stageById(st.unlockFrom).name + '』での最高到達レベル：Lv' + (META.stageBestLevel[st.unlockFrom] || 0) + '）</div>';
       } else {
         html += '<div class="ddesc">' + st.desc + '</div>';
-        html += '<div class="dmods">制限時間 <b>30:00</b>（制覇でボーナスコイン <b>+500 G</b>）<br />補正：<b>' + stageModsText(st) + '</b><br />' +
+        html += '<div class="dmods">制限時間 <b>1:00</b>（45秒で最終ボス出現／撃破か60秒生存で制覇、ボーナス <b>+500 G</b>）<br />補正：<b>' + stageModsText(st) + '</b><br />' +
           '最高到達レベル：<b>Lv' + (META.stageBestLevel[st.id] || 0) + '</b>' + (META.stageCleared[st.id] ? '　／　<b style="color:var(--good)">制覇済み</b>' : '') + '<br />' +
           '棺の戦士：<b>' + cc.name + '</b>（' + (META.coffin[cc.id] ? '棺は開かれ、解禁済みです' : 'この戦場のどこかに棺が眠っています') + '）<br />' +
           '配置アイテム：<b>' + stageItemNames(st) + '</b>（決まった場所に置かれ、拾うと6枠を超えて持てます）</div>';
@@ -2162,7 +2229,8 @@
     });
 
     /* ================= ゲーム状態 ================= */
-    var GOAL_TIME = 1800;
+    var GOAL_TIME = 60;
+    var FINAL_BOSS_TIME = 45;
     var G = null;
     var projSeq = 1;
 
@@ -2247,20 +2315,20 @@
       if (c.id === 'signa') { s.dmgMul *= 1 + lv * 0.005; s.growthMul *= 1 + lv * 0.003; }
       if (c.id === 'sera') s.dmgMul *= 1 + Math.min(0.50, Math.floor(lv / 5) * 0.10);
       if (c.id === 'ember') s.areaMul *= 1 + 0.80 * Math.max(0, 1 - (lv - 1) * 0.06);
-      if (c.id === 'kaito') s.cdMul *= 1 - 0.45 * Math.max(0, 1 - G.time / 240);
+      if (c.id === 'kaito') s.cdMul *= 1 - 0.45 * Math.max(0, 1 - G.time / 45);
       if (c.id === 'iris') s.speedMul *= 1 + Math.min(0.25, lv * 0.01);
       if (c.id === 'yuna') s.growthMul *= 1 + Math.min(0.60, lv * 0.02);
       if (c.id === 'lila') s.dmgMul *= 1 + 0.60 * Math.max(0, 1 - (lv - 1) * 0.05);
       if (c.id === 'orin') { s.dmgMul *= 1 + lv * 0.015; s.speedMul *= 1 + Math.min(0.30, lv * 0.005); }
       if (c.id === 'cecile') s.areaMul *= 1 + Math.min(0.30, Math.floor(lv / 5) * 0.06);
-      if (c.id === 'hayate') s.dmgMul *= 1 + 0.55 * Math.max(0, 1 - G.time / 300);
+      if (c.id === 'hayate') s.dmgMul *= 1 + 0.55 * Math.max(0, 1 - G.time / 55);
       if (c.id === 'gratton') s.dmgMul *= 1 + Math.min(0.80, lv * 0.02);
       if (c.id === 'mugen') s.growthMul *= 1 + Math.min(0.90, lv * 0.03);
-      if (c.id === 'yue') s.cdMul *= 1 - 0.35 * Math.max(0, 1 - G.time / 180);
-      if (c.id === 'chronos') s.dmgMul *= 1 + Math.min(0.90, Math.floor(G.time / 60) * 0.03);
+      if (c.id === 'yue') s.cdMul *= 1 - 0.35 * Math.max(0, 1 - G.time / 35);
+      if (c.id === 'chronos') s.dmgMul *= 1 + Math.min(0.90, Math.floor(G.time / 10) * 0.03);
       if (c.id === 'senri') s.pspeedMul *= 1 + Math.min(0.45, lv * 0.015);
       if (c.id === 'seiji') s.dmgMul *= 1 + Math.min(1.00, lv * 0.01);
-      if (c.id === 'hikari') s.speedMul *= 1 + 0.80 * Math.max(0, 1 - G.time / 240);
+      if (c.id === 'hikari') s.speedMul *= 1 + 0.80 * Math.max(0, 1 - G.time / 45);
       if (c.id === 'master') s.areaMul *= 1 + Math.min(0.40, lv * 0.005);
       s.maxHp = Math.max(1, s.maxHp);
       var oldMax = p.maxHp || s.maxHp;
@@ -2286,7 +2354,7 @@
         timers: { slash: 0.6, bolt: 0.4, knife: 0.3, zap: 1.4, axe: 0.9, wisp: 0.7, orbitA: 0, auraTick: 0, slashSide: 1,
           whip: 0.5, cross: 0.8, fire: 1.0, pool: 1.2, tracer: 0.6, penta: 3, quad: 0.5, song: 0.7, songSide: 1,
           missile: 0.9, lance: 1.1, clockA: 0, grimA: 0 },
-        spawnT: 1.1, ringT: 26, bossMin: 0, reaperT: 6, auraPulse: 0, mergeT: 0,
+        spawnT: 0.4, ringT: 18, bossMin: 0, reaperT: 6, auraPulse: 0, mergeT: 0, finalBossSpawned: false, finalBossDown: false,
         enemies: [], projs: [], gems: [], coinArr: [], parts: [], novas: [], pools: [],
         zapFx: [], dmgs: [], rings: [], chests: [],
         lights: [], lightDead: {}, pickups: [], labels: [], stageItems: [],
@@ -2354,6 +2422,7 @@
       { type: 'ghost', name: '霧の支配者' }, { type: 'brute', name: '古の巨像' },
       { type: 'skel', name: '冥府の番人' }, { type: 'brute', name: '夜の覇者' }
     ];
+    function progMin() { return (G ? G.time : 0) / 60 * 15; } /* 60秒を15分相当に圧縮した進行度（分） */
     function hpMulAt(min) {
       /* ドバドバ調整：出現量を約3倍に増やした分、体力の伸びはさらに緩やかにした
          （30分で約16倍）。総耐久（出現数×体力）は旧仕様と同程度に収め、
@@ -2408,11 +2477,11 @@
     }
     function addEnemy(type, x, y, opts) {
       if (G.enemies.length >= 600) return null; /* 同時存在の上限（ドバドバ調整で430→600。判定は空間グリッド併用で軽さを維持） */
-      var base = ETYPES[type], min = G.time / 60;
+      var base = ETYPES[type], min = progMin();
       var o = opts || {};
       var hpM = hpMulAt(min) * (o.hpMul || 1);
       var e = {
-        type: type, elite: !!o.elite, boss: !!o.boss, reaper: !!o.reaper, bossName: o.bossName || '',
+        type: type, elite: !!o.elite, boss: !!o.boss, finalBoss: !!o.finalBoss, reaper: !!o.reaper, bossName: o.bossName || '',
         x: x, y: y,
         hp: base.hp * hpM, maxHp: base.hp * hpM,
         sp: base.sp * (0.9 + Math.random() * 0.25) * (o.spMul || 1) * (1 + ((G.player && G.player.stats) ? G.player.stats.curse : 0) * 0.4),
@@ -2425,7 +2494,7 @@
       return e;
     }
     function spawnEnemy(forceType) {
-      var min = G.time / 60;
+      var min = progMin();
       var type = forceType || pickType(min);
       var elite = (min >= 4 && type !== 'brute' && Math.random() < 0.022);
       var pos = spawnPos();
@@ -2442,6 +2511,16 @@
       if (e) { banner('⚠ ' + def.name + ' 現る ⚠', true); sfx('boss'); G.shake = Math.min(12, G.shake + 5); }
       return e;
     }
+    function spawnFinalBoss() {
+      var def = BOSS_CYCLE[BOSS_CYCLE.length - 1];
+      var pos = spawnPos(Math.sqrt(W * W + H * H) / 2 + 110);
+      var e = addEnemy(def.type, pos.x, pos.y, {
+        boss: true, finalBoss: true, bossName: '最終ボス ' + def.name,
+        hpMul: 14, rMul: 3.1, scMul: 3.1, spMul: 0.7, dmgMul: 1.7, xpMul: 10
+      });
+      if (e) { e.finalBoss = true; banner('⚠ 最終ボス ' + def.name + ' 現る ⚠', true); sfx('boss'); G.shake = Math.min(13, G.shake + 6); }
+      return e;
+    }
     function spawnReaper() {
       var pos = spawnPos(Math.sqrt(W * W + H * H) / 2 + 80);
       var e = addEnemy('skel', pos.x, pos.y, { reaper: true, bossName: '死神', hpMul: 1, spMul: 1, rMul: 2.1, scMul: 4.6, dmgMul: 1 });
@@ -2454,7 +2533,7 @@
       return e;
     }
     function spawnTick(dt) {
-      var min = G.time / 60;
+      var min = progMin();
       G.spawnT -= dt;
       if (G.spawnT <= 0) {
         var curseLv = (G.player && G.player.stats) ? G.player.stats.curse : 0;
@@ -2464,19 +2543,22 @@
            30分ヘッドレスシミュレーション検証：伸ばし続ける案は20分以降に敵が上限600へ
            張り付いて破綻したが、この頭打ち案は張り付き0%・後半の最大でも約290体で、
            画面が埋まる密度を保ちながら破綻しないことを確認した */
-        var mm = Math.min(min, 17);
-        var interval = Math.max(0.50, 1.04 - mm * 0.032) / (1 + curseLv * 0.5);
+        var mm = Math.min(min, 15);
+        var interval = Math.max(0.34, 0.62 - mm * 0.02) / (1 + curseLv * 0.5);
         G.spawnT = interval;
-        var batch = Math.min(10, 3 + Math.floor(mm * 0.44) + Math.floor(curseLv * 2));
+        var batch = Math.min(11, 5 + Math.floor(mm * 0.45) + Math.floor(curseLv * 2));
         for (var i = 0; i < batch; i++) spawnEnemy(null);
       }
-      var bossIdx = Math.floor(G.time / 120);
-      if (bossIdx > G.bossMin && G.time >= 120) { G.bossMin = bossIdx; spawnBoss(G.time / 60); }
-      if (min >= 5) {
+      if (!G.finalBossSpawned && !G.cleared && G.time >= FINAL_BOSS_TIME) {
+        G.finalBossSpawned = true;
+        var fb = spawnFinalBoss();
+        if (!fb) { /* 上限で出せなかった場合は少し待って再試行 */ G.finalBossSpawned = false; G.time = FINAL_BOSS_TIME - 0.5; }
+      }
+      if (min >= 2.5) {
         G.ringT -= dt;
         if (G.ringT <= 0) {
-          G.ringT = 30;
-          var n = 10 + Math.floor(min * 1.2);
+          G.ringT = 18;
+          var n = 10 + Math.floor(min * 0.9);
           var d = Math.max(W, H) * 0.62 + 40;
           for (var j = 0; j < n; j++) {
             var a = (j / n) * Math.PI * 2;
@@ -2485,10 +2567,7 @@
           }
         }
       }
-      if (G.cleared && state === 'playing') {
-        G.reaperT -= dt;
-        if (G.reaperT <= 0) { G.reaperT = 25; spawnReaper(); }
-      }
+      /* クリア後の継続プレイはそのまま遊べる（死神は出さない） */
     }
 
     /* ================= ドロップ ================= */
@@ -2574,6 +2653,7 @@
       if (e.reaper) { /* 死神は基本倒せない */ }
       if (e.boss) {
         G.bossKills++;
+        if (e.finalBoss) G.finalBossDown = true;
         dropGem(e.x, e.y, 20); dropGem(e.x + 16, e.y + 8, 10);
         dropCoins(e.x, e.y, 25);
         G.chests.push({ x: e.x, y: e.y, seed: Math.random() * 6.28 });
@@ -3613,20 +3693,27 @@
       updateFx(dt);
       G.cam.x = p.x - W / 2; G.cam.y = p.y - H / 2;
 
-      if (!G.cleared && state === 'playing' && G.time >= GOAL_TIME) {
-        G.cleared = true; META.cleared30 = true;
-        META.stageCleared[G.stageId] = true;
-        noteMidUnlocks();
-        var clearBonus = Math.round(500 * p.stats.greedMul);
-        addCoins(500);
-        scheduleSave();
-        document.getElementById('clear-kills').textContent = fmtN(G.kills);
-        document.getElementById('clear-lv').textContent = p.lv;
-        document.getElementById('clear-coins').textContent = fmtN(G.coinsRun);
-        document.getElementById('clear-bonus').textContent = '『' + G.stageDef.name + '』制覇ボーナス ＋' + fmtN(clearBonus) + ' G';
-        show('clearov'); state = 'clear'; sfx('clear');
+      if (!G.cleared && state === 'playing' && (G.finalBossDown || G.time >= GOAL_TIME)) {
+        triggerClear(G.finalBossDown ? 'boss' : 'survive');
       }
       updateHud();
+    }
+    function triggerClear(how) {
+      if (G.cleared) return;
+      G.cleared = true; META.cleared30 = true;
+      META.stageCleared[G.stageId] = true;
+      noteMidUnlocks();
+      var p = G.player;
+      var clearBonus = Math.round(500 * p.stats.greedMul);
+      addCoins(500);
+      scheduleSave();
+      document.getElementById('clear-title').textContent = how === 'boss' ? '最終ボス撃破！ステージクリア！' : '60秒 生き残りました！';
+      document.getElementById('clear-sub').textContent = how === 'boss' ? '最終ボスを倒してクリアしました' : '最終ボスは倒せませんでしたが、60秒を生き抜いてクリアしました';
+      document.getElementById('clear-kills').textContent = fmtN(G.kills);
+      document.getElementById('clear-lv').textContent = p.lv;
+      document.getElementById('clear-coins').textContent = fmtN(G.coinsRun);
+      document.getElementById('clear-bonus').textContent = '『' + G.stageDef.name + '』制覇ボーナス ＋' + fmtN(clearBonus) + ' G';
+      show('clearov'); state = 'clear'; sfx('clear');
     }
     function onPlayerDeath() {
       var p = G.player;
@@ -3658,7 +3745,7 @@
       burst(p.x, p.y, '#ffd94a', 22, 215);
       burst(p.x, p.y, '#aef3ff', 12, 150);
     }
-    function xpNextFor(lv) { return Math.floor(5 + (lv - 1) * 4 + Math.pow(lv - 1, 1.8)); }
+    function xpNextFor(lv) { return Math.floor(4 + (lv - 1) * 2.4 + Math.pow(lv - 1, 1.5) * 0.55); } /* 60秒で数回〜10回前後レベルアップする速いペース */
     function gainXp(v) {
       var p = G.player;
       p.xp += v;
@@ -3711,22 +3798,22 @@
       picks.forEach(function (c) {
         var btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'choice';
-        var glyph, color, name, desc, tag, tagCls = '';
+        var iconKey, color, name, desc, tag, tagCls = '';
         if (c.kind === 'wnew' || c.kind === 'wup') {
           var info = WEAPONS[c.key];
-          glyph = info.glyph; color = info.color; name = info.name;
+          iconKey = c.key; color = info.color; name = info.name;
           if (c.kind === 'wnew') { desc = info.descNew; tag = 'NEW'; }
           else { desc = info.descUp; tag = 'Lv ' + G.weapons[c.key] + ' → ' + (G.weapons[c.key] + 1); tagCls = 'up'; }
         } else if (c.kind === 'pnew' || c.kind === 'pup') {
           var pi = PASSIVES[c.key];
-          glyph = pi.glyph; color = pi.color; name = pi.name; desc = pi.desc;
+          iconKey = c.key; color = pi.color; name = pi.name; desc = pi.desc;
           if (c.kind === 'pnew') tag = 'NEW'; else { tag = 'Lv ' + G.passives[c.key] + ' → ' + (G.passives[c.key] + 1); tagCls = 'up'; }
         } else if (c.kind === 'heal') {
-          glyph = '癒'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 40 回復します'; tag = '回復'; tagCls = 'up';
+          iconKey = 'regen'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 40 回復します'; tag = '回復'; tagCls = 'up';
         } else {
-          glyph = '金'; color = '#e8c268'; name = '金貨袋'; desc = 'コインを 25 枚得ます'; tag = 'コイン'; tagCls = 'up';
+          iconKey = 'coin10'; color = '#e8c268'; name = '金貨袋'; desc = 'コインを 25 枚得ます'; tag = 'コイン'; tagCls = 'up';
         }
-        btn.innerHTML = '<span class="ic" style="background:' + color + '">' + glyph + '</span>' +
+        btn.innerHTML = '<span class="ic" style="background:' + color + '">' + iconHTML(iconKey) + '</span>' +
           '<span style="flex:1 1 auto"><span class="nm">' + name + '</span><span class="ds" style="display:block">' + desc + '</span></span>' +
           '<span class="tag ' + tagCls + '">' + tag + '</span>';
         btn.addEventListener('click', function () {
@@ -3809,12 +3896,12 @@
       G.rings.push({ x: x, y: y, r: 10, life: 0.6, max: 0.6 });
       burst(x, y, '#ffd94a', 24, 200);
       burst(x, y, '#ffffff', 8, 140);
-      var title = '宝箱を開けた！', glyph, color, name, desc, isEvo = false;
+      var title = '宝箱を開けた！', iconKey, color, name, desc, isEvo = false;
       var ek = evoCandidate();
       if (ek) {
         G.evolved[ek] = true;
         var info = WEAPONS[ek];
-        glyph = info.glyph; color = '#e8c268'; name = info.evoName; desc = info.evoDesc + '（' + info.name + ' が進化した）';
+        iconKey = ek; color = '#e8c268'; name = info.evoName; desc = info.evoDesc + '（' + info.name + ' が進化した）';
         title = '武器が進化した！'; isEvo = true;
         sfx('evo');
       } else {
@@ -3824,14 +3911,14 @@
           applyChoice(c);
           if (c.kind === 'wnew' || c.kind === 'wup') {
             var wi = WEAPONS[c.key];
-            glyph = wi.glyph; color = wi.color; name = wi.name;
+            iconKey = c.key; color = wi.color; name = wi.name;
             desc = c.kind === 'wnew' ? wi.descNew : wi.descUp;
           } else {
             var pi2 = PASSIVES[c.key];
-            glyph = pi2.glyph; color = pi2.color; name = pi2.name; desc = pi2.desc;
+            iconKey = c.key; color = pi2.color; name = pi2.name; desc = pi2.desc;
           }
         } else {
-          glyph = '癒'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 50 回復します';
+          iconKey = 'regen'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 50 回復します';
           p.hp = Math.min(p.maxHp, p.hp + 50);
         }
         sfx('chest');
@@ -3841,7 +3928,7 @@
       computeStats(); refreshInv();
       document.getElementById('chest-title').textContent = title;
       var icEl = document.getElementById('chest-ic');
-      icEl.textContent = glyph; icEl.style.background = color;
+      icEl.innerHTML = iconHTML(iconKey); icEl.style.background = color;
       document.getElementById('chest-name').textContent = name;
       document.getElementById('chest-desc').textContent = desc;
       document.getElementById('chest-coins').textContent = '＋ コイン ' + bonus + ' 枚';
@@ -3878,7 +3965,7 @@
         var d = document.createElement('span');
         d.className = 'chip' + (G.evolved[k] ? ' evo' : '');
         d.style.background = WEAPONS[k].color;
-        d.innerHTML = WEAPONS[k].glyph + '<span class="clv">' + (G.evolved[k] ? '進' : G.weapons[k]) + '</span>';
+        d.innerHTML = iconHTML(k) + '<span class="clv">' + (G.evolved[k] ? '★' : G.weapons[k]) + '</span>';
         wbox.appendChild(d);
       });
       PKEYS.forEach(function (k) {
@@ -3886,7 +3973,7 @@
         var d = document.createElement('span');
         d.className = 'chip';
         d.style.background = PASSIVES[k].color;
-        d.innerHTML = PASSIVES[k].glyph + '<span class="clv">' + G.passives[k] + '</span>';
+        d.innerHTML = iconHTML(k) + '<span class="clv">' + G.passives[k] + '</span>';
         pbox.appendChild(d);
       });
     }
@@ -3898,7 +3985,8 @@
       xpfill.classList.toggle('glow', G.xpGlow > 0);
       lvbadge.textContent = 'Lv ' + p.lv;
       timetext.textContent = fmtTime(G.time);
-      var goalBase = G.cleared ? '死神が迫っている…' : (G.stageDef ? G.stageDef.name + ' ／ 30:00 生存' : '目標 30:00 生存');
+      var remain = Math.max(0, Math.ceil(GOAL_TIME - G.time));
+      var goalBase = G.cleared ? 'クリア済み（継続中）' : (G.finalBossSpawned ? '最終ボスを倒せ！ 残り ' + remain + '秒' : (G.stageDef ? G.stageDef.name + ' ／ 残り ' + remain + '秒' : '残り ' + remain + '秒'));
       if (G.freezeT > 0) goalBase += ' ／ 凍結 ' + Math.ceil(G.freezeT) + '秒';
       if (G.flameT > 0) goalBase += ' ／ 火吹き ' + Math.ceil(G.flameT) + '秒';
       goaltext.textContent = goalBase;
@@ -4014,7 +4102,7 @@
     document.getElementById('over-title-btn').addEventListener('click', function () { goTitle(); });
     document.getElementById('continuebtn').addEventListener('click', function () {
       hide('clearov'); state = 'playing'; G.reaperT = 6;
-      banner('死神が来る…', true); sfx('boss');
+      banner('クリア後も戦い続けます', false);
     });
     document.getElementById('clear-end').addEventListener('click', function () { hide('clearov'); finishRun(); });
     document.getElementById('pausebtn').addEventListener('click', function () {
@@ -4053,11 +4141,11 @@
         else if (lv > 0) { stHtml = 'Lv ' + lv + ' / ' + (w.maxLv || 8); stCls = 'own'; }
         else { stHtml = '未所持'; stCls = ''; }
         html += '<div class="grimrow' + (done ? ' evodone' : '') + '">' +
-          '<span class="ic" style="background:' + w.color + '">' + w.glyph + '</span>' +
+          '<span class="ic" style="background:' + w.color + '">' + iconHTML(k) + '</span>' +
           '<span style="flex:1 1 auto"><span class="gn">' + w.name + '</span>' +
           '<span class="gd" style="display:block">必要パッシブ：<b>' + pairText(w) + '</b></span></span>' +
           '<span class="arrow">→</span>' +
-          '<span class="ic evoic">' + w.glyph + '</span>' +
+          '<span class="ic evoic">' + iconHTML(k) + '</span>' +
           '<span style="flex:1 1 auto"><span class="gn">' + w.evoName + '</span>' +
           '<span class="gd" style="display:block">' + w.evoDesc + '</span></span>' +
           '<span class="st ' + stCls + '">' + stHtml + '</span></div>';
@@ -4067,7 +4155,7 @@
         var pi = PASSIVES[k];
         var lv = (G && G.passives[k]) || 0;
         html += '<span class="paschip' + (lv > 0 ? ' ownp' : '') + '">' +
-          '<span class="pic" style="background:' + pi.color + '">' + pi.glyph + '</span>' +
+          '<span class="pic" style="background:' + pi.color + '">' + iconHTML(k) + '</span>' +
           '<span>' + pi.name + (pi.special ? '（特殊）' : '') + '<br /><span class="plv">' + pi.desc + '</span></span>' +
           '<span class="plv">' + (lv > 0 ? 'Lv ' + lv : '未所持') + ' / 最大' + pi.max + '</span></span>';
       });
@@ -4416,6 +4504,52 @@
         }
       }
     }
+
+    /* キャンバス用ピクトグラム（文字を使わず形で描く） */
+    function drawPictogram(key, x, y, s, col) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s / 12, s / 12);
+      ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      function circ(cx, cy, r, fill) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); if (fill === false) ctx.stroke(); else ctx.fill(); }
+      function tri(a,b,c,d,e,f){ ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.lineTo(e,f); ctx.closePath(); ctx.fill(); }
+      switch (key) {
+        case 'heal': circ(-2,-2,5.5); ctx.beginPath(); ctx.moveTo(1,1); ctx.lineTo(7,7); ctx.lineWidth=3.4; ctx.stroke(); circ(8,6,2.6); circ(6,10,2.6); break;
+        case 'coin1': circ(0,0,8.5); ctx.globalAlpha=.55; circ(0,0,4.5,false); ctx.globalAlpha=1; break;
+        case 'coin10': case 'coin100': case 'coins': ctx.beginPath(); ctx.moveTo(-3,-10); ctx.lineTo(3,-10); ctx.lineTo(4,-6); ctx.quadraticCurveTo(9,-3,9,2); ctx.quadraticCurveTo(9,9,0,9); ctx.quadraticCurveTo(-9,9,-9,2); ctx.quadraticCurveTo(-9,-3,-4,-6); ctx.closePath(); ctx.fill(); if(key==='coin100'){ctx.fillStyle='#fff'; ctx.globalAlpha=.65; circ(0,3,3); ctx.globalAlpha=1;} break;
+        case 'wipe': ctx.beginPath(); ctx.moveTo(0,-9); ctx.quadraticCurveTo(7,-9,7,-1); ctx.quadraticCurveTo(7,4,9,6); ctx.lineTo(-9,6); ctx.quadraticCurveTo(-7,4,-7,-1); ctx.quadraticCurveTo(-7,-9,0,-9); ctx.fill(); circ(0,9,2.4); break;
+        case 'freeze': for(var a1=0;a1<3;a1++){var an=a1*Math.PI/3; ctx.beginPath(); ctx.moveTo(-Math.cos(an)*9,-Math.sin(an)*9); ctx.lineTo(Math.cos(an)*9,Math.sin(an)*9); ctx.lineWidth=2; ctx.stroke();} circ(0,0,1.8); break;
+        case 'vacuum': ctx.beginPath(); ctx.arc(0,0,8,0.4,5.2); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,4.5,0.4,5.2); ctx.stroke(); circ(1,1,1.6); break;
+        case 'flame': case 'aura': case 'fire': ctx.beginPath(); ctx.moveTo(0,-10); ctx.quadraticCurveTo(2,-4,5,0); ctx.quadraticCurveTo(8,5,4,8); ctx.quadraticCurveTo(0,11,-4,8); ctx.quadraticCurveTo(-8,5,-5,-1); ctx.quadraticCurveTo(-2,-5,0,-10); ctx.fill(); break;
+        case 'luck': circ(-4,-4,4); circ(4,-4,4); circ(-4,3,4); circ(4,3,4); ctx.beginPath(); ctx.moveTo(1,5); ctx.quadraticCurveTo(1,9,-2,11); ctx.stroke(); break;
+        case 'vigor': case 'hp': ctx.beginPath(); ctx.moveTo(0,9); ctx.quadraticCurveTo(-10,2,-9,-4); ctx.quadraticCurveTo(-8,-9,-3,-9); ctx.quadraticCurveTo(0,-9,0,-5); ctx.quadraticCurveTo(0,-9,3,-9); ctx.quadraticCurveTo(8,-9,9,-4); ctx.quadraticCurveTo(10,2,0,9); ctx.fill(); break;
+        case 'might': ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-8,-5); ctx.lineTo(-8,5); ctx.moveTo(8,-5); ctx.lineTo(8,5); ctx.moveTo(-11,-3); ctx.lineTo(-11,3); ctx.moveTo(11,-3); ctx.lineTo(11,3); ctx.stroke(); ctx.fillRect(-8,-1.4,16,2.8); break;
+        case 'armor': ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(8,-7); ctx.lineTo(8,1); ctx.quadraticCurveTo(8,7,0,10); ctx.quadraticCurveTo(-8,7,-8,1); ctx.lineTo(-8,-7); ctx.closePath(); ctx.fill(); break;
+        case 'magnet': ctx.beginPath(); ctx.moveTo(-7,-9); ctx.lineTo(-3,-9); ctx.lineTo(-3,1); ctx.quadraticCurveTo(-3,5,0,5); ctx.quadraticCurveTo(3,5,3,1); ctx.lineTo(3,-9); ctx.lineTo(7,-9); ctx.lineTo(7,1); ctx.quadraticCurveTo(7,9,0,9); ctx.quadraticCurveTo(-7,9,-7,1); ctx.closePath(); ctx.fill(); break;
+        case 'regen': ctx.beginPath(); ctx.moveTo(0,-10); ctx.quadraticCurveTo(6,-3,6,2); ctx.quadraticCurveTo(6,9,0,9); ctx.quadraticCurveTo(-6,9,-6,2); ctx.quadraticCurveTo(-6,-3,0,-10); ctx.fill(); break;
+        case 'silver': case 'goldring': ctx.lineWidth=3.4; circ(0,1,6.5,false); tri(-2,-10,2,-10,0,-5); break;
+        case 'curse': circ(0,-2,7.5); ctx.fillStyle='#fff'; circ(-3,-2,1.7); circ(3,-2,1.7); ctx.fillStyle=col; ctx.fillRect(-5,6,2.4,4); ctx.fillRect(-1.2,6,2.4,4); ctx.fillRect(2.6,6,2.4,4); break;
+        case 'omni': ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(8,-4); ctx.lineTo(8,5); ctx.lineTo(0,10); ctx.lineTo(-8,5); ctx.lineTo(-8,-4); ctx.closePath(); ctx.fill(); break;
+        case 'metaleft': ctx.fillRect(-9,-9,18,18); ctx.fillStyle='#fff'; tri(4,-5,4,5,-4,0); break;
+        case 'metaright': ctx.fillRect(-9,-9,18,18); ctx.fillStyle='#fff'; tri(-4,-5,-4,5,4,0); break;
+        case 'boots': case 'speed': ctx.beginPath(); ctx.moveTo(-7,-9); ctx.lineTo(-1,-9); ctx.lineTo(-1,2); ctx.lineTo(8,5); ctx.lineTo(8,9); ctx.lineTo(-7,9); ctx.closePath(); ctx.fill(); break;
+        case 'area': ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(-9,-4); ctx.lineTo(-9,-9); ctx.lineTo(-4,-9); ctx.moveTo(4,-9); ctx.lineTo(9,-9); ctx.lineTo(9,-4); ctx.moveTo(9,4); ctx.lineTo(9,9); ctx.lineTo(4,9); ctx.moveTo(-4,9); ctx.lineTo(-9,9); ctx.lineTo(-9,4); ctx.stroke(); circ(0,0,2.2); break;
+        case 'haste': circ(0,0,3); ctx.lineWidth=2.4; for(var a2=0;a2<8;a2++){var an2=a2*Math.PI/4; ctx.beginPath(); ctx.moveTo(Math.cos(an2)*5,Math.sin(an2)*5); ctx.lineTo(Math.cos(an2)*9,Math.sin(an2)*9); ctx.stroke();} break;
+        case 'pspeed': case 'revival': ctx.beginPath(); ctx.moveTo(9,-9); ctx.quadraticCurveTo(-4,-7,-8,7); ctx.lineTo(-6,9); ctx.quadraticCurveTo(6,7,9,-9); ctx.fill(); break;
+        case 'amount': circ(-5,-5,3.4); circ(5,-5,3.4); circ(0,4,3.4); break;
+        case 'growth': case 'grimoire': case 'library': ctx.fillRect(-8,-9,16,18); ctx.fillStyle='#fff'; ctx.globalAlpha=.45; ctx.fillRect(-5,-5,4,11); ctx.fillRect(1,-5,4,11); ctx.globalAlpha=1; break;
+        case 'duration': ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(-6,-9); ctx.lineTo(6,-9); ctx.moveTo(-6,9); ctx.lineTo(6,9); ctx.moveTo(-5,-9); ctx.quadraticCurveTo(5,-2,-5,3); ctx.quadraticCurveTo(-6,7,-6,9); ctx.moveTo(5,-9); ctx.quadraticCurveTo(-5,-2,5,3); ctx.quadraticCurveTo(6,7,6,9); ctx.stroke(); break;
+        case 'greed': circ(-3,3,5); circ(5,5,4); tri(-6,-9,4,-9,2,-3); break;
+        default: /* generic weapon pictograms by shape */
+          if (key==='slash'||key==='knife'||key==='lance') { ctx.beginPath(); ctx.moveTo(9,-9); ctx.lineTo(-4,6); ctx.lineTo(-7,10); ctx.lineTo(-2,9); ctx.lineTo(9,-2); ctx.closePath(); ctx.fill(); }
+          else if (key==='zap') { ctx.beginPath(); ctx.moveTo(2,-11); ctx.lineTo(-6,2); ctx.lineTo(-1,2); ctx.lineTo(-2,11); ctx.lineTo(6,-2); ctx.lineTo(1,-2); ctx.closePath(); ctx.fill(); }
+          else if (key==='cross') { ctx.fillRect(-2.4,-9,4.8,18); ctx.fillRect(-8,-3,16,4.8); }
+          else if (key==='clock') { ctx.lineWidth=2.4; circ(0,0,8,false); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-6); ctx.moveTo(0,0); ctx.lineTo(4,2); ctx.stroke(); }
+          else if (key==='song') { ctx.fillRect(1,-8,2.6,11); circ(-2,5,3.2); circ(6,3,3.2); ctx.fillRect(1,-8,8,2.6); ctx.fillRect(7,-8,2.6,11); }
+          else if (key==='penta') { tri(0,-9,3,-2,9,-2); ctx.beginPath(); ctx.moveTo(3,-2); ctx.lineTo(6,7); ctx.lineTo(0,3); ctx.lineTo(-6,7); ctx.lineTo(-3,-2); ctx.lineTo(-9,-2); ctx.lineTo(-3,-2); ctx.fill(); circ(0,-1,2); }
+          else { circ(0,0,6); ctx.globalAlpha=.6; circ(0,0,9,false); ctx.globalAlpha=1; }
+          break;
+      }
+      ctx.restore();
+    }
     function drawPickups(t) {
       var cam = G.cam;
       for (var i = 0; i < G.pickups.length; i++) {
@@ -4433,9 +4567,7 @@
         ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(10,6,20,0.85)'; ctx.stroke();
         ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.283);
         ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
-        ctx.fillStyle = '#17102a';
-        ctx.font = '800 13px "Hiragino Sans", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(def.glyph, x, y + 4.5);
+        drawPictogram(pk.kind, x, y, 15, '#17102a');
       }
     }
     function drawStageItems(t) {
@@ -4454,9 +4586,6 @@
           ctx.beginPath();
           ctx.moveTo(mx, my - 11); ctx.lineTo(mx + 9, my); ctx.lineTo(mx, my + 11); ctx.lineTo(mx - 9, my);
           ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#0b0817';
-          ctx.font = '800 10px "Hiragino Sans", sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(info.glyph, mx, my + 3.5);
           ctx.restore();
           continue;
         }
@@ -4472,9 +4601,7 @@
         ctx.beginPath(); ctx.arc(x, yy, 19, 0, 6.283); ctx.stroke();
         ctx.beginPath(); ctx.arc(x, yy, 16.5, 0, 6.283);
         ctx.fillStyle = info.color; ctx.fill();
-        ctx.fillStyle = '#17102a';
-        ctx.font = '800 16px "Hiragino Sans", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(info.glyph, x, yy + 5.5);
+        drawPictogram(it.key, x, yy, 17, '#17102a');
         ctx.font = '700 10.5px "Hiragino Sans", sans-serif';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,10,0.75)';
         ctx.strokeText(info.name, x, yy + 33);
@@ -4519,9 +4646,7 @@
           ctx.moveTo(mx, my - 11); ctx.lineTo(mx + 9, my); ctx.lineTo(mx, my + 11); ctx.lineTo(mx - 9, my);
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#0b0817';
-          ctx.font = '800 10px "Hiragino Sans", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('棺', mx, my + 3.5);
+          ctx.fillRect(mx - 1.2, my - 5, 2.4, 10); ctx.fillRect(mx - 4, my - 2, 8, 2.4);
           ctx.restore();
         }
         return;
@@ -4566,10 +4691,8 @@
       ctx.fillRect(x - 2, y - 14, 4, 22);
       ctx.fillRect(x - 7, y - 7, 14, 4);
       if (cf.state === 'closed') {
-        ctx.fillStyle = 'rgba(232,194,104,' + (0.35 + 0.25 * Math.sin(t * 2.6)) + ')';
-        ctx.font = '800 11px "Hiragino Sans", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('棺', x, y - 34);
+        ctx.fillStyle = 'rgba(232,194,104,' + (0.45 + 0.3 * Math.sin(t * 2.6)) + ')';
+        ctx.beginPath(); ctx.arc(x, y - 36, 3.2, 0, 6.283); ctx.fill();
       }
     }
     var GEM_COL = { blue: '#39d0ff', green: '#52ffa8', red: '#ff4d6d', purple: '#c07dff', gold: '#ffd94a' };
