@@ -76,7 +76,7 @@
       }
       #goaltext { font-size: 10.5px; color: var(--ink-dim); margin-top: 3px; text-shadow: 0 1px 3px #000; }
       #statbox { flex: 1 1 auto; text-align: right; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
-      #killtext { font-size: 15px; font-weight: 800; }
+      #killtext { font-size: 17px; font-weight: 800; display: inline-block; transform-origin: right center; text-shadow: 0 0 10px rgba(255, 217, 74, 0.35), 0 1px 4px rgba(0,0,0,0.9); }
       #cointext { font-size: 13px; font-weight: 700; color: var(--gold); margin-top: 2px; }
       #invrow { position: absolute; top: 78px; left: 10px; display: flex; flex-direction: column; gap: 4px; }
       .invline { display: flex; gap: 4px; }
@@ -110,6 +110,7 @@
       }
       #banner.show { opacity: 1; }
       #banner.red { color: #ffb3ba; text-shadow: 0 0 18px rgba(255, 60, 80, 0.6), 0 3px 10px rgba(0,0,0,0.9); }
+      #banner.big { font-size: clamp(34px, 9.5vw, 46px); letter-spacing: 0.3em; top: 21%; }
       #pausebtn {
         position: absolute; top: 86px; right: 10px; pointer-events: auto;
         width: 44px; height: 44px; border-radius: 50%;
@@ -563,6 +564,8 @@
             <li>指輪や刻印などの特殊パッシブ4種はレベルアップには出ず、戦場に置かれたものを拾って手に入れます。6枠を超えて持てます</li>
             <li>開始45秒で最終ボスが出現します。倒せば即クリア、倒せなくても60秒生き残ればクリアです。エリートを倒すと宝箱が落ちます</li>
             <li>1ステージは60秒。最終ボス撃破か60秒生存でクリアです</li>
+            <li>60秒の間にも波があります：序盤（8秒）にエリート、中盤に一方向からの大群ラッシュと包囲、終盤（38秒）にも包囲＋エリートが割り込み、45秒で最終ボスが現れます。画面上部の「次：」表示が次のイベントまでの目安です</li>
+            <li>節目（18秒・34秒）とクリア時には、落ちている全ジェムとコインが一気に吸い寄せられます。たくさん倒してから節目を迎えるのが気持ちいい遊び方です</li>
             <li>コインは戦士の購入と永続強化に使います</li>
             <li>戦場は5つ。森→書庫→工廠→塔→大聖堂の順で、前の戦場で一定レベルに届くと次の戦場が解禁されます。戦場ごとに地形と補正が変わります</li>
             <li>各戦場には棺が1つ眠っています。近づくと守り手が現れ、全て倒すと棺が開いて、中の戦士が解禁されます</li>
@@ -754,6 +757,11 @@
       else if (name === 'flamefx') { noiseBurst(0.3, 0.12, 'flamefx', 150); beep(160, 0.3, 'sawtooth', 0.07, 320, 'flamefx2', 150); }
       else if (name === 'luckfx') { beep(1046, 0.09, 'square', 0.06, 1318); setTimeout(function(){beep(1318,0.09,'square',0.06,1568);}, 60); setTimeout(function(){beep(1568,0.16,'square',0.06,2093);}, 120); }
       else if (name === 'stageitem') { beep(523, 0.11, 'triangle', 0.12); setTimeout(function(){beep(784,0.11,'triangle',0.12);}, 80); setTimeout(function(){beep(1046,0.26,'triangle',0.13);}, 160); }
+      else if (name === 'elite') { beep(392, 0.14, 'square', 0.11, 392); setTimeout(function(){beep(587,0.14,'square',0.11,587);}, 120); setTimeout(function(){beep(392,0.2,'square',0.12,392);}, 240); noiseBurst(0.18, 0.07, 'elite', 200); }
+      else if (name === 'rush') { noiseBurst(0.3, 0.13, 'rush', 200); beep(130, 0.3, 'sawtooth', 0.11, 70, 'rush2', 200); setTimeout(function(){ noiseBurst(0.25, 0.1, 'rush3', 200); }, 140); }
+      else if (name === 'roar') { beep(82, 0.7, 'sawtooth', 0.16, 46); beep(55, 0.8, 'square', 0.1, 38); noiseBurst(0.5, 0.09, 'roar', 300); setTimeout(function(){ beep(98, 0.45, 'sawtooth', 0.12, 55); }, 180); }
+      else if (name === 'fanfare') { beep(523, 0.13, 'square', 0.09); setTimeout(function(){beep(523,0.13,'square',0.09);}, 130); setTimeout(function(){beep(523,0.13,'square',0.09);}, 260); setTimeout(function(){beep(659,0.16,'square',0.1);}, 390); setTimeout(function(){beep(784,0.16,'square',0.1);}, 520); setTimeout(function(){beep(1046,0.5,'square',0.11); beep(1318,0.5,'triangle',0.09);}, 650); }
+      else if (name === 'evocharge') { beep(220, 0.3, 'sine', 0.09, 440); setTimeout(function(){beep(330,0.3,'sine',0.09,660);}, 260); setTimeout(function(){beep(440,0.3,'sine',0.1,880);}, 520); setTimeout(function(){beep(660,0.34,'sine',0.1,1320);}, 780); }
     }
     /* 暗い環境ドローン（BGM代わり・ごく小さく） */
     var droneOn = false;
@@ -2355,6 +2363,19 @@
           whip: 0.5, cross: 0.8, fire: 1.0, pool: 1.2, tracer: 0.6, penta: 3, quad: 0.5, song: 0.7, songSide: 1,
           missile: 0.9, lance: 1.1, clockA: 0, grimA: 0 },
         spawnT: 0.4, ringT: 18, bossMin: 0, reaperT: 6, auraPulse: 0, mergeT: 0, finalBossSpawned: false, finalBossDown: false,
+        killPop: 0, vacT: 0, evoCharge: null, clearShowT: 0, clearHow: '', clearBonus: 0,
+        /* 60秒イベント波：本家のステージ構成（序盤エリート→中盤の襲来→終盤ボス）を60秒に圧縮した固定スクリプト。
+           18秒・34秒は節目の全ジェム回収、45秒で最終ボス（FINAL_BOSS_TIME） */
+        events: [
+          { t: 8,  kind: 'elite',     label: 'エリート出現', done: false },
+          { t: 14, kind: 'rush',      label: '大群ラッシュ', done: false },
+          { t: 18, kind: 'vacuum',    label: '全ジェム回収', done: false },
+          { t: 20, kind: 'surround',  label: '包囲襲来', done: false },
+          { t: 26, kind: 'elite2',    label: '強エリート割込み', done: false },
+          { t: 32, kind: 'rush2',     label: '大群ラッシュ', done: false },
+          { t: 34, kind: 'vacuum',    label: '全ジェム回収', done: false },
+          { t: 38, kind: 'surround2', label: '包囲＋エリート', done: false }
+        ],
         enemies: [], projs: [], gems: [], coinArr: [], parts: [], novas: [], pools: [],
         zapFx: [], dmgs: [], rings: [], chests: [],
         lights: [], lightDead: {}, pickups: [], labels: [], stageItems: [],
@@ -2488,6 +2509,7 @@
         r: base.r * (o.rMul || 1), dmg: base.dmg * (o.dmgMul || 1),
         xp: base.xp * (o.xpMul || 1), sc: base.sc * (o.scMul || 1),
         kx: 0, ky: 0, touchCd: 0, orbitCd: 0, flash: 0, auraMark: 0,
+        mass: (o.boss ? 6 : (o.elite ? 3.2 : (type === 'brute' ? 2.1 : 1))),
         mk: null, seed: Math.random() * 6.28, dead: false
       };
       G.enemies.push(e);
@@ -2508,8 +2530,20 @@
         boss: true, bossName: def.name,
         hpMul: 38, rMul: 2.7, scMul: 2.7, spMul: 0.75, dmgMul: 1.7, xpMul: 6
       });
-      if (e) { banner('⚠ ' + def.name + ' 現る ⚠', true); sfx('boss'); G.shake = Math.min(12, G.shake + 5); }
+      if (e) introBoss(e, false);
       return e;
+    }
+    /* ボス登場の共通演出：大バナー＋咆哮＋暗転＋ヒットストップ気味の溜め＋衝撃波 */
+    function introBoss(e, isFinal) {
+      banner((isFinal ? '⚠ 最終ボス ' : '⚠ ') + e.bossName + ' 現る ⚠', true, true);
+      sfx('roar'); sfx('boss');
+      G.shake = Math.min(14, G.shake + (isFinal ? 9 : 6));
+      G.hitstop = Math.max(G.hitstop, isFinal ? 0.38 : 0.22);
+      G.hurtFlash = 1;
+      darkEl.style.transition = 'none'; darkEl.style.opacity = '0.5';
+      setTimeout(function () { darkEl.style.transition = 'opacity 0.7s ease-out'; darkEl.style.opacity = '0'; }, 60);
+      G.rings.push({ x: e.x, y: e.y, r: 20, life: 0.6, max: 0.6 });
+      burst(e.x, e.y, '#ff5d6c', 26, 250, true);
     }
     function spawnFinalBoss() {
       var def = BOSS_CYCLE[BOSS_CYCLE.length - 1];
@@ -2518,7 +2552,7 @@
         boss: true, finalBoss: true, bossName: '最終ボス ' + def.name,
         hpMul: 14, rMul: 3.1, scMul: 3.1, spMul: 0.7, dmgMul: 1.7, xpMul: 10
       });
-      if (e) { e.finalBoss = true; banner('⚠ 最終ボス ' + def.name + ' 現る ⚠', true); sfx('boss'); G.shake = Math.min(13, G.shake + 6); }
+      if (e) { e.finalBoss = true; introBoss(e, true); }
       return e;
     }
     function spawnReaper() {
@@ -2554,20 +2588,84 @@
         var fb = spawnFinalBoss();
         if (!fb) { /* 上限で出せなかった場合は少し待って再試行 */ G.finalBossSpawned = false; G.time = FINAL_BOSS_TIME - 0.5; }
       }
-      if (min >= 2.5) {
-        G.ringT -= dt;
-        if (G.ringT <= 0) {
-          G.ringT = 18;
-          var n = 10 + Math.floor(min * 0.9);
-          var d = Math.max(W, H) * 0.62 + 40;
-          for (var j = 0; j < n; j++) {
-            var a = (j / n) * Math.PI * 2;
-            var rp = clampToStage(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d, 24);
-            addEnemy(pickType(min), rp.x, rp.y, null);
-          }
-        }
-      }
+      checkEvents();
       /* クリア後の継続プレイはそのまま遊べる（死神は出さない） */
+    }
+    /* ================= 60秒イベント波 ================= */
+    function dirName(a) {
+      var names = ['東', '南東', '南', '南西', '西', '北西', '北', '北東'];
+      var t = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      return names[Math.round(t / (Math.PI / 4)) % 8];
+    }
+    function spawnEliteEvent(hard) {
+      var pos = spawnPos();
+      var e = addEnemy(hard ? 'zombie' : 'skel', pos.x, pos.y, {
+        elite: true, hpMul: hard ? 10 : 8, rMul: 1.9, scMul: 1.9, dmgMul: 1.7, xpMul: 8
+      });
+      if (e) {
+        banner(hard ? '⚠ 強エリート 割込み！ ⚠' : '⚠ エリート出現！ ⚠', true);
+        sfx('elite');
+        G.shake = Math.min(12, G.shake + 5);
+        G.hurtFlash = Math.max(G.hurtFlash, 0.55);
+        G.rings.push({ x: e.x, y: e.y, r: 14, life: 0.55, max: 0.55 });
+        burst(e.x, e.y, '#ffd94a', 18, 200, true);
+      }
+      return e;
+    }
+    function spawnRushEvent(n) {
+      var a = Math.floor(Math.random() * 8) * (Math.PI / 4);
+      var dist = Math.sqrt(W * W + H * H) / 2 + 90;
+      var cx = G.player.x + Math.cos(a) * dist, cy = G.player.y + Math.sin(a) * dist;
+      var px = -Math.sin(a), py = Math.cos(a);
+      for (var i = 0; i < n; i++) {
+        var off = (i - (n - 1) / 2) * 27 + (Math.random() * 30 - 15);
+        var rp = clampToStage(cx + px * off + (Math.random() * 50 - 25), cy + py * off + (Math.random() * 50 - 25), 24);
+        var rt = Math.random();
+        var e = addEnemy(rt < 0.55 ? 'slime' : (rt < 0.85 ? 'bat' : 'skel'), rp.x, rp.y, { spMul: 1.22 });
+        if (e) { e.kx = -Math.cos(a) * 170; e.ky = -Math.sin(a) * 170; }
+      }
+      banner('⚠ ' + dirName(a) + 'から大群ラッシュ！ ⚠', true);
+      sfx('rush');
+      G.shake = Math.min(12, G.shake + 4);
+    }
+    function spawnSurroundEvent(n, withElite) {
+      var min = progMin();
+      var d = Math.max(W, H) * 0.58 + 30;
+      for (var j = 0; j < n; j++) {
+        var a = (j / n) * Math.PI * 2 + Math.random() * 0.2;
+        var rp = clampToStage(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d, 24);
+        if (withElite && j === 0) addEnemy('skel', rp.x, rp.y, { elite: true, hpMul: 8, rMul: 1.8, scMul: 1.8, dmgMul: 1.6, xpMul: 8 });
+        else addEnemy(pickType(min), rp.x, rp.y, null);
+      }
+      banner('⚠ 包囲された！ ⚠', true);
+      sfx('rush');
+      G.shake = Math.min(12, G.shake + 4);
+    }
+    /* 節目の全ジェム回収：落ちている全ジェム・コインが高速で吸い寄せられる */
+    function gemVacuumAll(msg) {
+      var p = G.player, i;
+      for (i = 0; i < G.gems.length; i++) G.gems[i].mag = true;
+      for (i = 0; i < G.coinArr.length; i++) G.coinArr[i].mag = true;
+      G.vacT = 1.4;
+      for (i = 0; i < 3; i++) G.rings.push({ x: p.x, y: p.y, r: 10 + i * 16, life: 0.5 + i * 0.13, max: 0.5 + i * 0.13 });
+      burst(p.x, p.y, '#7affd4', 16, 185);
+      if (msg) addLabel(p.x, p.y - 12, msg, '#7affd4');
+      sfx('vacuumfx');
+    }
+    function checkEvents() {
+      if (!G.events || G.cleared) return;
+      for (var i = 0; i < G.events.length; i++) {
+        var ev = G.events[i];
+        if (ev.done || G.time < ev.t) continue;
+        ev.done = true;
+        if (ev.kind === 'elite') spawnEliteEvent(false);
+        else if (ev.kind === 'elite2') spawnEliteEvent(true);
+        else if (ev.kind === 'rush') spawnRushEvent(24);
+        else if (ev.kind === 'rush2') spawnRushEvent(34);
+        else if (ev.kind === 'surround') spawnSurroundEvent(18, false);
+        else if (ev.kind === 'surround2') spawnSurroundEvent(24, true);
+        else if (ev.kind === 'vacuum') gemVacuumAll('節目ボーナス：全ジェム回収！');
+      }
     }
 
     /* ================= ドロップ ================= */
@@ -2621,11 +2719,11 @@
         G.coinArr.push({ x: x + (Math.random() * 26 - 13), y: y + (Math.random() * 26 - 13), v: 1, mag: false, seed: Math.random() * 6.28 });
       }
     }
-    function burst(x, y, color, n, spd) {
+    function burst(x, y, color, n, spd, big) {
       for (var i = 0; i < n; i++) {
-        if (G.parts.length > 480) break;
+        if (G.parts.length > 720) break;
         var a = Math.random() * Math.PI * 2, s = spd * (0.3 + Math.random() * 0.7);
-        G.parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.35 + Math.random() * 0.25, max: 0.6, color: color, r: 2 + Math.random() * 2.5 });
+        G.parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: (0.35 + Math.random() * 0.25) * (big ? 1.5 : 1), max: big ? 0.9 : 0.6, color: color, r: (2 + Math.random() * 2.5) * (big ? 1.8 : 1) });
       }
     }
     function addCoins(n) {
@@ -2637,18 +2735,24 @@
     function damageEnemy(e, dmg, kx, ky) {
       if (e.dead) return;
       var crit = Math.random() < G.player.stats.critC;
-      if (crit) { dmg *= 2; if (kx) { kx *= 1.7; ky *= 1.7; } sfx('crit'); }
+      if (crit) { dmg *= 2; sfx('crit'); }
       dmg = Math.max(1, Math.round(dmg));
-      e.hp -= dmg; e.flash = crit ? 0.15 : 0.09;
-      if (kx) { e.kx += kx; e.ky += ky; }
+      e.hp -= dmg; e.flash = crit ? 0.16 : 0.1;
+      if (kx) {
+        /* ノックバック強化：雑魚は大きく吹き飛び、重い敵（エリート・ボス）ほど鈍る */
+        var kb = 1.55 / (e.mass || 1);
+        if (crit) kb *= 1.5;
+        e.kx += kx * kb; e.ky += ky * kb;
+      }
       sfx('hit');
-      if (G.dmgs.length < 80) {
-        G.dmgs.push({ x: e.x + (Math.random() * 14 - 7), y: e.y - e.r - 2, vy: -54 - Math.random() * 22, life: crit ? 0.85 : 0.62, max: crit ? 0.85 : 0.62, txt: '' + dmg, crit: crit });
+      if (G.dmgs.length < 150) {
+        G.dmgs.push({ x: e.x + (Math.random() * 30 - 15), y: e.y - e.r - 4, vx: Math.random() * 36 - 18, vy: -78 - Math.random() * 30, life: crit ? 0.95 : 0.78, max: crit ? 0.95 : 0.78, txt: '' + dmg, crit: crit, heavy: dmg >= 60 });
       }
       if (e.hp <= 0) killEnemy(e);
     }
     function killEnemy(e) {
       e.dead = true; G.kills++;
+      G.killPop = Math.min(1, (G.killPop || 0) + 0.25);
       var p = G.player;
       if (e.reaper) { /* 死神は基本倒せない */ }
       if (e.boss) {
@@ -2657,21 +2761,33 @@
         dropGem(e.x, e.y, 20); dropGem(e.x + 16, e.y + 8, 10);
         dropCoins(e.x, e.y, 25);
         G.chests.push({ x: e.x, y: e.y, seed: Math.random() * 6.28 });
-        burst(e.x, e.y, '#ffd94a', 34, 230); burst(e.x, e.y, '#ffffff', 12, 170);
-        G.shake = Math.min(13, G.shake + 7); G.hitstop = Math.max(G.hitstop, 0.14);
-        banner('討伐！', false);
+        burst(e.x, e.y, '#ffd94a', 56, 300, true); burst(e.x, e.y, '#ffffff', 22, 220, true); burst(e.x, e.y, '#ff8a5c', 20, 240, true);
+        for (var bi = 0; bi < 3; bi++) G.rings.push({ x: e.x, y: e.y, r: 10 + bi * 12, life: 0.55 + bi * 0.13, max: 0.55 + bi * 0.13 });
+        G.shake = Math.min(14, G.shake + 9); G.hitstop = Math.max(G.hitstop, 0.2);
+        addLabel(e.x, e.y, e.finalBoss ? '最終ボス討伐！' : 'ボス討伐！', '#ffd94a');
       } else if (e.elite) {
         dropGem(e.x, e.y, Math.max(5, e.xp));
         dropCoins(e.x, e.y, 5);
         G.chests.push({ x: e.x, y: e.y, seed: Math.random() * 6.28 });
-        burst(e.x, e.y, '#ffd94a', 26, 200);
-        G.shake = Math.min(11, G.shake + 5); G.hitstop = Math.max(G.hitstop, 0.1);
+        burst(e.x, e.y, '#ffd94a', 42, 260, true); burst(e.x, e.y, '#ffffff', 14, 190, true);
+        G.rings.push({ x: e.x, y: e.y, r: 12, life: 0.55, max: 0.55 });
+        G.shake = Math.min(12, G.shake + 6); G.hitstop = Math.max(G.hitstop, 0.12);
+        addLabel(e.x, e.y, 'エリート撃破！', '#ffd94a');
       } else {
         dropGem(e.x, e.y, e.xp);
         if (Math.random() < 0.05 + (p.stats ? p.stats.luck : 0) * 0.06) dropCoins(e.x, e.y, 1);
         var big = e.type === 'brute';
-        burst(e.x, e.y, e.type === 'slime' ? '#7ed957' : (e.type === 'ghost' ? '#cfd8ea' : (e.type === 'brute' ? '#c9d189' : '#b9a8e8')), big ? 17 : 9, big ? 190 : 130);
-        if (big) G.shake = Math.min(10, G.shake + 3.5);
+        burst(e.x, e.y, e.type === 'slime' ? '#7ed957' : (e.type === 'ghost' ? '#cfd8ea' : (e.type === 'brute' ? '#c9d189' : '#b9a8e8')), big ? 30 : 16, big ? 230 : 165, big);
+        burst(e.x, e.y, '#ffffff', big ? 8 : 4, big ? 170 : 120);
+        if (big) {
+          G.rings.push({ x: e.x, y: e.y, r: 8, life: 0.4, max: 0.4 });
+          G.shake = Math.min(10, G.shake + 4); G.hitstop = Math.max(G.hitstop, 0.05);
+        }
+      }
+      if (G.kills % 100 === 0 && !e.reaper) {
+        banner(fmtN(G.kills) + ' 体撃破！', false);
+        sfx('stageitem');
+        G.rings.push({ x: p.x, y: p.y, r: 12, life: 0.6, max: 0.6 });
       }
       sfx('die');
       void p;
@@ -2807,9 +2923,7 @@
         addLabel(x, y, '全ての敵が凍った（10秒）', '#aef3ff');
         sfx('freezefx');
       } else if (kind === 'vacuum') {
-        for (var gi = 0; gi < G.gems.length; gi++) G.gems[gi].mag = true;
-        addLabel(x, y, '全ジェムを引き寄せた', '#7affd4');
-        sfx('vacuumfx');
+        gemVacuumAll('全ジェムを引き寄せた');
       } else if (kind === 'flame') {
         G.flameT = 10; G.flameTick = 0;
         addLabel(x, y, '火吹き（10秒）', '#ffb35c');
@@ -3371,9 +3485,10 @@
       }
       for (i = G.dmgs.length - 1; i >= 0; i--) {
         var dn = G.dmgs[i];
-        dn.life -= dt; dn.y += dn.vy * dt; dn.vy *= Math.pow(0.05, dt);
+        dn.life -= dt; dn.y += dn.vy * dt; dn.x += (dn.vx || 0) * dt; dn.vy *= Math.pow(0.05, dt); dn.vx = (dn.vx || 0) * Math.pow(0.05, dt);
         if (dn.life <= 0) G.dmgs.splice(i, 1);
       }
+      if (G.killPop > 0) G.killPop = Math.max(0, G.killPop - dt * 2.6);
       for (i = G.rings.length - 1; i >= 0; i--) {
         var rg = G.rings[i];
         rg.life -= dt; rg.r += 300 * dt;
@@ -3403,6 +3518,13 @@
     function update(dt) {
       var p = G.player, st = p.stats;
       G.time += dt;
+      if (G.vacT > 0) G.vacT = Math.max(0, G.vacT - dt);
+      if (G.clearShowT > 0) {
+        /* クリア確定から結果画面までの祝祭タイム：花火と全ジェム回収を見せる */
+        G.clearShowT -= dt;
+        if (Math.random() < 0.35) burst(p.x + (Math.random() * 230 - 115), p.y + (Math.random() * 170 - 85), Math.random() < 0.5 ? '#ffd94a' : '#7adcff', 12, 210, true);
+        if (G.clearShowT <= 0) showClearOverlay();
+      }
       if (G.freezeT > 0) G.freezeT = Math.max(0, G.freezeT - dt);
       if (G.flameT > 0) G.flameT = Math.max(0, G.flameT - dt);
       ensureLights();
@@ -3613,7 +3735,8 @@
         if (g.mag || d < mag2) {
           g.mag = true;
           var gd = Math.sqrt(d) || 1;
-          g.x += dx / gd * 440 * dt; g.y += dy / gd * 440 * dt;
+          var gsp = G.vacT > 0 ? 980 : 440;
+          g.x += dx / gd * gsp * dt; g.y += dy / gd * gsp * dt;
         }
         if (d < pickR * pickR) {
           G.gems.splice(i, 1);
@@ -3628,7 +3751,8 @@
         if (cn.mag || d < mag2) {
           cn.mag = true;
           var cd2 = Math.sqrt(d) || 1;
-          cn.x += dx / cd2 * 440 * dt; cn.y += dy / cd2 * 440 * dt;
+          var csp2 = G.vacT > 0 ? 980 : 440;
+          cn.x += dx / cd2 * csp2 * dt; cn.y += dy / cd2 * csp2 * dt;
         }
         if (d < pickR * pickR) {
           G.coinArr.splice(i, 1);
@@ -3704,16 +3828,32 @@
       META.stageCleared[G.stageId] = true;
       noteMidUnlocks();
       var p = G.player;
-      var clearBonus = Math.round(500 * p.stats.greedMul);
+      p.invuln = 9999;
+      G.clearBonus = Math.round(500 * p.stats.greedMul);
       addCoins(500);
       scheduleSave();
+      /* クリア演出：即座に画面を出さず、花火＋全ジェム回収の祝祭を1秒強見せてから結果画面へ */
+      G.clearHow = how;
+      G.clearShowT = 1.15;
+      gemVacuumAll(how === 'boss' ? '最終ボス撃破！ 全ジェム回収！' : '60秒 生き抜いた！ 全ジェム回収！');
+      banner('★ ステージクリア ★', false, true);
+      sfx('fanfare'); sfx('clear');
+      G.shake = Math.min(13, G.shake + 6);
+      var fcols = ['#ffd94a', '#7adcff', '#ff8ac2', '#9dffc8'];
+      for (var i = 0; i < 4; i++) {
+        burst(p.x + (Math.random() * 170 - 85), p.y + (Math.random() * 130 - 65), fcols[i % 4], 18, 235, true);
+      }
+      G.rings.push({ x: p.x, y: p.y, r: 14, life: 0.7, max: 0.7 });
+    }
+    function showClearOverlay() {
+      var p = G.player, how = G.clearHow;
       document.getElementById('clear-title').textContent = how === 'boss' ? '最終ボス撃破！ステージクリア！' : '60秒 生き残りました！';
       document.getElementById('clear-sub').textContent = how === 'boss' ? '最終ボスを倒してクリアしました' : '最終ボスは倒せませんでしたが、60秒を生き抜いてクリアしました';
       document.getElementById('clear-kills').textContent = fmtN(G.kills);
       document.getElementById('clear-lv').textContent = p.lv;
       document.getElementById('clear-coins').textContent = fmtN(G.coinsRun);
-      document.getElementById('clear-bonus').textContent = '『' + G.stageDef.name + '』制覇ボーナス ＋' + fmtN(clearBonus) + ' G';
-      show('clearov'); state = 'clear'; sfx('clear');
+      document.getElementById('clear-bonus').textContent = '『' + G.stageDef.name + '』制覇ボーナス ＋' + fmtN(G.clearBonus) + ' G';
+      show('clearov'); state = 'clear';
     }
     function onPlayerDeath() {
       var p = G.player;
@@ -3891,19 +4031,44 @@
       }).join(' ＋ ');
     }
     function openChest(x, y) {
+      var ek = evoCandidate();
+      if (ek) {
+        /* 進化の瞬間は特別演出：いったん時を止め、光が自機へ集まる「溜め」を挟んでから結果を見せる */
+        state = 'evocharge';
+        G.evoCharge = { t: 0, dur: 1.15, x: x, y: y, ek: ek };
+        sfx('evocharge');
+        return;
+      }
       state = 'chest';
+      showChestResult(x, y, null);
+    }
+    function finishEvoCharge() {
+      var ec = G.evoCharge;
+      if (!ec) return;
+      G.evoCharge = null;
+      G.evolved[ec.ek] = true;
+      flashEl.style.transition = 'none'; flashEl.style.opacity = '0.85';
+      setTimeout(function () { flashEl.style.transition = 'opacity 0.6s ease-out'; flashEl.style.opacity = '0'; }, 30);
+      var p = G.player;
+      burst(p.x, p.y, '#ffd94a', 46, 290, true);
+      burst(p.x, p.y, '#ffffff', 18, 210, true);
+      for (var i = 0; i < 3; i++) G.rings.push({ x: p.x, y: p.y, r: 10 + i * 12, life: 0.6 + i * 0.15, max: 0.6 + i * 0.15 });
+      G.shake = Math.min(13, G.shake + 7);
+      G.hitstop = Math.max(G.hitstop, 0.15);
+      sfx('evo');
+      state = 'chest';
+      showChestResult(ec.x, ec.y, ec.ek);
+    }
+    function showChestResult(x, y, ek) {
       var p = G.player;
       G.rings.push({ x: x, y: y, r: 10, life: 0.6, max: 0.6 });
       burst(x, y, '#ffd94a', 24, 200);
       burst(x, y, '#ffffff', 8, 140);
       var title = '宝箱を開けた！', iconKey, color, name, desc, isEvo = false;
-      var ek = evoCandidate();
       if (ek) {
-        G.evolved[ek] = true;
         var info = WEAPONS[ek];
         iconKey = ek; color = '#e8c268'; name = info.evoName; desc = info.evoDesc + '（' + info.name + ' が進化した）';
         title = '武器が進化した！'; isEvo = true;
-        sfx('evo');
       } else {
         var pool = buildChoicePool();
         if (pool.length) {
@@ -3951,11 +4116,11 @@
     var hurtEl = document.getElementById('hurtflash');
     var bossbarEl = document.getElementById('bossbar'), bossfill = document.getElementById('bossfill'), bossnameEl = document.getElementById('bossname');
     var bannerEl = document.getElementById('banner'), bannerTimer = null;
-    function banner(txt, red) {
+    function banner(txt, red, big) {
       bannerEl.textContent = txt;
-      bannerEl.className = red ? 'show red' : 'show';
+      bannerEl.className = (red ? 'show red' : 'show') + (big ? ' big' : '');
       if (bannerTimer) clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(function () { bannerEl.className = ''; }, 2300);
+      bannerTimer = setTimeout(function () { bannerEl.className = ''; }, big ? 2800 : 2300);
     }
     function refreshInv() {
       var wbox = document.getElementById('invw'), pbox = document.getElementById('invp');
@@ -3987,10 +4152,18 @@
       timetext.textContent = fmtTime(G.time);
       var remain = Math.max(0, Math.ceil(GOAL_TIME - G.time));
       var goalBase = G.cleared ? 'クリア済み（継続中）' : (G.finalBossSpawned ? '最終ボスを倒せ！ 残り ' + remain + '秒' : (G.stageDef ? G.stageDef.name + ' ／ 残り ' + remain + '秒' : '残り ' + remain + '秒'));
+      if (!G.cleared && !G.finalBossSpawned && G.events) {
+        for (var ei = 0; ei < G.events.length; ei++) {
+          if (!G.events[ei].done) { goalBase += ' ／ 次：' + G.events[ei].label + ' あと' + Math.max(0, Math.ceil(G.events[ei].t - G.time)) + '秒'; break; }
+        }
+      }
       if (G.freezeT > 0) goalBase += ' ／ 凍結 ' + Math.ceil(G.freezeT) + '秒';
       if (G.flameT > 0) goalBase += ' ／ 火吹き ' + Math.ceil(G.flameT) + '秒';
       goaltext.textContent = goalBase;
       killtext.textContent = '撃破 ' + fmtN(G.kills);
+      var kp = G.killPop || 0;
+      killtext.style.transform = kp > 0.02 ? 'scale(' + (1 + kp * 0.5).toFixed(3) + ')' : '';
+      killtext.style.color = kp > 0.45 ? '#ffd94a' : '';
       cointext.textContent = '◆ ' + fmtN(G.coinsRun) + ' G';
       hurtEl.style.opacity = G.hurtFlash > 0 ? (G.hurtFlash * 0.9) : 0;
       var boss = null;
@@ -4700,7 +4873,7 @@
     function gemTier(v) { return v >= 100 ? 'gold' : (v >= 50 ? 'purple' : (v >= 20 ? 'red' : (v >= 5 ? 'green' : 'blue'))); }
     function drawWorld(t) {
       var cam = G.cam, p = G.player, i;
-      var inRun = (state === 'playing' || state === 'dying' || state === 'levelup' || state === 'chest' || state === 'clear' || state === 'paused');
+      var inRun = (state === 'playing' || state === 'dying' || state === 'levelup' || state === 'chest' || state === 'clear' || state === 'paused' || state === 'evocharge');
       drawBackground();
       drawLights(t);
       drawStageItems(t);
@@ -4920,23 +5093,42 @@
         ctx.beginPath(); ctx.arc(pt.x - cam.x, pt.y - cam.y, pt.r, 0, 6.283); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      /* ダメージ数字 */
+      /* 進化の溜め：自機を包む光の柱と、縮んでいく光の輪 */
+      if (G.evoCharge) {
+        var ep = clamp(G.evoCharge.t / G.evoCharge.dur, 0, 1);
+        var ex2 = p.x - cam.x, ey2 = p.y - cam.y;
+        var er = 150 * (1 - ep) + 34;
+        var eg = ctx.createRadialGradient(ex2, ey2, 2, ex2, ey2, er + 60);
+        eg.addColorStop(0, 'rgba(255,240,180,' + (0.35 + 0.45 * ep) + ')');
+        eg.addColorStop(1, 'rgba(255,217,74,0)');
+        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ex2, ey2, er + 60, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,224,120,' + (0.4 + 0.6 * ep) + ')'; ctx.lineWidth = 3 + 3 * ep;
+        ctx.beginPath(); ctx.arc(ex2, ey2, er, 0, 6.283); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,246,200,' + 0.28 * ep + ')';
+        ctx.fillRect(ex2 - 7 - 9 * ep, ey2 - 340, 14 + 18 * ep, 340);
+      }
+      /* ダメージ数字：大きく跳ねてから流れ、画面にあふれる見せ方（通常19px／大ダメ25px／クリティカル33px＋CRIT表記） */
       ctx.textAlign = 'center';
       for (i = 0; i < G.dmgs.length; i++) {
         var dn2 = G.dmgs[i], dnx = dn2.x - cam.x, dny = dn2.y - cam.y;
-        ctx.globalAlpha = Math.max(0, Math.min(1, dn2.life / dn2.max * 1.6));
+        if (dnx < -60 || dnx > W + 60 || dny < -40 || dny > H + 40) continue;
+        var age2 = dn2.max - dn2.life;
+        var pop2 = age2 < 0.16 ? (1.5 - 0.5 * (age2 / 0.16)) : 1;
+        var base2 = dn2.crit ? 33 : (dn2.heavy ? 25 : 19);
+        var fs2 = Math.round(base2 * pop2);
+        ctx.globalAlpha = Math.max(0, Math.min(1, dn2.life / dn2.max * 1.7));
+        ctx.font = '800 ' + fs2 + 'px "Hiragino Sans", sans-serif';
+        ctx.lineWidth = dn2.crit ? 6 : 4.5;
+        ctx.strokeStyle = dn2.crit ? 'rgba(90,45,0,0.9)' : 'rgba(0,0,10,0.78)';
+        ctx.strokeText(dn2.txt, dnx, dny);
+        ctx.fillStyle = dn2.crit ? '#ffd21f' : (dn2.heavy ? '#ffb35c' : '#ffffff');
+        ctx.fillText(dn2.txt, dnx, dny);
         if (dn2.crit) {
-          ctx.font = '800 23px "Hiragino Sans", sans-serif';
-          ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(80,40,0,0.85)';
-          ctx.strokeText(dn2.txt, dnx, dny);
-          ctx.fillStyle = '#ffd21f';
-          ctx.fillText(dn2.txt, dnx, dny);
-        } else {
-          ctx.font = '700 13px "Hiragino Sans", sans-serif';
-          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,10,0.7)';
-          ctx.strokeText(dn2.txt, dnx, dny);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(dn2.txt, dnx, dny);
+          ctx.font = '800 11px "Hiragino Sans", sans-serif';
+          ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(90,45,0,0.9)';
+          ctx.strokeText('CRIT', dnx, dny - fs2 - 3);
+          ctx.fillStyle = '#ffe98a';
+          ctx.fillText('CRIT', dnx, dny - fs2 - 3);
         }
       }
       ctx.globalAlpha = 1;
@@ -5183,6 +5375,21 @@
       if (state === 'playing') {
         if (G.hitstop > 0) { G.hitstop -= dt; update(dt * 0.07); }
         else update(dt);
+      } else if (state === 'evocharge' && G.evoCharge) {
+        /* 進化の溜め：ワールドは止め、光の粒が自機へ吸い込まれ、画面が白く満ちていく */
+        var ec2 = G.evoCharge;
+        ec2.t += dt;
+        for (var epi = 0; epi < 2; epi++) {
+          if (G.parts.length > 720) break;
+          var ea = Math.random() * Math.PI * 2, ed = 80 + Math.random() * 45;
+          G.parts.push({ x: G.player.x + Math.cos(ea) * ed, y: G.player.y + Math.sin(ea) * ed, vx: -Math.cos(ea) * 300, vy: -Math.sin(ea) * 300, life: 0.34, max: 0.34, color: '#ffe98a', r: 2.6 });
+        }
+        flashEl.style.transition = 'none';
+        flashEl.style.opacity = '' + Math.min(0.45, (ec2.t / ec2.dur) * 0.45);
+        G.shake = Math.min(6, (ec2.t / ec2.dur) * 6);
+        updateFx(dt);
+        if (ec2.t >= ec2.dur) finishEvoCharge();
+        updateHud();
       } else if (state === 'dying') {
         G.dieT += dt;
         var sf = Math.max(0.05, 1 - G.dieT * 0.9);
