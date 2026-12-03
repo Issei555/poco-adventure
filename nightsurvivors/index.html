@@ -2086,7 +2086,7 @@
         var cc = charById(COFFIN_CHARS[st.id]);
         if (META.coffin[cc.id]) badges += '<span class="sbadge coffin">棺 解禁済</span>';
         card.innerHTML = '<span class="sic" style="background:' + st.color + '">' + st.glyph + '</span>' +
-          '<span style="flex:1 1 auto"><span class="sn">' + (un ? st.name : '？？？') + '</span>' +
+          '<span style="flex:1 1 auto"><span class="sn">' + st.name + '</span>' +
           '<span class="sd" style="display:block">' + (un ? st.short : '解禁条件：『' + stageById(st.unlockFrom).name + '』で Lv' + st.unlockLv + ' 到達') + '</span>' +
           (un ? '<span class="sm" style="display:block">' + stageModsText(st) + '</span>' : '') +
           '</span>' + badges;
@@ -2100,7 +2100,7 @@
       var un = stageUnlocked(st);
       var box = document.getElementById('stagedetail');
       var cc = charById(COFFIN_CHARS[st.id]);
-      var html = '<span class="dn">' + (un ? st.name : '？？？') + '</span>';
+      var html = '<span class="dn">' + st.name + '</span>';
       if (!un) {
         html += '<div class="dcond">解禁条件：『' + stageById(st.unlockFrom).name + '』の戦いで Lv' + st.unlockLv + ' に到達する<br />' +
           '（『' + stageById(st.unlockFrom).name + '』での最高到達レベル：Lv' + (META.stageBestLevel[st.unlockFrom] || 0) + '）</div>';
@@ -2335,7 +2335,9 @@
       { type: 'skel', name: '冥府の番人' }, { type: 'brute', name: '夜の覇者' }
     ];
     function hpMulAt(min) {
-      var base = 1 + min * 0.5 + Math.pow(min, 1.75) * 0.085;
+      /* 30分通し検証で調整：旧式は30分で約49倍まで跳ね上がり後半が破綻したため、
+         伸びを緩やかにした（30分で約23倍・5分ごとの伸び率が徐々に下がる形） */
+      var base = 1 + min * 0.40 + Math.pow(min, 1.62) * 0.042;
       var curse = (G && G.player && G.player.stats) ? G.player.stats.curse : 0;
       return base * (1 + curse);
     }
@@ -2435,9 +2437,11 @@
       G.spawnT -= dt;
       if (G.spawnT <= 0) {
         var curseLv = (G.player && G.player.stats) ? G.player.stats.curse : 0;
-        var interval = Math.max(0.22, 1.5 - min * 0.045 - Math.max(0, min - 15) * 0.012) / (1 + curseLv * 0.5);
+        /* 30分通し検証で調整：旧式は20分→25分で出現数が約2倍に跳ね、必要火力が3倍近くになっていた。
+           後半の加速項を外し、出現間隔の下限と1回の出現数の上限を抑えて、終盤まで単調に圧が上がる形にした */
+        var interval = Math.max(0.38, 1.5 - min * 0.036) / (1 + curseLv * 0.5);
         G.spawnT = interval;
-        var batch = Math.min(11, 1 + Math.floor(min * 0.55) + Math.floor(curseLv * 2));
+        var batch = Math.min(8, 1 + Math.floor(min * 0.40) + Math.floor(curseLv * 2));
         for (var i = 0; i < batch; i++) spawnEnemy(null);
       }
       var bossIdx = Math.floor(G.time / 120);
@@ -2708,7 +2712,12 @@
       }
       return best;
     }
-    function addProj(o) { o.id = projSeq++; o.trail = []; G.projs.push(o); }
+    function addProj(o) {
+      /* 弾数の上限管理：後半の連射で際限なく増えると当たり判定が重くなるため、
+         上限を超えたら古い弾から間引く */
+      if (G.projs.length >= 360) G.projs.splice(0, G.projs.length - 359);
+      o.id = projSeq++; o.trail = []; G.projs.push(o);
+    }
     function fireWeapons(dt) {
       var p = G.player, st = p.stats, w = G.weapons, tm = G.timers, evo = G.evolved;
       var amt = st.amount;
@@ -3375,10 +3384,17 @@
           }
         }
         if (pr.homing) {
-          var tgt = nearestEnemy(pr.x, pr.y, 360, null);
-          if (tgt) {
-            var ta = Math.atan2(tgt.y - pr.y, tgt.x - pr.x), ca = Math.atan2(pr.vy, pr.vx);
-            var diff = ta - ca;
+          /* 追尾の目標探索は毎フレーム全敵走査になるため、0.08秒に1回だけ行い、
+             間のフレームは前回の目標方向へ旋回だけ続ける（後半の弾数でも軽い） */
+          pr.homeT = (pr.homeT || 0) - dt;
+          if (pr.homeT <= 0) {
+            pr.homeT = 0.08;
+            var htgt = nearestEnemy(pr.x, pr.y, 360, null);
+            pr.homeA = htgt ? Math.atan2(htgt.y - pr.y, htgt.x - pr.x) : null;
+          }
+          if (pr.homeA !== null && pr.homeA !== undefined) {
+            var ca = Math.atan2(pr.vy, pr.vx);
+            var diff = pr.homeA - ca;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
             var turn = clamp(diff, -pr.homing * dt, pr.homing * dt);
