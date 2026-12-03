@@ -173,6 +173,12 @@
       .stat .v { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
       .stat .k { font-size: 11px; color: var(--ink-dim); margin-top: 2px; }
       .clearmark { font-size: 15px; color: var(--good); font-weight: 800; margin-bottom: 6px; letter-spacing: 0.1em; }
+      .result-title {
+        font-size: clamp(30px, 8.5vw, 40px) !important; letter-spacing: 0.14em; line-height: 1.15;
+      }
+      .result-title.clear { color: var(--good); text-shadow: 0 0 18px rgba(82, 255, 168, 0.35), 0 2px 8px rgba(0,0,0,0.85); }
+      .result-title.over { color: var(--danger); text-shadow: 0 0 18px rgba(255, 93, 108, 0.4), 0 2px 8px rgba(0,0,0,0.85); }
+      .result-title.retire { color: var(--gold); font-size: 26px !important; letter-spacing: 0.08em; }
       .unlocknote {
         background: rgba(232, 194, 104, 0.1); border: 1px solid rgba(232, 194, 104, 0.5);
         border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; font-size: 13.5px; line-height: 1.6;
@@ -685,7 +691,7 @@
       <div id="clearov" class="overlay hidden">
         <div class="panel">
           <div class="clearmark">★ 制覇 ★</div>
-          <h2 id="clear-title">ステージクリア！</h2>
+          <h2 id="clear-title" class="result-title clear">STAGE CLEAR</h2>
           <p class="sub" id="clear-sub">最終ボスを倒すか、60秒を生き抜きました</p>
           <div class="stats">
             <div class="stat"><div class="v" id="clear-kills">0</div><div class="k">倒した敵</div></div>
@@ -701,8 +707,8 @@
 
       <div id="overov" class="overlay hidden">
         <div class="panel">
-          <h2 id="over-title" style="color: var(--danger);">戦いの記録</h2>
-          <div class="clearmark" id="over-clear" style="display:none;">ステージ制覇 達成！</div>
+          <h2 id="over-title" class="result-title over">GAME OVER</h2>
+          <div class="clearmark" id="over-clear" style="display:none;">STAGE CLEAR ― ステージ制覇 達成！</div>
           <div class="stats">
             <div class="stat"><div class="v" id="over-time">0:00</div><div class="k">生存時間</div></div>
             <div class="stat"><div class="v" id="over-kills">0</div><div class="k">倒した敵</div></div>
@@ -1732,30 +1738,35 @@
         short: '全方向に無限の森 ／ 敵は四方から',
         desc: '果てしなく広がる霧の森。壁はなく、敵は四方から迫る。木々の奥に古い棺が眠るという',
         mods: { speed: 0.10 }, unlockFrom: null, unlockLv: 0,
+        bossHp: 2.5, foeDmg: 0.88,
         foes: { slime: 1.3, bat: 1.3, zombie: 0.8 },
         coffinPos: { x: 640, y: 430 }, guardType: 'zombie', guardN: 10 },
       { id: 'library', glyph: '書', color: '#c9a45c', name: '沈黙の書庫', terrain: 'hcorr', decor: 'library',
         short: '上下が壁の横長回廊 ／ 敵は左右からだけ',
         desc: '上下を書架の壁に閉ざされた、東西に果てしなく長い回廊。敵は左右からだけ現れる。静寂の中に棺が置かれている',
         mods: { speed: 0.25, xp: 0.25 }, unlockFrom: 'forest', unlockLv: 5,
+        bossHp: 4.0, foeDmg: 0.96,
         foes: { ghost: 1.5, skel: 1.3, slime: 0.7 },
         coffinPos: { x: 980, y: 0 }, guardType: 'ghost', guardN: 10 },
       { id: 'factory', glyph: '工', color: '#d08a4e', name: '錆びついた工廠', terrain: 'factory', decor: 'factory',
         short: '四方から出現 ／ 障害物あり',
         desc: '機械と資材が散らかる工場跡。障害物が進路をふさぐが、敵は四方から来る。資材置き場の陰に棺が隠れている',
         mods: { speed: 0.25, gold: 0.20 }, unlockFrom: 'library', unlockLv: 7,
+        bossHp: 5.5, foeDmg: 1.0,
         foes: { zombie: 1.4, brute: 1.3, bat: 0.7 },
         coffinPos: { x: -720, y: 480 }, guardType: 'brute', guardN: 5 },
       { id: 'tower', glyph: '塔', color: '#7a9cc9', name: '天衝く塔', terrain: 'vcorr', decor: 'tower',
         short: '左右が壁の縦長回廊 ／ 敵は上下から',
         desc: '左右を石壁に閉ざされた、上下に果てしなく長い塔の回廊。敵は上下から現れる。はるか北の小部屋に棺が安置されている',
         mods: { speed: 0.25, gold: 0.30 }, unlockFrom: 'factory', unlockLv: 9,
+        bossHp: 7.5, foeDmg: 1.08,
         foes: { skel: 1.4, ghost: 1.2, bat: 1.2 },
         coffinPos: { x: 0, y: -980 }, guardType: 'skel', guardN: 12 },
       { id: 'cathedral', glyph: '堂', color: '#b48ae0', name: '星影の大聖堂', terrain: 'hall', decor: 'cathedral',
         short: '壁に囲まれた広いホール',
         desc: 'ステンドグラスの光が差す広大なホール。四方を壁に囲まれた最後の戦場で、祭壇の脇に棺が眠る',
         mods: { speed: 0.40, gold: 0.40 }, unlockFrom: 'tower', unlockLv: 11,
+        bossHp: 10, foeDmg: 1.16,
         foes: { ghost: 1.4, brute: 1.3, skel: 1.2 },
         coffinPos: { x: 1080, y: -720 }, guardType: 'ghost', guardN: 12 }
     ];
@@ -2692,7 +2703,7 @@
         player: {
           x: 0, y: 0, r: 14, hp: 100, maxHp: 100, hpInit: false,
           baseSpeed: 178, face: 1, walk: 0,
-          lv: 1, xp: 0, xpNext: 5, invuln: 0, stats: null, revivals: 0
+          lv: 1, xp: 0, xpNext: 8, invuln: 0, stats: null, revivals: 0
         },
         weapons: {}, evolved: {}, passives: {},
         timers: { slash: 0.6, bolt: 0.4, knife: 0.3, zap: 1.4, axe: 0.9, wisp: 0.7, orbitA: 0, auraTick: 0, slashSide: 1,
@@ -2765,10 +2776,10 @@
          特に序盤の雑魚（スライム・コウモリ）は従来の約6割の硬さ */
       slime:  { hp: 10,  sp: 56,  r: 13, dmg: 7,  xp: 1, spr: 'slime',  sc: 2.6, name: 'スライム' },
       bat:    { hp: 7,   sp: 112, r: 11, dmg: 5,  xp: 1, spr: 'bat',    sc: 2.4, name: 'コウモリ' },
-      skel:   { hp: 22,  sp: 66,  r: 14, dmg: 9,  xp: 2, spr: 'skel',   sc: 2.8, name: 'ガイコツ' },
-      zombie: { hp: 34,  sp: 52,  r: 15, dmg: 11, xp: 2, spr: 'zombie', sc: 2.8, name: 'ゾンビ' },
-      ghost:  { hp: 26,  sp: 84,  r: 14, dmg: 10, xp: 3, spr: 'ghost',  sc: 2.8, name: 'ゴースト' },
-      brute:  { hp: 140, sp: 41,  r: 24, dmg: 17, xp: 8, spr: 'brute',  sc: 3.4, name: '大男' }
+      skel:   { hp: 22,  sp: 66,  r: 14, dmg: 8,  xp: 2, spr: 'skel',   sc: 2.8, name: 'ガイコツ' },
+      zombie: { hp: 34,  sp: 52,  r: 15, dmg: 10, xp: 2, spr: 'zombie', sc: 2.8, name: 'ゾンビ' },
+      ghost:  { hp: 26,  sp: 84,  r: 14, dmg: 9,  xp: 3, spr: 'ghost',  sc: 2.8, name: 'ゴースト' },
+      brute:  { hp: 140, sp: 41,  r: 24, dmg: 15, xp: 8, spr: 'brute',  sc: 3.4, name: '大男' }
     };
     var BOSS_CYCLE = [
       { type: 'slime', name: 'スライムキング' }, { type: 'skel', name: '骸骨将軍' },
@@ -2842,7 +2853,7 @@
         x: x, y: y,
         hp: base.hp * hpM, maxHp: base.hp * hpM,
         sp: base.sp * (0.9 + Math.random() * 0.25) * (o.spMul || 1) * (1 + ((G.player && G.player.stats) ? G.player.stats.curse : 0) * 0.4),
-        r: base.r * (o.rMul || 1), dmg: base.dmg * (o.dmgMul || 1),
+        r: base.r * (o.rMul || 1), dmg: base.dmg * (o.dmgMul || 1) * ((G.stageDef && G.stageDef.foeDmg) || 1),
         xp: base.xp * (o.xpMul || 1), sc: base.sc * (o.scMul || 1),
         kx: 0, ky: 0, touchCd: 0, orbitCd: 0, flash: 0, auraMark: 0,
         mass: (o.boss ? 6 : (o.elite ? 3.2 : (type === 'brute' ? 2.1 : 1))),
@@ -2856,7 +2867,7 @@
       var type = forceType || pickType(min);
       var elite = (min >= 4 && type !== 'brute' && Math.random() < 0.022);
       var pos = spawnPos();
-      return addEnemy(type, pos.x, pos.y, elite ? { elite: true, hpMul: 8, rMul: 1.7, scMul: 1.7, dmgMul: 1.6, xpMul: 8 } : null);
+      return addEnemy(type, pos.x, pos.y, elite ? { elite: true, hpMul: 8, rMul: 1.7, scMul: 1.7, dmgMul: 1.4, xpMul: 8 } : null);
     }
     function spawnBoss(min) {
       var idx = Math.min(BOSS_CYCLE.length - 1, Math.floor(min / 2) - 1);
@@ -2884,9 +2895,13 @@
     function spawnFinalBoss() {
       var def = BOSS_CYCLE[BOSS_CYCLE.length - 1];
       var pos = spawnPos(Math.sqrt(W * W + H * H) / 2 + 110);
+      /* 最終ボスの体力はステージごとの倍率（STAGES.bossHp）で決める。
+         ステージ1は標準的な育ち方（Lv10前後・武器2〜3種）で10〜15秒あれば倒せる量にし、
+         ステージが進むほど倍率が上がる勾配を残す（旧仕様は一律14倍で約11,500HPあり、
+         制限時間内に倒し切れなかった） */
       var e = addEnemy(def.type, pos.x, pos.y, {
         boss: true, finalBoss: true, bossName: '最終ボス ' + def.name,
-        hpMul: 14, rMul: 3.1, scMul: 3.1, spMul: 0.7, dmgMul: 1.7, xpMul: 10
+        hpMul: (G.stageDef && G.stageDef.bossHp) || 2.5, rMul: 3.1, scMul: 3.1, spMul: 0.7, dmgMul: 1.5, xpMul: 10
       });
       if (e) { e.finalBoss = true; introBoss(e, true); }
       return e;
@@ -2936,7 +2951,7 @@
     function spawnEliteEvent(hard) {
       var pos = spawnPos();
       var e = addEnemy(hard ? 'zombie' : 'skel', pos.x, pos.y, {
-        elite: true, hpMul: hard ? 10 : 8, rMul: 1.9, scMul: 1.9, dmgMul: 1.7, xpMul: 8
+        elite: true, hpMul: hard ? 10 : 8, rMul: 1.9, scMul: 1.9, dmgMul: 1.4, xpMul: 8
       });
       if (e) {
         banner(hard ? '⚠ 強エリート 割込み！ ⚠' : '⚠ エリート出現！ ⚠', true);
@@ -2970,7 +2985,7 @@
       for (var j = 0; j < n; j++) {
         var a = (j / n) * Math.PI * 2 + Math.random() * 0.2;
         var rp = clampToStage(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d, 24);
-        if (withElite && j === 0) addEnemy('skel', rp.x, rp.y, { elite: true, hpMul: 8, rMul: 1.8, scMul: 1.8, dmgMul: 1.6, xpMul: 8 });
+        if (withElite && j === 0) addEnemy('skel', rp.x, rp.y, { elite: true, hpMul: 8, rMul: 1.8, scMul: 1.8, dmgMul: 1.4, xpMul: 8 });
         else addEnemy(pickType(min), rp.x, rp.y, null);
       }
       banner('⚠ 包囲された！ ⚠', true);
@@ -4024,7 +4039,9 @@
           }
         }
         if (d < e.r + p.r && e.touchCd <= 0 && p.invuln <= 0 && state === 'playing') {
-          e.touchCd = 0.7; p.invuln = 0.55;
+          /* 接触ダメージの圧を緩和：被弾後の無敵を 0.55→0.75秒、敵側の接触間隔を
+             0.7→0.9秒に延ばし、中盤以降に囲まれても一瞬で溶けないようにした */
+          e.touchCd = 0.9; p.invuln = 0.75;
           var dmgT = Math.max(1, e.dmg - st.armor);
           p.hp -= dmgT; G.hurtFlash = 1; sfx('hurt');
           burst(p.x, p.y, '#ff5d6c', 6, 110);
@@ -4250,7 +4267,8 @@
     }
     function showClearOverlay() {
       var p = G.player, how = G.clearHow;
-      document.getElementById('clear-title').textContent = how === 'boss' ? '最終ボス撃破！ステージクリア！' : '60秒 生き残りました！';
+      /* 見出しは常に STAGE CLEAR で固定し、倒し方／生き残りの区別はサブ文で伝える */
+      document.getElementById('clear-title').textContent = 'STAGE CLEAR';
       document.getElementById('clear-sub').textContent = how === 'boss' ? '最終ボスを倒してクリアしました' : '最終ボスは倒せませんでしたが、60秒を生き抜いてクリアしました';
       document.getElementById('clear-kills').textContent = fmtN(G.kills);
       document.getElementById('clear-lv').textContent = p.lv;
@@ -4291,7 +4309,11 @@
       burst(p.x, p.y, '#ffd94a', 22, 215);
       burst(p.x, p.y, '#aef3ff', 12, 150);
     }
-    function xpNextFor(lv) { return Math.floor(4 + (lv - 1) * 2.4 + Math.pow(lv - 1, 1.5) * 0.55); } /* 60秒で数回〜10回前後レベルアップする速いペース */
+    /* 経験値ペース調整：必要経験値を旧カーブの約2倍強に引き上げ、1ラン（60秒）の
+       到達レベルを Lv10〜12 程度に収める。旧カーブでは53秒でLv15まで上がり、
+       節目の全ジェム回収のたびにレベルアップが何度も連続で割り込んで煩かった。
+       新カーブの累計：Lv10到達に約344、Lv11に約427、Lv12に約520 */
+    function xpNextFor(lv) { return Math.floor(8 + (lv - 1) * 5.2 + Math.pow(lv - 1, 1.5) * 1.05); }
     function gainXp(v) {
       var p = G.player;
       p.xp += v;
@@ -4624,7 +4646,7 @@
       }
       saveNow();
     }
-    function finishRun() {
+    function finishRun(kind) {
       META.totalRuns++;
       META.totalKills += G.kills;
       META.totalTime += Math.floor(G.time);
@@ -4651,7 +4673,13 @@
       saveNow();
       hudEl.classList.remove('on');
       bossbarEl.classList.remove('on');
-      document.getElementById('over-title').textContent = G.cleared ? '帰還の記録' : '戦いの記録';
+      /* 結果の見出し：クリアは STAGE CLEAR、敗北は GAME OVER をはっきり出す。
+         一時停止からの自発的な帰還だけは、そのどちらでもないので「帰還の記録」にする */
+      var resultKind = kind || (G.cleared ? 'clear' : 'defeat');
+      var overTitle = document.getElementById('over-title');
+      if (resultKind === 'clear') { overTitle.textContent = 'STAGE CLEAR'; overTitle.className = 'result-title clear'; }
+      else if (resultKind === 'retire') { overTitle.textContent = '帰還の記録'; overTitle.className = 'result-title retire'; }
+      else { overTitle.textContent = 'GAME OVER'; overTitle.className = 'result-title over'; }
       document.getElementById('over-time').textContent = fmtTime(G.time);
       document.getElementById('over-kills').textContent = fmtN(G.kills);
       document.getElementById('over-lv').textContent = G.player.lv;
@@ -4677,7 +4705,7 @@
       state = 'over';
       show('overov');
     }
-    function gameOver() { finishRun(); }
+    function gameOver() { finishRun('defeat'); }
 
     document.getElementById('retrybtn').addEventListener('click', function () { startGame(G.charDef.id, G.stageId); });
     document.getElementById('over-charsel').addEventListener('click', function () { hide('overov'); openCharsel(); });
@@ -4686,7 +4714,7 @@
       hide('clearov'); state = 'playing'; G.reaperT = 6;
       banner('クリア後も戦い続けます', false);
     });
-    document.getElementById('clear-end').addEventListener('click', function () { hide('clearov'); finishRun(); });
+    document.getElementById('clear-end').addEventListener('click', function () { hide('clearov'); finishRun('clear'); });
     document.getElementById('pausebtn').addEventListener('click', function () {
       if (state !== 'playing') return;
       state = 'paused';
@@ -4746,7 +4774,7 @@
       document.getElementById('grimcount').textContent = '進化 ' + doneN + ' / ' + WKEYS.length;
     }
     document.getElementById('pause-restart').addEventListener('click', function () { startGame(G.charDef.id, G.stageId); });
-    document.getElementById('pause-quit').addEventListener('click', function () { hide('pauseov'); finishRun(); });
+    document.getElementById('pause-quit').addEventListener('click', function () { hide('pauseov'); finishRun('retire'); });
     var mutebtn = document.getElementById('mutebtn');
     function syncMute() {
       mutebtn.textContent = muted ? '音 OFF' : '音 ON';
