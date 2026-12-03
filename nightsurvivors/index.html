@@ -440,6 +440,59 @@
       .nameinput:focus { border-color: var(--gold); }
       .formmsg { margin-top: 12px; font-size: 13px; min-height: 1.5em; color: var(--ink-dim); line-height: 1.6; }
       .formmsg.err { color: var(--danger); font-weight: 700; }
+      /* ---------- 装備 ---------- */
+      .eqslots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+      .eqslot {
+        display: flex; align-items: center; gap: 9px; text-align: left; width: 100%;
+        background: rgba(255,255,255,0.045); border: 2px solid rgba(255,255,255,0.16);
+        border-radius: 8px; padding: 8px 10px; color: var(--ink); min-height: 62px;
+      }
+      .eqslot.empty { border-style: dashed; border-width: 1px; opacity: 0.75; }
+      .eqslot.sel { box-shadow: 0 0 0 2px var(--gold), 0 0 14px rgba(232,194,104,0.35); }
+      .eqic {
+        flex: 0 0 auto; width: 40px; height: 40px; border-radius: 8px;
+        display: flex; align-items: center; justify-content: center; color: #0b0817;
+      }
+      .eqic svg { width: 72%; height: 72%; display: block; }
+      .eqslot .esn { font-size: 10.5px; color: var(--ink-dim); font-weight: 800; letter-spacing: 0.08em; }
+      .eqslot .enm { font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+      .eqslot .efx { font-size: 11px; color: #9fe6ff; line-height: 1.45; }
+      .eqslot .efx.uniq { color: var(--gold); }
+      .eqsec {
+        font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold);
+        margin: 16px 0 8px; text-align: left;
+        font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      }
+      .eqitem {
+        display: flex; align-items: center; gap: 9px; text-align: left; width: 100%;
+        background: rgba(255,255,255,0.045); border: 2px solid rgba(255,255,255,0.16);
+        border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; color: var(--ink); min-height: 58px;
+      }
+      .eqitem .enm { font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+      .eqitem .efx { font-size: 11px; color: #9fe6ff; line-height: 1.45; }
+      .eqitem .efx.uniq { color: var(--gold); }
+      .eqitem .rname { font-size: 10.5px; font-weight: 800; }
+      .eqitem .eqed {
+        flex: 0 0 auto; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px;
+        border: 1px solid var(--gold); color: var(--gold); background: rgba(232,194,104,0.12);
+      }
+      .eqdetail {
+        margin-top: 12px; text-align: left; background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px 14px;
+      }
+      .eqdetail .dn { font-size: 16px; font-weight: 800; }
+      .eqdetail .dfx { font-size: 13px; line-height: 1.8; margin-top: 4px; color: #d9d2f2; }
+      .eqdetail .dfx .uq { color: var(--gold); font-weight: 700; }
+      .eqbtns { display: flex; gap: 8px; margin-top: 12px; }
+      .eqbtns .bigbtn, .eqbtns .ghostbtn { flex: 1 1 0; max-width: none; margin: 0; }
+      .eqsummary {
+        text-align: left; font-size: 12.5px; line-height: 1.9; color: var(--ink-dim);
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 8px; padding: 8px 12px; margin-top: 10px;
+      }
+      .eqsummary b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .eqloot { margin: 0 0 14px; text-align: left; }
+      .eqloot .eqsec { margin-top: 4px; }
       @media (max-height: 560px) {
         .panel { padding: 16px 14px; }
         #chardetail, #stagedetail { margin: 14px -14px -16px; padding: 14px 14px 16px; bottom: -16px; }
@@ -489,6 +542,7 @@
           <canvas id="titlechar" width="96" height="108"></canvas>
           <div id="tapstart">タップしてスタート</div>
           <div id="titlebtns">
+            <button id="equipbtn1" class="ghostbtn" type="button">装備</button>
             <button id="shopbtn1" class="ghostbtn" type="button">永続強化ショップ</button>
             <button id="grimbtn1" class="ghostbtn" type="button">進化図鑑</button>
             <button id="howtobtn" class="ghostbtn" type="button">遊び方</button>
@@ -548,6 +602,22 @@
         </div>
       </div>
 
+      <div id="equipov" class="overlay hidden">
+        <div class="panel" style="text-align:left;">
+          <div class="topbar">
+            <button id="equipback" class="backbtn" type="button">← 戻る</button>
+            <div class="ttl">装備</div>
+            <div class="coinpill" id="equipcount">所持 0</div>
+          </div>
+          <p class="sub" style="text-align:left;">6つの枠に1つずつ装備できます。同じ枠・同じレアリティを3つ集めると、1段階上のレアリティに合成できます</p>
+          <div id="eqslots"></div>
+          <div class="eqsummary" id="eqsummary"></div>
+          <div class="eqsec">持ち物</div>
+          <div id="eqbag"></div>
+          <div id="eqdetail"></div>
+        </div>
+      </div>
+
       <div id="shop" class="overlay hidden">
         <div class="panel">
           <div class="topbar">
@@ -575,6 +645,9 @@
             <li>1ステージは60秒。最終ボス撃破か60秒生存でクリアです</li>
             <li>60秒の間にも波があります：序盤（8秒）にエリート、中盤に一方向からの大群ラッシュと包囲、終盤（38秒）にも包囲＋エリートが割り込み、45秒で最終ボスが現れます。画面上部の「次：」表示が次のイベントまでの目安です</li>
             <li>節目（18秒・34秒）とクリア時には、落ちている全ジェムとコインが一気に吸い寄せられます。たくさん倒してから節目を迎えるのが気持ちいい遊び方です</li>
+            <li>装備は6枠（武器・首飾り・手袋・鎧・帯・靴）に1つずつ付けられ、タイトル画面の「装備」から付け替えます。効果は次の戦いからステータスに反映されます</li>
+            <li>装備のレアリティは6段階（白→緑→青→紫→金→赤）で、色枠で分かります。高いほど効果が大きく、紫以上は枠ごとの固有効果が付きます</li>
+            <li>装備はステージクリアとボス撃破の報酬で手に入ります。同じ枠・同じレアリティを3つ集めると、装備画面で1段階上に合成できます</li>
             <li>コインは戦士の購入と永続強化に使います</li>
             <li>戦場は5つ。森→書庫→工廠→塔→大聖堂の順で、前の戦場で一定レベルに届くと次の戦場が解禁されます。戦場ごとに地形と補正が変わります</li>
             <li>各戦場には棺が1つ眠っています。近づくと守り手が現れ、全て倒すと棺が開いて、中の戦士が解禁されます</li>
@@ -620,6 +693,7 @@
             <div class="stat"><div class="v" id="clear-coins">0</div><div class="k">獲得コイン</div></div>
           </div>
           <div class="chestcoins" id="clear-bonus"></div>
+          <div class="eqloot" id="clear-loot" style="display:none;"></div>
           <button id="continuebtn" class="bigbtn" type="button">そのまま続けて遊ぶ</button>
           <button id="clear-end" class="ghostbtn" type="button">ここで帰還する</button>
         </div>
@@ -636,6 +710,7 @@
             <div class="stat"><div class="v" id="over-coins">0</div><div class="k">獲得コイン</div></div>
           </div>
           <div class="unlocknote" id="unlocknotes" style="display:none;"></div>
+          <div class="eqloot" id="over-loot" style="display:none;"></div>
           <button id="retrybtn" class="bigbtn" type="button">もう一度挑戦</button>
           <button id="over-charsel" class="ghostbtn" type="button">戦士を選び直す</button>
           <button id="over-title-btn" class="ghostbtn" type="button">タイトルへ</button>
@@ -1314,7 +1389,13 @@
       library:'<path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5V3Z" fill="#1a1230"/><path d="M9 7h6M9 11h6M9 15h4" stroke="#fff" stroke-width="1.4" opacity=".5"/>',
       factory:'<path d="M3 21V10l6 4v-4l6 4V6h6v15H3Z" fill="#1a1230"/><rect x="16" y="2" width="3" height="5" fill="#1a1230"/>',
       tower:'<path d="M9 22V8L7 5h3V2h4v3h3l-2 3v14H9Z" fill="#1a1230"/><rect x="11" y="11" width="2.4" height="4" fill="#fff" opacity=".6"/>',
-      cathedral:'<path d="M11 2h2v3h3v2h-3v3l7 5v7H4v-7l7-5V7H8V5h3V2Z" fill="#1a1230"/>'
+      cathedral:'<path d="M11 2h2v3h3v2h-3v3l7 5v7H4v-7l7-5V7H8V5h3V2Z" fill="#1a1230"/>',
+      sword2:'<path d="M19 3l2-1-1 2-10 11-3-3L19 3Z" fill="#1a1230"/><path d="M4 16l4 4-2 2-4-4 2-2Z" fill="#1a1230"/><path d="M3 21l1.5-4.5L8 20 3 21Z" fill="#1a1230"/>',
+      necklace:'<path d="M5 3c0 6 3 10 7 12C16 13 19 9 19 3" fill="none" stroke="#1a1230" stroke-width="2.4"/><path d="M12 14l3 4-3 4-3-4 3-4Z" fill="#1a1230"/><circle cx="12" cy="18" r="1.2" fill="#fff" opacity=".6"/>',
+      glove:'<path d="M7 21V11a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v3c0 4-3 7-7 7H7Z" fill="#1a1230"/><path d="M7 21h10" stroke="#fff" stroke-width="1.6" opacity=".35"/>',
+      chestplate:'<path d="M8 3l-4 3 2 4v11h12V10l2-4-4-3a4 4 0 0 1-8 0Z" fill="#1a1230"/><circle cx="12" cy="13" r="3" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45"/>',
+      belt:'<rect x="2" y="9" width="20" height="6" rx="2" fill="#1a1230"/><rect x="9" y="7" width="6" height="10" rx="1.5" fill="none" stroke="#1a1230" stroke-width="2.2"/><circle cx="12" cy="12" r="1.6" fill="#1a1230"/>',
+      boot2:'<path d="M5 3v10l8 3h7v5H5v-7" fill="#1a1230"/><path d="M5 3h6v8H5V3Z" fill="#fff" opacity=".22"/><path d="M13 5c3-2 6-1 8 1-2 1-4 3-5 5l-3-2V5Z" fill="#1a1230" opacity=".6"/>'
     };
     function iconHTML(key) {
       var inner = ICON_INNER[key] || ICON_INNER.omni;
@@ -1482,6 +1563,165 @@
       { id: 'greed',  glyph: '貪', color: '#e8c268', name: '貪欲強化',   desc: '獲得コイン +10% / ランク', max: 5, base: 180 }
     ];
 
+    /* ================= 装備システム（名前・見た目はすべて自作。6枠×レアリティ合成の構造だけ本家準拠） =================
+       6枠（武器・首飾り・手袋・鎧・帯・靴）に1つずつ装備でき、効果はラン開始時の基礎ステータスに乗る。
+       レアリティ6段階（白→緑→青→紫→金→赤）：数値ボーナスはレアリティ倍率で伸び、紫以上は固有効果が付く。
+       入手はステージクリア報酬とボス撃破ドロップ。同じ枠・同じレアリティ3つで1段階上に合成できる */
+    var EQ_SLOTS = [
+      { id: 'weapon',   name: '武器',   icon: 'sword2' },
+      { id: 'necklace', name: '首飾り', icon: 'necklace' },
+      { id: 'glove',    name: '手袋',   icon: 'glove' },
+      { id: 'armor',    name: '鎧',     icon: 'chestplate' },
+      { id: 'belt',     name: '帯',     icon: 'belt' },
+      { id: 'boots',    name: '靴',     icon: 'boot2' }
+    ];
+    function eqSlotById(id) { for (var i = 0; i < EQ_SLOTS.length; i++) if (EQ_SLOTS[i].id === id) return EQ_SLOTS[i]; return EQ_SLOTS[0]; }
+    var RARITIES = [
+      { name: 'ノーマル',   color: '#e8e6da', mul: 1.0 },
+      { name: 'グッド',     color: '#52ffa8', mul: 1.6 },
+      { name: 'ベター',     color: '#39d0ff', mul: 2.5 },
+      { name: 'エクセレント', color: '#c792ff', mul: 4.0 },
+      { name: 'エピック',   color: '#ffd94a', mul: 6.5 },
+      { name: 'レジェンド', color: '#ff5d6c', mul: 10.0 }
+    ];
+    /* 各枠の装備プール。base はレアリティ倍率1.0（白）での効果値。stat は computeStats のキーに対応 */
+    var EQ_POOLS = {
+      weapon: [
+        { name: '月詠みの短剣', stat: 'dmg', base: 0.05, unit: '%' },
+        { name: '星屑の杖',     stat: 'dmg', base: 0.05, unit: '%' },
+        { name: '霧裂きの鎌',   stat: 'dmg', base: 0.05, unit: '%' },
+        { name: '雷鳴の弓',     stat: 'dmg', base: 0.05, unit: '%' }
+      ],
+      necklace: [
+        { name: '星屑の首飾り', stat: 'growth', base: 0.04, unit: '%' },
+        { name: '月雫の首飾り', stat: 'growth', base: 0.04, unit: '%' },
+        { name: '翡翠の首飾り', stat: 'growth', base: 0.04, unit: '%' }
+      ],
+      glove: [
+        { name: '疾風の革手袋', stat: 'crit', base: 0.02, unit: '%' },
+        { name: '鉄芯の手袋',   stat: 'crit', base: 0.02, unit: '%' },
+        { name: '狩人の手袋',   stat: 'crit', base: 0.02, unit: '%' }
+      ],
+      armor: [
+        { name: '夜霧の鎧',     stat: 'hp', base: 12, unit: '' },
+        { name: '星鉄の鎧',     stat: 'hp', base: 12, unit: '' },
+        { name: '旅人の外套',   stat: 'hp', base: 12, unit: '' }
+      ],
+      belt: [
+        { name: '黄金の帯',     stat: 'greed', base: 0.05, unit: '%' },
+        { name: '実りの帯',     stat: 'greed', base: 0.05, unit: '%' },
+        { name: '商人の帯',     stat: 'greed', base: 0.05, unit: '%' }
+      ],
+      boots: [
+        { name: '風走りの靴',   stat: 'speed', base: 0.03, unit: '%' },
+        { name: '月影の靴',     stat: 'speed', base: 0.03, unit: '%' },
+        { name: '疾駆の靴',     stat: 'speed', base: 0.03, unit: '%' }
+      ]
+    };
+    /* 紫（レアリティ3）以上で付く固有効果。枠ごとに固定で、レアリティが上がるほど強くなる */
+    var EQ_UNIQUE = {
+      weapon:   { name: '連撃の残響',   desc: function (r) { return '武器の間隔 -' + Math.round((r - 2) * 3) + '%'; } },
+      necklace: { name: '星読みの加護', desc: function (r) { return '運 +' + Math.round((r - 2) * 5) + '%（ドロップとクリティカル運）'; } },
+      glove:    { name: '急所の極意',   desc: function (r) { return 'クリティカル威力 +' + Math.round((r - 2) * 15) + '%'; } },
+      armor:    { name: '不屈の守り',   desc: function (r) { return '防御 +' + (r - 2) + ' ／ 回復 +' + ((r - 2) * 0.05).toFixed(2) + '/秒'; } },
+      belt:     { name: '豊穣の実り',   desc: function (r) { return '経験値 +' + Math.round((r - 2) * 4) + '%'; } },
+      boots:    { name: '風の加護',     desc: function (r) { return '攻撃範囲 +' + Math.round((r - 2) * 4) + '%'; } }
+    };
+    function eqValue(it) {
+      var pool = EQ_POOLS[it.slot];
+      for (var i = 0; i < pool.length; i++) if (pool[i].name === it.name) return pool[i].base * RARITIES[it.rarity].mul;
+      return 0;
+    }
+    function eqStatDef(it) {
+      var pool = EQ_POOLS[it.slot];
+      for (var i = 0; i < pool.length; i++) if (pool[i].name === it.name) return pool[i];
+      return pool[0];
+    }
+    function eqStatLabel(it) {
+      var def = eqStatDef(it), v = eqValue(it);
+      var names = { dmg: '威力', hp: '最大HP', speed: '移動速度', growth: '経験値', greed: 'コイン', crit: 'クリティカル率' };
+      if (def.unit === '%') return names[def.stat] + ' +' + Math.round(v * 100) + '%';
+      return names[def.stat] + ' +' + Math.round(v);
+    }
+    function eqFullLabel(it) {
+      var s = eqStatLabel(it);
+      if (it.rarity >= 3) s += ' ／ ' + EQ_UNIQUE[it.slot].name + '：' + EQ_UNIQUE[it.slot].desc(it.rarity);
+      return s;
+    }
+    /* 装備中6点の合計効果をステータス加算オブジェクトとして返す */
+    function eqStats() {
+      var t = { dmg: 0, hp: 0, speed: 0, growth: 0, greed: 0, crit: 0, luck: 0, armor: 0, regen: 0, area: 0, cd: 0, critDmg: 0 };
+      EQ_SLOTS.forEach(function (sl) {
+        var it = META.items.filter(function (x) { return x.id === META.equipped[sl.id]; })[0];
+        if (!it) return;
+        var def = eqStatDef(it), v = eqValue(it);
+        if (def.stat === 'dmg') t.dmg += v;
+        else if (def.stat === 'hp') t.hp += v;
+        else if (def.stat === 'speed') t.speed += v;
+        else if (def.stat === 'growth') t.growth += v;
+        else if (def.stat === 'greed') t.greed += v;
+        else if (def.stat === 'crit') t.crit += v;
+        if (it.rarity >= 3) {
+          var k = it.rarity - 2;
+          if (sl.id === 'weapon') t.cd += k * 0.03;
+          else if (sl.id === 'necklace') t.luck += k * 0.05;
+          else if (sl.id === 'glove') t.critDmg += k * 0.15;
+          else if (sl.id === 'armor') { t.armor += k; t.regen += k * 0.05; }
+          else if (sl.id === 'belt') t.growth += k * 0.04;
+          else if (sl.id === 'boots') t.area += k * 0.04;
+        }
+      });
+      return t;
+    }
+    function makeItem(slot, rarity) {
+      var pool = EQ_POOLS[slot];
+      var def = pool[Math.floor(Math.random() * pool.length)];
+      return { id: META.eqSeq++, slot: slot, name: def.name, rarity: rarity };
+    }
+    function rollRarity(weights) {
+      var tot = 0, i;
+      for (i = 0; i < weights.length; i++) tot += weights[i];
+      var roll = Math.random() * tot;
+      for (i = 0; i < weights.length; i++) { roll -= weights[i]; if (roll <= 0) return i; }
+      return 0;
+    }
+    /* ラン中のドロップを G.pendingLoot に貯め、クリア画面と結果画面でまとめて見せる */
+    function grantEquipmentDrops(kind) {
+      if (!G) return;
+      if (!G.pendingLoot) G.pendingLoot = [];
+      var drops = [];
+      function addOne(rarity) {
+        var sl = EQ_SLOTS[Math.floor(Math.random() * EQ_SLOTS.length)];
+        var it = makeItem(sl.id, rarity);
+        META.items.push(it);
+        drops.push(it); G.pendingLoot.push(it);
+      }
+      if (kind === 'clear') {
+        addOne(rollRarity([45, 32, 16, 5, 1.6, 0.4]));
+        if (Math.random() < 0.35) addOne(rollRarity([55, 30, 11, 3.2, 0.7, 0.1]));
+      } else if (kind === 'finalboss') {
+        addOne(rollRarity([25, 35, 25, 11, 3.2, 0.8]));
+      } else if (kind === 'boss') {
+        if (Math.random() < 0.45) addOne(rollRarity([50, 32, 13, 4, 0.9, 0.1]));
+      } else if (kind === 'elite') {
+        if (Math.random() < 0.12) addOne(rollRarity([60, 28, 9, 2.5, 0.45, 0.05]));
+      }
+      if (drops.length) saveNow();
+      return drops;
+    }
+    function lootListHTML(items) {
+      var html = '<div class="eqsec">獲得した装備</div>';
+      items.forEach(function (it) {
+        var rc = RARITIES[it.rarity];
+        html += '<div class="eqitem" style="border-color:' + rc.color + '">' +
+          '<span class="eqic" style="background:' + rc.color + '">' + iconHTML(eqSlotById(it.slot).icon) + '</span>' +
+          '<span style="flex:1 1 auto"><span class="enm">' + it.name + '</span>' +
+          '<span class="rname" style="display:block;color:' + rc.color + '">' + rc.name + '（' + eqSlotById(it.slot).name + '）</span>' +
+          '<span class="efx' + (it.rarity >= 3 ? ' uniq' : '') + '" style="display:block">' + eqFullLabel(it) + '</span></span></div>';
+      });
+      return html;
+    }
+
     /* ================= ステージ定義（名前・地形・敵名は自作。仕組みと数値の構造は本家準拠） =================
        解禁チェーン：森（初期）→ 書庫（森でLv20）→ 工廠（書庫でLv40）→ 塔（工廠でLv60）→ 大聖堂（塔でLv80）
        制限時間は全ステージ1:00（60秒）。最終ボス撃破か生存で制覇、ボーナスコイン +500 */
@@ -1633,7 +1873,8 @@
       coins: 0, totalKills: 0, totalTime: 0, totalRuns: 0, totalBossKills: 0,
       bestTime: 0, bestKills: 0, bestLevel: 0, cleared30: false,
       owned: { ald: true }, fresh: {}, power: {},
-      stageBestLevel: {}, stageCleared: {}, coffin: {}
+      stageBestLevel: {}, stageCleared: {}, coffin: {},
+      items: [], equipped: {}, eqSeq: 1
     };
     POWERUPS.forEach(function (pu) { META.power[pu.id] = 0; });
     var selectedChar = 'ald';
@@ -1697,7 +1938,8 @@
         bestTime: META.bestTime, bestKills: META.bestKills, bestLevel: META.bestLevel,
         cleared30: META.cleared30,
         owned: META.owned, fresh: META.fresh, power: META.power,
-        stageBestLevel: META.stageBestLevel, stageCleared: META.stageCleared, coffin: META.coffin
+        stageBestLevel: META.stageBestLevel, stageCleared: META.stageCleared, coffin: META.coffin,
+        items: META.items, equipped: META.equipped, eqSeq: META.eqSeq
       };
     }
     function validCount(v) { return typeof v === 'number' && isFinite(v) && v >= 0; }
@@ -1736,6 +1978,33 @@
         CHARACTERS.forEach(function (cc) { if (d.coffin[cc.id] === true) cof[cc.id] = true; });
       }
       META.stageBestLevel = sbl; META.stageCleared = scleared; META.coffin = cof;
+      /* 装備：所持リストと装備状態を検証して取り込む（旧セーブには無いので空でよい） */
+      var items = [], maxSeq = 0;
+      if (Array.isArray(d.items)) {
+        d.items.forEach(function (raw) {
+          if (!raw || typeof raw !== 'object') return;
+          if (!EQ_POOLS[raw.slot]) return;
+          if (!validCount(raw.id) || raw.id < 1) return;
+          if (!validCount(raw.rarity) || raw.rarity > 5) return;
+          var pool = EQ_POOLS[raw.slot], okName = false;
+          pool.forEach(function (pd) { if (pd.name === raw.name) okName = true; });
+          if (!okName) return;
+          var id = Math.floor(raw.id);
+          items.push({ id: id, slot: raw.slot, name: raw.name, rarity: Math.floor(raw.rarity) });
+          if (id > maxSeq) maxSeq = id;
+        });
+      }
+      var equipped = {};
+      if (d.equipped && typeof d.equipped === 'object' && !Array.isArray(d.equipped)) {
+        EQ_SLOTS.forEach(function (sl) {
+          var eid = d.equipped[sl.id];
+          for (var ii = 0; ii < items.length; ii++) {
+            if (items[ii].id === eid && items[ii].slot === sl.id) { equipped[sl.id] = eid; break; }
+          }
+        });
+      }
+      META.items = items; META.equipped = equipped;
+      META.eqSeq = (validCount(d.eqSeq) && Math.floor(d.eqSeq) > maxSeq) ? Math.floor(d.eqSeq) : maxSeq + 1;
       if (!META.owned[selectedChar]) selectedChar = 'ald';
       return true;
     }
@@ -1933,7 +2202,7 @@
     }
     function goTitle() {
       state = 'title';
-      ['charsel', 'stagesel', 'shop', 'howto', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'nameov', 'restoreov'].forEach(hide);
+      ['charsel', 'stagesel', 'shop', 'equipov', 'howto', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'nameov', 'restoreov'].forEach(hide);
       hudEl.classList.remove('on');
       updateRecords();
       show('title');
@@ -1949,6 +2218,145 @@
       hide('shop');
       if (shopReturn === 'charsel') { state = 'charsel'; renderChars(); show('charsel'); }
       else goTitle();
+    }
+
+    /* ================= 装備画面 ================= */
+    var eqSelId = null;
+    function eqItemById(id) {
+      for (var i = 0; i < META.items.length; i++) if (META.items[i].id === id) return META.items[i];
+      return null;
+    }
+    function openEquip() {
+      hide('title');
+      state = 'equip';
+      renderEquip();
+      show('equipov');
+    }
+    function closeEquip() {
+      hide('equipov');
+      goTitle();
+    }
+    function renderEquip() {
+      document.getElementById('equipcount').textContent = '所持 ' + META.items.length;
+      if (eqSelId !== null && !eqItemById(eqSelId)) eqSelId = null;
+      /* 装備中の6枠 */
+      var slotsBox = document.getElementById('eqslots');
+      slotsBox.className = 'eqslots';
+      slotsBox.innerHTML = '';
+      EQ_SLOTS.forEach(function (sl) {
+        var it = eqItemById(META.equipped[sl.id]);
+        var b = document.createElement('button');
+        b.type = 'button';
+        if (!it) {
+          b.className = 'eqslot empty';
+          b.innerHTML = '<span class="eqic" style="background:rgba(255,255,255,0.14)">' + iconHTML(sl.icon) + '</span>' +
+            '<span><span class="esn" style="display:block">' + sl.name + '</span><span class="enm" style="color:var(--ink-dim)">未装備</span></span>';
+          b.addEventListener('click', function () { eqSelId = null; renderEquip(); });
+        } else {
+          var rc = RARITIES[it.rarity];
+          b.className = 'eqslot' + (eqSelId === it.id ? ' sel' : '');
+          b.style.borderColor = rc.color;
+          b.innerHTML = '<span class="eqic" style="background:' + rc.color + '">' + iconHTML(sl.icon) + '</span>' +
+            '<span style="flex:1 1 auto"><span class="esn" style="display:block">' + sl.name + ' ／ <span style="color:' + rc.color + '">' + rc.name + '</span></span>' +
+            '<span class="enm" style="display:block">' + it.name + '</span>' +
+            '<span class="efx' + (it.rarity >= 3 ? ' uniq' : '') + '" style="display:block">' + eqStatLabel(it) + '</span></span>';
+          b.addEventListener('click', function () { eqSelId = it.id; renderEquip(); });
+        }
+        slotsBox.appendChild(b);
+      });
+      /* 装備効果の合計 */
+      var t = eqStats();
+      var parts = [];
+      if (t.dmg) parts.push('威力 <b>+' + Math.round(t.dmg * 100) + '%</b>');
+      if (t.hp) parts.push('最大HP <b>+' + Math.round(t.hp) + '</b>');
+      if (t.speed) parts.push('移動 <b>+' + Math.round(t.speed * 100) + '%</b>');
+      if (t.growth) parts.push('経験値 <b>+' + Math.round(t.growth * 100) + '%</b>');
+      if (t.greed) parts.push('コイン <b>+' + Math.round(t.greed * 100) + '%</b>');
+      if (t.crit) parts.push('クリティカル <b>+' + Math.round(t.crit * 100) + '%</b>');
+      if (t.critDmg) parts.push('クリ威力 <b>+' + Math.round(t.critDmg * 100) + '%</b>');
+      if (t.armor) parts.push('防御 <b>+' + t.armor + '</b>');
+      if (t.regen) parts.push('回復 <b>+' + t.regen.toFixed(2) + '/秒</b>');
+      if (t.area) parts.push('範囲 <b>+' + Math.round(t.area * 100) + '%</b>');
+      if (t.cd) parts.push('武器間隔 <b>-' + Math.round(t.cd * 100) + '%</b>');
+      if (t.luck) parts.push('運 <b>+' + Math.round(t.luck * 100) + '%</b>');
+      document.getElementById('eqsummary').innerHTML = '装備の合計効果（次の戦いから反映）<br />' + (parts.length ? parts.join('　') : 'まだ装備していません');
+      /* 持ち物一覧（レアリティ降順→枠順） */
+      var bag = document.getElementById('eqbag');
+      bag.innerHTML = '';
+      if (!META.items.length) {
+        bag.innerHTML = '<p class="sub" style="text-align:left;">まだ装備を持っていません。ステージをクリアするか、ボスを倒すと装備が手に入ります</p>';
+      }
+      var sorted = META.items.slice().sort(function (a, b2) {
+        if (b2.rarity !== a.rarity) return b2.rarity - a.rarity;
+        if (a.slot !== b2.slot) return a.slot < b2.slot ? -1 : 1;
+        return a.id - b2.id;
+      });
+      sorted.forEach(function (it) {
+        var rc = RARITIES[it.rarity];
+        var isEq = META.equipped[it.slot] === it.id;
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'eqitem' + (eqSelId === it.id ? ' sel' : '');
+        row.style.borderColor = rc.color;
+        if (eqSelId === it.id) row.style.boxShadow = '0 0 0 2px var(--gold), 0 0 14px rgba(232,194,104,0.35)';
+        row.innerHTML = '<span class="eqic" style="background:' + rc.color + '">' + iconHTML(eqSlotById(it.slot).icon) + '</span>' +
+          '<span style="flex:1 1 auto"><span class="enm">' + it.name + '</span>' +
+          '<span class="rname" style="display:block;color:' + rc.color + '">' + rc.name + '（' + eqSlotById(it.slot).name + '）</span>' +
+          '<span class="efx' + (it.rarity >= 3 ? ' uniq' : '') + '" style="display:block">' + eqFullLabel(it) + '</span></span>' +
+          (isEq ? '<span class="eqed">装備中</span>' : '');
+        row.addEventListener('click', function () { eqSelId = it.id; renderEquip(); });
+        bag.appendChild(row);
+      });
+      renderEqDetail();
+    }
+    function renderEqDetail() {
+      var box = document.getElementById('eqdetail');
+      var it = eqSelId !== null ? eqItemById(eqSelId) : null;
+      if (!it) { box.innerHTML = ''; box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      var rc = RARITIES[it.rarity];
+      var isEq = META.equipped[it.slot] === it.id;
+      var html = '<span class="dn" style="color:' + rc.color + '">' + it.name + '</span>' +
+        '<span style="font-size:12px;color:var(--ink-dim)">　' + eqSlotById(it.slot).name + ' ／ ' + rc.name + '</span>' +
+        '<div class="dfx">' + eqStatLabel(it) +
+        (it.rarity >= 3 ? '<br /><span class="uq">固有効果「' + EQ_UNIQUE[it.slot].name + '」：' + EQ_UNIQUE[it.slot].desc(it.rarity) + '</span>' : '<br />紫（エクセレント）以上で固有効果が付きます') +
+        '</div><div class="eqbtns">';
+      if (isEq) html += '<button id="equnequip" class="ghostbtn" type="button">外す</button>';
+      else html += '<button id="eqequip" class="bigbtn" type="button">装備する</button>';
+      /* 合成：同じ枠・同じレアリティの未装備品が他に2つあれば可能（赤は上限） */
+      var mats = [];
+      if (it.rarity < 5) {
+        META.items.forEach(function (x) {
+          if (x.id !== it.id && x.slot === it.slot && x.rarity === it.rarity && META.equipped[x.slot] !== x.id) mats.push(x);
+        });
+      }
+      var canFuse = mats.length >= 2;
+      if (it.rarity < 5) html += '<button id="eqfuse" class="bigbtn" type="button"' + (canFuse ? '' : ' disabled') + '>合成（同枠・同レア ×3 → ' + RARITIES[it.rarity + 1].name + '）</button>';
+      html += '</div>';
+      if (it.rarity < 5 && !canFuse) html += '<div style="font-size:12px;color:var(--ink-dim);margin-top:8px;">合成には、同じ枠・同じレアリティの装備があと ' + (2 - mats.length) + ' つ必要です（装備中のものは素材にできません）</div>';
+      box.innerHTML = html;
+      var eb = document.getElementById('eqequip');
+      if (eb) eb.addEventListener('click', function () {
+        META.equipped[it.slot] = it.id;
+        saveNow(); sfx('buy'); renderEquip();
+      });
+      var ub = document.getElementById('equnequip');
+      if (ub) ub.addEventListener('click', function () {
+        delete META.equipped[it.slot];
+        saveNow(); sfx('buy'); renderEquip();
+      });
+      var fb = document.getElementById('eqfuse');
+      if (fb && canFuse) fb.addEventListener('click', function () {
+        var m1 = mats[0], m2 = mats[1];
+        META.items = META.items.filter(function (x) { return x.id !== it.id && x.id !== m1.id && x.id !== m2.id; });
+        if (META.equipped[it.slot] === it.id) delete META.equipped[it.slot];
+        var pool = EQ_POOLS[it.slot];
+        var nd = pool[Math.floor(Math.random() * pool.length)];
+        var ni = { id: META.eqSeq++, slot: it.slot, name: nd.name, rarity: it.rarity + 1 };
+        META.items.push(ni);
+        eqSelId = ni.id;
+        saveNow(); sfx('evo'); renderEquip();
+      });
     }
     function renderShop() {
       document.getElementById('shopcoins').textContent = '◆ ' + fmtN(META.coins) + ' G';
@@ -2125,6 +2533,8 @@
       if (e.target.closest('button')) return;
       if (state === 'title') openCharsel();
     });
+    document.getElementById('equipbtn1').addEventListener('click', function () { initAudio(); openEquip(); });
+    document.getElementById('equipback').addEventListener('click', function () { closeEquip(); });
     document.getElementById('shopbtn1').addEventListener('click', function () { initAudio(); openShop('title'); });
     document.getElementById('grimbtn1').addEventListener('click', function () { initAudio(); openGrimoire('title'); });
     document.getElementById('howtobtn').addEventListener('click', function () { initAudio(); state = 'howto'; show('howto'); });
@@ -2156,7 +2566,7 @@
       return {
         maxHp: 100, armor: 0, regen: 0, speedMul: 1, dmgMul: 1, areaMul: 1,
         cdMul: 1, pspeedMul: 1, magnet: 100, growthMul: 1, greedMul: 1,
-        amount: 0, critC: 0.08, revival: 0, luck: 0, durationMul: 1, curse: 0
+        amount: 0, critC: 0.08, revival: 0, luck: 0, durationMul: 1, curse: 0, critDmgMul: 2
       };
     }
     function computeStats() {
@@ -2172,6 +2582,20 @@
       s.growthMul *= 1 + pw.growth * 0.03;
       s.regen += pw.regen * 0.08;
       s.greedMul *= 1 + pw.greed * 0.10;
+      /* 装備（6枠）の効果：ラン開始時の基礎ステータスに乗る */
+      var eq = eqStats();
+      s.dmgMul *= 1 + eq.dmg;
+      s.maxHp += eq.hp;
+      s.speedMul *= 1 + eq.speed;
+      s.growthMul *= 1 + eq.growth;
+      s.greedMul *= 1 + eq.greed;
+      s.critC += eq.crit;
+      s.luck += eq.luck;
+      s.armor += eq.armor;
+      s.regen += eq.regen;
+      s.areaMul *= 1 + eq.area;
+      s.cdMul *= 1 - eq.cd;
+      s.critDmgMul = 2 + eq.critDmg;
       /* ステージ補正 */
       if (G.stageDef) {
         var sm = G.stageDef.mods;
@@ -2660,7 +3084,7 @@
     function damageEnemy(e, dmg, kx, ky) {
       if (e.dead) return;
       var crit = Math.random() < G.player.stats.critC;
-      if (crit) { dmg *= 2; sfx('crit'); }
+      if (crit) { dmg *= (G.player.stats.critDmgMul || 2); sfx('crit'); }
       dmg = Math.max(1, Math.round(dmg));
       e.hp -= dmg; e.flash = crit ? 0.16 : 0.1;
       if (kx) {
@@ -2695,6 +3119,7 @@
       if (e.boss) {
         G.bossKills++;
         if (e.finalBoss) G.finalBossDown = true;
+        grantEquipmentDrops(e.finalBoss ? 'finalboss' : 'boss');
         dropGem(e.x, e.y, 20); dropGem(e.x + 16, e.y + 8, 10);
         dropCoins(e.x, e.y, 25);
         G.chests.push({ x: e.x, y: e.y, seed: Math.random() * 6.28 });
@@ -2703,6 +3128,7 @@
         G.shake = Math.min(14, G.shake + 9); G.hitstop = Math.max(G.hitstop, 0.2);
         addLabel(e.x, e.y, e.finalBoss ? '最終ボス討伐！' : 'ボス討伐！', '#ffd94a');
       } else if (e.elite) {
+        grantEquipmentDrops('elite');
         dropGem(e.x, e.y, Math.max(5, e.xp));
         dropCoins(e.x, e.y, 5);
         G.chests.push({ x: e.x, y: e.y, seed: Math.random() * 6.28 });
@@ -3802,6 +4228,7 @@
       if (G.cleared) return;
       G.cleared = true; META.cleared30 = true;
       META.stageCleared[G.stageId] = true;
+      grantEquipmentDrops('clear');
       noteMidUnlocks();
       var p = G.player;
       p.invuln = 9999;
@@ -3829,6 +4256,9 @@
       document.getElementById('clear-lv').textContent = p.lv;
       document.getElementById('clear-coins').textContent = fmtN(G.coinsRun);
       document.getElementById('clear-bonus').textContent = '『' + G.stageDef.name + '』制覇ボーナス ＋' + fmtN(G.clearBonus) + ' G';
+      var cl = document.getElementById('clear-loot');
+      if (G.pendingLoot && G.pendingLoot.length) { cl.style.display = 'block'; cl.innerHTML = lootListHTML(G.pendingLoot); }
+      else cl.style.display = 'none';
       show('clearov'); state = 'clear';
     }
     function onPlayerDeath() {
@@ -4161,7 +4591,7 @@
       p.hp = p.maxHp;
       p.revivals = p.stats.revival;
       darkEl.style.opacity = '0'; flashEl.style.opacity = '0';
-      ['title', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'charsel', 'stagesel', 'shop', 'grimov'].forEach(hide);
+      ['title', 'overov', 'clearov', 'pauseov', 'levelup', 'chestov', 'charsel', 'stagesel', 'shop', 'grimov', 'equipov'].forEach(hide);
       hudEl.classList.add('on');
       state = 'playing';
       G.cam.x = p.x - W / 2; G.cam.y = p.y - H / 2;
@@ -4241,6 +4671,9 @@
         note.innerHTML = '✦ 解禁 ✦<br />' + noteLines.join('<br />') + (newly.length ? '<br />解禁された戦士は ◆ コインで購入できます' : '');
         sfx('unlock');
       } else note.style.display = 'none';
+      var ol = document.getElementById('over-loot');
+      if (G.pendingLoot && G.pendingLoot.length) { ol.style.display = 'block'; ol.innerHTML = lootListHTML(G.pendingLoot); }
+      else ol.style.display = 'none';
       state = 'over';
       show('overov');
     }
@@ -4336,6 +4769,16 @@
         ['回復', s.regen.toFixed(2) + ' /秒'], ['弾数', '+' + s.amount], ['クリティカル', Math.round(s.critC * 100) + '%'],
         ['幸運', Math.round(s.luck * 100) + '%'], ['復活', '残り ' + p.revivals + ' 回']
       ];
+      var eqT = eqStats();
+      var eqParts = [];
+      if (eqT.dmg) eqParts.push('威力+' + Math.round(eqT.dmg * 100) + '%');
+      if (eqT.hp) eqParts.push('HP+' + Math.round(eqT.hp));
+      if (eqT.speed) eqParts.push('移動+' + Math.round(eqT.speed * 100) + '%');
+      if (eqT.growth) eqParts.push('経験+' + Math.round(eqT.growth * 100) + '%');
+      if (eqT.greed) eqParts.push('コイン+' + Math.round(eqT.greed * 100) + '%');
+      if (eqT.crit) eqParts.push('クリ+' + Math.round(eqT.crit * 100) + '%');
+      if (eqT.armor) eqParts.push('防御+' + eqT.armor);
+      rows.push(['装備の効果', eqParts.length ? eqParts.join(' ') : 'なし']);
       var html = '<div class="pr"><span>使用キャラ</span><span>' + G.charDef.name + '（' + (G.charDef.typeLabel || '') + '）</span></div>';
       html += '<div class="pr"><span>固有スキル</span><span style="text-align:right;max-width:62%">' + G.charDef.skillName + '</span></div>';
       html += '<div style="font-size:12px;color:#9fe6ff;line-height:1.6;padding:6px 0 8px;">' + G.charDef.skillDesc + '</div>';
