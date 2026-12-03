@@ -1738,14 +1738,14 @@
         short: '全方向に無限の森 ／ 敵は四方から',
         desc: '果てしなく広がる霧の森。壁はなく、敵は四方から迫る。木々の奥に古い棺が眠るという',
         mods: { speed: 0.10 }, unlockFrom: null, unlockLv: 0,
-        bossHp: 1.0, foeDmg: 0.55, bossDmg: 0.7,
+        bossHp: 1.0, foeDmg: 0.38, bossDmg: 0.7, assistRegen: 0.8,
         foes: { slime: 1.3, bat: 1.3, zombie: 0.8 },
         coffinPos: { x: 640, y: 430 }, guardType: 'zombie', guardN: 10 },
       { id: 'library', glyph: '書', color: '#c9a45c', name: '沈黙の書庫', terrain: 'hcorr', decor: 'library',
         short: '上下が壁の横長回廊 ／ 敵は左右からだけ',
         desc: '上下を書架の壁に閉ざされた、東西に果てしなく長い回廊。敵は左右からだけ現れる。静寂の中に棺が置かれている',
         mods: { speed: 0.25, xp: 0.25 }, unlockFrom: 'forest', unlockLv: 5,
-        bossHp: 4.0, foeDmg: 0.96,
+        bossHp: 4.0, foeDmg: 0.96, assistRegen: 0.4,
         foes: { ghost: 1.5, skel: 1.3, slime: 0.7 },
         coffinPos: { x: 980, y: 0 }, guardType: 'ghost', guardN: 10 },
       { id: 'factory', glyph: '工', color: '#d08a4e', name: '錆びついた工廠', terrain: 'factory', decor: 'factory',
@@ -1850,6 +1850,7 @@
       if (st.mods.speed) a.push('移動速度 +' + Math.round(st.mods.speed * 100) + '%');
       if (st.mods.xp) a.push('経験値 +' + Math.round(st.mods.xp * 100) + '%');
       if (st.mods.gold) a.push('コイン +' + Math.round(st.mods.gold * 100) + '%');
+      if (st.assistRegen) a.push('初心者アシスト：HPが毎秒 ' + st.assistRegen.toFixed(1) + ' 自動回復');
       return a.length ? a.join(' ／ ') : '補正なし';
     }
     /* ステージの地形に座標を収める（回廊・ホールの壁） */
@@ -3288,8 +3289,8 @@
       var p = G.player, def = PICKUP_DEFS[kind];
       pickupFx(x, y, def.color);
       if (kind === 'heal') {
-        p.hp = Math.min(p.maxHp, p.hp + 30);
-        addLabel(x, y, 'HP +30', '#9dff9d');
+        p.hp = Math.min(p.maxHp, p.hp + 45);
+        addLabel(x, y, 'HP +45', '#9dff9d');
         sfx('healfx');
       } else if (kind === 'coin1' || kind === 'coin10' || kind === 'coin100') {
         var amt = kind === 'coin1' ? 1 : (kind === 'coin10' ? 10 : 100);
@@ -3925,7 +3926,11 @@
       ensureLights();
       if (p.invuln > 0) p.invuln -= dt;
       if (G.hurtFlash > 0) G.hurtFlash = Math.max(0, G.hurtFlash - dt * 2.4);
-      if (st.regen > 0 && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + st.regen * dt);
+      /* 初心者アシスト（第3次調整）：ステージ1は毎秒0.8、ステージ2は毎秒0.4の自動回復。
+         ステージ3以降はなし。ステータスの回復（癒しの雫など）とは別枠で加算する */
+      var assistRegen = (G.stageDef && G.stageDef.assistRegen) || 0;
+      var regenTotal = st.regen + assistRegen;
+      if (regenTotal > 0 && p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + regenTotal * dt);
 
       /* 固有スキル：周期発動と常時効果の更新 */
       if (state === 'playing') {
@@ -4394,7 +4399,7 @@
           iconKey = c.key; color = pi.color; name = pi.name; desc = pi.desc;
           if (c.kind === 'pnew') tag = 'NEW'; else { tag = 'Lv ' + G.passives[c.key] + ' → ' + (G.passives[c.key] + 1); tagCls = 'up'; }
         } else if (c.kind === 'heal') {
-          iconKey = 'regen'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 40 回復します'; tag = '回復'; tagCls = 'up';
+          iconKey = 'regen'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 55 回復します'; tag = '回復'; tagCls = 'up';
         } else {
           iconKey = 'coin10'; color = '#e8c268'; name = '金貨袋'; desc = 'コインを 25 枚得ます'; tag = 'コイン'; tagCls = 'up';
         }
@@ -4423,7 +4428,7 @@
       else if (c.kind === 'wup') G.weapons[c.key]++;
       else if (c.kind === 'pnew') { G.passives[c.key] = 1; if (c.key === 'revival') p.revivals++; }
       else if (c.kind === 'pup') { G.passives[c.key]++; if (c.key === 'revival') p.revivals++; }
-      else if (c.kind === 'heal') p.hp = Math.min(p.maxHp, p.hp + 40);
+      else if (c.kind === 'heal') p.hp = Math.min(p.maxHp, p.hp + 55);
       else if (c.kind === 'coins') addCoins(25);
     }
 
@@ -4528,8 +4533,8 @@
             iconKey = c.key; color = pi2.color; name = pi2.name; desc = pi2.desc;
           }
         } else {
-          iconKey = 'regen'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 50 回復します';
-          p.hp = Math.min(p.maxHp, p.hp + 50);
+          iconKey = 'regen'; color = '#9dff9d'; name = '回復の実'; desc = 'HPを 55 回復します';
+          p.hp = Math.min(p.maxHp, p.hp + 55);
         }
         sfx('chest');
       }
