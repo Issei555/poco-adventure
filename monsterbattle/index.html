@@ -240,7 +240,8 @@
       #choices button{ min-height:48px; padding:8px 14px; font-size:16px; }
       #choices.on{ display:flex; flex-direction:column; gap:8px; }
       /* name entry */
-      #scr-name{ background:#f4ecd4; justify-content:flex-start; padding:18px 8px calc(18px + env(safe-area-inset-bottom)); z-index:80; position:fixed; inset:0; overflow-y:auto; }
+      /* 名前入力は全画面ではなく、ゲーム画面の列（#app と同じ最大幅・中央寄せ）に収める */
+      #scr-name{ background:#f4ecd4; justify-content:flex-start; padding:18px 8px calc(18px + env(safe-area-inset-bottom)); z-index:80; position:fixed; top:0; bottom:0; right:auto; left:50%; transform:translateX(-50%); width:min(100%,560px); overflow-y:auto; }
       #name-display{ background:var(--panel); border:3px solid var(--panel-line); border-radius:8px; min-width:60%; text-align:center; font-size:26px; font-weight:900; letter-spacing:.3em; padding:8px 6px 8px 14px; color:var(--ink); min-height:56px; }
       #name-remain{ font-size:13px; font-weight:700; color:#5b4a2a; margin-top:6px; }
       #name-title{ font-weight:800; color:#5b4a2a; margin-bottom:8px; font-size:16px; }
@@ -1244,11 +1245,13 @@ f.innerHTML = svgChar(G.gender); f.style.transform="scale(1)";
 w.classList.add("on");
 requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ f.style.transform="scale(0.12)";});});
 setTimeout(()=>{
-w.classList.remove("on");
 G.started=true;
 G.pos={ map:"room2f", x:4, y:4, dir:"up"};
 saveSilent();
 Field.enter("room2f", 4, 4, "up");
+/* 自室の描画が終わってから覆いを外す。先に外すと、家具が出る前に
+   ベージュの空白が一瞬見えるちらつきになるため、1フレーム遅らせる */
+requestAnimationFrame(()=>{ w.classList.remove("on"); });
 toast("メニューと セーブが 使えるように なった！");
 AudioSys.playMusic("town");
 }, 2400);
@@ -1337,8 +1340,15 @@ const Field = {
       const d=document.createElement("div"); d.className="obj";
       d.style.left=(o.x*this.tile)+"px"; d.style.top=(o.y*this.tile)+"px";
       d.style.width=this.tile+"px"; d.style.height=this.tile+"px";
-      /* パートナー決定後はボールを表示しない（残りは研究所で保管される） */
-      const oo = (o.kind==="balltable" && G.flags && G.flags.hasStarter)? Object.assign({}, o, {kind:"balltable-empty"}): o;
+      /* ボールは選ばれた分だけ消える：自分の分は受け取り後、ライバルの分はライバルが選んだ後。
+         まだ誰にも選ばれていないボールはテーブルの上に残る */
+      let oo=o;
+      if(o.kind==="balltable" && G.flags){
+        const btype = o.x===4? "grass": o.x===5? "water": "fire";
+        const mineGone = !!(G.flags.hasStarter && G.party && G.party[0] && SPECIES[G.party[0].species] && SPECIES[G.party[0].species].type===btype);
+        const rivalGone = !!(G.flags.rivalPicked && G.rivalSpecies && SPECIES[G.rivalSpecies] && SPECIES[G.rivalSpecies].type===btype);
+        if(mineGone || rivalGone) oo=Object.assign({}, o, {kind:"balltable-empty"});
+      }
       d.innerHTML=objIcon(oo);
       world.appendChild(d);
     });
@@ -1862,6 +1872,7 @@ async function examineBall(obj){
     showScreen(null);
   }
   G.flags.hasStarter=true;
+  Field.render(); /* 選んだボールをこの時点でテーブルから消す（ニックネーム入力後に戻って見えないように） */
   /* ライバルが相性有利な1体を自動で選ぶ */
   const rivalType=ADVANTAGE[type];
   const rivalSpecies=TYPE_MON[rivalType];
