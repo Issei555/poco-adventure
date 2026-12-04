@@ -316,6 +316,36 @@
       @keyframes shake{ 20%{ transform:translateX(-7px);} 45%{ transform:translateX(6px);} 70%{ transform:translateX(-4px);} }
       .flash{ animation:flash .3s ease; }
       @keyframes flash{ 40%{ opacity:.15; } }
+      /* ===== バトル演出（表示のみ。計算・データには一切触れない） ===== */
+      /* 待機中：スプライトがごく小さく上下に揺れる（内側の svg に付けるので
+         ラッパー側の被弾・踏み込みアニメーションと競合しない） */
+      .bmon svg{ animation:idleBob 2.8s ease-in-out infinite; }
+      @keyframes idleBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+      /* 攻撃側の踏み込み：自軍は右上へ、敵は左下へ小さく踏み込む */
+      .lunge-p{ animation:lungeP .38s ease; }
+      @keyframes lungeP{ 35%{ transform:translate(14px,-10px); } 100%{ transform:translate(0,0); } }
+      .lunge-e{ animation:lungeE .38s ease; }
+      @keyframes lungeE{ 35%{ transform:translate(-14px,10px); } 100%{ transform:translate(0,0); } }
+      /* 被弾：一瞬光って小さく揺れる（明るさ＋揺れを1つのアニメーションに統合。
+         shake と flash を同時付けすると animation プロパティが上書きし合い片方しか効かないため） */
+      .hit{ animation:hitFx .45s ease; }
+      @keyframes hitFx{ 0%{ transform:translate(0,0); filter:brightness(1); } 20%{ transform:translate(-5px,2px); filter:brightness(2.3) saturate(.35); } 45%{ transform:translate(4px,-1px); filter:brightness(1.5); } 100%{ transform:translate(0,0); filter:brightness(1); } }
+      /* ひんし：沈みながら薄くなる（forwards で消えた状態を保持。HPが戻ればクラスが外れて復活する） */
+      .bmon.fainted svg{ animation:faintSink .7s ease forwards; }
+      @keyframes faintSink{ to{ transform:translateY(16px); opacity:0; } }
+      /* 技エフェクト：相手の位置に重ねる一時要素。アニメーション終了後に JS が要素ごと除去する */
+      .fx{ position:absolute; width:36%; aspect-ratio:1/1; pointer-events:none; z-index:6; }
+      .fx.on-enemy{ top:-1%; right:3%; }
+      .fx.on-player{ bottom:-1%; left:2%; }
+      .fx svg{ width:100%; height:100%; overflow:visible; display:block; }
+      .fx .fp{ transform-box:fill-box; transform-origin:center; opacity:0; animation:fxBurst .62s ease-out forwards; }
+      .fx .fx-core{ transform-box:fill-box; transform-origin:center; opacity:0; animation:fxCore .45s ease-out forwards; }
+      @keyframes fxBurst{ 0%{ transform:translate(0,0) rotate(0deg) scale(.45); opacity:0; } 18%{ opacity:1; } 100%{ transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r,0deg)) scale(1); opacity:0; } }
+      @keyframes fxCore{ 0%{ transform:scale(.4); opacity:.95; } 100%{ transform:scale(2.1); opacity:0; } }
+      @media (prefers-reduced-motion: reduce){
+        .bmon svg{ animation:none; }
+        .fx{ display:none; }
+      }
       /* ending：全画面表示にして全ボタンが初期表示で見えるようにする */
       #scr-end{ position:fixed; inset:0; background:#2c3e2a; color:#f2f5e6; text-align:center; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); z-index:50; justify-content:flex-start; overflow-y:auto; }
       #scr-end > :first-child{ margin-top:auto; }
@@ -1924,9 +1954,20 @@ function renderBattleInfo(){
     <div class="hprow"><div class="hpbar"><i class="${pcls}" style="width:${Math.max(0,pr*100)}%"></i></div>
     <div class="hpnum">${Math.max(0,pm.hp)} / ${maxHpOf(pm)}</div></div>
     <div class="xpbar"><i style="width:${xpPct}%"></i></div>`;
-  /* 自軍は後ろ姿（svgMonBack）。HP0のモンスターは倒れた表示として絵を消す */
-  $("#b-enemy").innerHTML = em.hp>0? svgMon(em.species): "";
-  $("#b-player").innerHTML = pm.hp>0? svgMonBack(pm.species): "";
+  /* 自軍は後ろ姿（svgMonBack）。HP0になったら即消去せず、沈んで薄くなる演出（.fainted）を付ける */
+  setMonSprite($("#b-enemy"), em.hp>0, svgMon(em.species));
+  setMonSprite($("#b-player"), pm.hp>0, svgMonBack(pm.species));
+}
+/* バトル演出用：スプライト表示の切り替え（表示だけの変更）。
+   HP0 のときは絵を消さず .fainted を付けて CSS アニメーションで沈ませる。
+   HPが戻った再描画ではクラスを外して通常表示に戻す */
+function setMonSprite(el, alive, svg){
+  if(alive){
+    el.classList.remove("fainted");
+    el.innerHTML=svg;
+  } else if(el.innerHTML && !el.classList.contains("fainted")){
+    el.classList.add("fainted");
+  }
 }
 function battleCmds(buttons){
   const ui=$("#battle-ui"), box=$("#battle-cmds");
@@ -1972,11 +2013,67 @@ async function profTip(kind){
   };
   await sayAsync(lines[kind]);
 }
+/* ===== バトル演出：技エフェクト（表示のみ） =====
+   既存の技タイプ4種（ほのお／みず／くさ／ノーマル）ごとに、タイプ色とモチーフで描き分ける。
+   各パーツは [SVG中身, 飛ぶ方向x, 飛ぶ方向y, 回転deg]。中心(50,50)から burst する */
+const FX_DEFS = {
+  fire: { core:"#ffb03a", parts:[
+    ['<path class="fp" d="M0,-11 C5,-4 8,2 8,7 A8,8 0 1 1 -8,7 C-8,2 -5,-4 0,-11 Z" fill="#ff7b2f"/>', -6,-26, 10],
+    ['<path class="fp" d="M0,-9 C4,-3 6,1 6,5 A6,6 0 1 1 -6,5 C-6,1 -4,-3 0,-9 Z" fill="#e23b1e"/>', 17,-13, -14],
+    ['<path class="fp" d="M0,-8 C3,-2 5,1 5,4 A5,5 0 1 1 -5,4 C-5,1 -3,-2 0,-8 Z" fill="#ffb03a"/>', -19,-7, 18],
+    ['<circle class="fp" r="4" fill="#ffcf5e"/>', 8,-34, 0],
+    ['<circle class="fp" r="3" fill="#ff7b2f"/>', -15,-31, 0],
+    ['<circle class="fp" r="3.4" fill="#e23b1e"/>', 23,5, 0]
+  ]},
+  water: { core:"#7cc4f0", parts:[
+    ['<path class="fp" d="M0,-10 C4,-3 6,1 6,5 A6,6 0 1 1 -6,5 C-6,1 -4,-3 0,-10 Z" fill="#3f8fd2"/>', -4,-25, -8],
+    ['<path class="fp" d="M0,-8 C3,-2 5,1 5,4 A5,5 0 1 1 -5,4 C-5,1 -3,-2 0,-8 Z" fill="#7cc4f0"/>', 15,-16, 12],
+    ['<circle class="fp" r="3.6" fill="#3f8fd2"/>', -21,-4, 0],
+    ['<circle class="fp" r="3" fill="#a8dcff"/>', 22,2, 0],
+    ['<circle class="fp" r="2.8" fill="#7cc4f0"/>', -12,15, 0],
+    ['<circle class="fp" r="2.8" fill="#3f8fd2"/>', 13,17, 0],
+    ['<circle class="fp" r="2.2" fill="#a8dcff"/>', 1,22, 0]
+  ]},
+  grass: { core:"#8fd35a", parts:[
+    ['<path class="fp" d="M0,-10 C6,-5 7,4 0,11 C-7,4 -6,-5 0,-10 Z" fill="#58a83c"/>', -16,-16, -110],
+    ['<path class="fp" d="M0,-10 C6,-5 7,4 0,11 C-7,4 -6,-5 0,-10 Z" fill="#7cc24f"/>', 17,-13, 120],
+    ['<path class="fp" d="M0,-8 C5,-4 5,3 0,9 C-5,3 -5,-4 0,-8 Z" fill="#a4d86e"/>', -3,-27, 60],
+    ['<path class="fp" d="M0,-8 C5,-4 5,3 0,9 C-5,3 -5,-4 0,-8 Z" fill="#58a83c"/>', -20,8, -140],
+    ['<path class="fp" d="M0,-8 C5,-4 5,3 0,9 C-5,3 -5,-4 0,-8 Z" fill="#7cc24f"/>', 20,10, 150]
+  ]},
+  normal: { core:"#ffe066", parts:[
+    ['<line class="fp" x1="10" y1="0" x2="24" y2="0" stroke="#ffd94a" stroke-width="4" stroke-linecap="round"/>', 15,0, 0],
+    ['<line class="fp" x1="5" y1="8.7" x2="11" y2="19" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/>', 7,12, 0],
+    ['<line class="fp" x1="-5" y1="8.7" x2="-11" y2="19" stroke="#ffd94a" stroke-width="4" stroke-linecap="round"/>', -7,12, 0],
+    ['<line class="fp" x1="-10" y1="0" x2="-24" y2="0" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/>', -15,0, 0],
+    ['<line class="fp" x1="-5" y1="-8.7" x2="-11" y2="-19" stroke="#ffd94a" stroke-width="4" stroke-linecap="round"/>', -7,-12, 0],
+    ['<line class="fp" x1="5" y1="-8.7" x2="11" y2="-19" stroke="#fff3b0" stroke-width="4" stroke-linecap="round"/>', 7,-12, 0],
+    ['<path class="fp" d="M-17,9 Q-1,-13 18,-11" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>', 3,-5, -24]
+  ]}
+};
+/* 技エフェクトを相手側に一瞬だけ表示する。要素は使い捨てで、アニメーション後に除去する。
+   除去タイマーは「この要素を消す」だけのもので、残っても画面遷移に影響しない */
+function spawnMoveFx(type, defIsEnemy){
+  const field=$("#battle-field");
+  if(!field) return;
+  const def=FX_DEFS[type]||FX_DEFS.normal;
+  const el=document.createElement("div");
+  el.className="fx "+(defIsEnemy? "on-enemy":"on-player");
+  el.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true">'
+    + '<circle class="fx-core" cx="50" cy="50" r="11" fill="'+def.core+'"></circle>'
+    + def.parts.map(p=>'<g transform="translate(50 50)" style="--dx:'+p[1]+'px;--dy:'+p[2]+'px;--r:'+p[3]+'deg">'+p[0]+'</g>').join("")
+    + '</svg>';
+  field.appendChild(el);
+  setTimeout(()=>{ el.remove(); }, 800);
+}
 async function execMove(attacker, defender, moveId, isPlayer){
   const mv=MOVES[moveId];
   const aEl = isPlayer? $("#b-player"): $("#b-enemy");
   const dEl = isPlayer? $("#b-enemy"): $("#b-player");
   await sayAsync([{ text:monName(attacker)+" の "+mv.name+"！" }]);
+  /* 演出：攻撃側が相手方向へ小さく踏み込む（はずれた場合も踏み込みだけは見せる） */
+  const lungeCls = isPlayer? "lunge-p":"lunge-e";
+  aEl.classList.remove("lunge-p","lunge-e"); void aEl.offsetWidth; aEl.classList.add(lungeCls);
   if(Math.random()*100 >= mv.acc){
     AudioSys.beep(200,0.15,"square",0.05);
     await sayAsync([{ text:"しかし はずれて しまった！" }]);
@@ -1989,7 +2086,9 @@ async function execMove(attacker, defender, moveId, isPlayer){
     let dmg=Math.floor(Math.floor((2*attacker.level/5+2)*mv.power*atkStat/defStat)/50)+2;
     dmg=Math.max(1, Math.floor(dmg * (rand(85,100)/100)));
     defender.hp=Math.max(0, defender.hp-dmg);
-    dEl.classList.remove("shake","flash"); void dEl.offsetWidth; dEl.classList.add("shake","flash");
+    /* 演出：技タイプのエフェクトを相手側に出し、被弾側は光って揺れる */
+    spawnMoveFx(mv.type, isPlayer);
+    dEl.classList.remove("shake","flash","hit"); void dEl.offsetWidth; dEl.classList.add("hit");
     AudioSys.beep(140,0.18,"sawtooth",0.08);
     renderBattleInfo();
     await wait(420);
@@ -2002,6 +2101,8 @@ async function execMove(attacker, defender, moveId, isPlayer){
       await sayAsync([{ text:"しかし これ以上 下がらない！" }]);
     } else {
       st[key]=Math.max(-6, st[key]+mv.stages);
+      /* 演出：変化技も技タイプのエフェクトを相手側に出す */
+      spawnMoveFx(mv.type, isPlayer);
       dEl.classList.remove("flash"); void dEl.offsetWidth; dEl.classList.add("flash");
       AudioSys.beep(520,0.2,"triangle",0.07);
       await sayAsync([{ text:monName(defender)+" の "+(mv.stat==="atk"? "こうげき":"ぼうぎょ")+" が 下がった！" }]);
