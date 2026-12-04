@@ -173,7 +173,7 @@
         linear-gradient(180deg, rgba(255,255,255,.20), transparent 26%),
         linear-gradient(to top, rgba(0,0,0,.20), transparent 26%),
         linear-gradient(#b9834f, #a9743f 60%, #96683c); }
-      #dlg-text{ white-space:pre-line; }
+      #dlg-text{ white-space:pre-line; flex:1 1 auto; min-height:0; overflow-y:auto; }
       #mon-preview svg{ width:100%; height:auto; display:block; }
       .ent{ position:absolute; display:flex; align-items:flex-end; justify-content:center; transition:left .16s linear, top .16s linear; z-index:5; }
       .ent svg{ width:92%; height:92%; filter:drop-shadow(0 2px 1px rgba(0,0,0,.25)); }
@@ -229,13 +229,16 @@
       /* dialogue */
       /* 会話ウィンドウ：ステージに重ねず、下部専用領域（#lower）の中に独立して表示する */
       #dialogue{
-        position:relative; width:100%; height:190px; flex:none; overflow-y:auto;
+        position:relative; width:100%; height:190px; flex:none; overflow:hidden;
         background:var(--panel); border:3px solid var(--panel-line); border-radius:10px;
         padding:12px 14px 20px; color:var(--ink); font-size:clamp(16px,4.6vw,20px); line-height:1.55;
         display:none; box-shadow:0 4px 10px rgba(0,0,0,.2); cursor:pointer;
       }
-      #dialogue.on{ display:block; }
-      #dialogue .who{ font-weight:900; color:var(--accent2); margin-bottom:2px; font-size:max(14px,.92em); }
+      #dialogue.on{ display:flex; flex-direction:column; }
+      /* 見出し行：話者名（左）とスキップボタン（右）を本文とは別の行に置く。
+         以前はスキップボタンが本文の右上に重なって表示され、1行目の文末がボタンに隠れて読めなかった */
+      #dialogue .dlg-head{ display:flex; align-items:flex-start; gap:10px; flex:none; min-height:32px; margin-bottom:4px; }
+      #dialogue .who{ font-weight:900; color:var(--accent2); font-size:max(14px,.92em); padding-top:5px; }
       #dialogue .next{ position:absolute; right:12px; bottom:6px; color:var(--accent); animation:blink 0.9s steps(2) infinite; font-size:16px; }
       #choices{ position:relative; width:100%; flex:none; display:none; max-height:46dvh; overflow-y:auto; padding:8px; }
       #choices button{ min-height:48px; padding:8px 14px; font-size:16px; }
@@ -262,12 +265,13 @@
       /* field HUD：ステージ内左下に縦積み（横並びだと自宅1階の出口ドアにセーブボタンが重なるため、左端の細幅に収める） */
       #hud{ position:absolute; bottom:8px; left:8px; z-index:15; display:none; gap:8px; flex-direction:column; align-items:flex-start; }
       #hud.on{ display:flex; }
-      #hud button{ font:inherit; font-weight:800; font-size:16px; background:rgba(255,253,244,.94); border:2px solid var(--panel-line); color:var(--ink); border-radius:8px; padding:10px 16px; min-height:48px; cursor:pointer; }
+      /* 背景は --panel（テーマ連動）にする。固定のクリーム色だとダークモードで文字色（--ink＝近白）と同化して読めなくなる */
+      #hud button{ font:inherit; font-weight:800; font-size:16px; background:var(--panel); border:2px solid var(--panel-line); color:var(--ink); border-radius:8px; padding:10px 16px; min-height:48px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25); }
       /* デバッグ入口：通常操作の邪魔にならない小さなボタン（HUD内／タイトル右上） */
       #hud button.hud-debug{ font-size:13px; font-weight:700; min-height:36px; padding:6px 10px; opacity:.85; }
-      .debug-open-btn{ position:absolute; top:8px; right:8px; z-index:30; font:inherit; font-size:13px; font-weight:800; background:rgba(255,253,244,.92); border:2px solid var(--panel-line); color:var(--ink); border-radius:8px; padding:6px 10px; min-height:36px; cursor:pointer; }
-      /* 会話ウィンドウ内のスキップボタン（会話中でも押せる小さなボタン） */
-      #dialogue .dlg-skip{ position:absolute; top:6px; right:8px; font:inherit; font-size:13px; font-weight:800; background:var(--btn); color:var(--ink); border:2px solid var(--btn-line); border-radius:8px; padding:4px 10px; min-height:32px; cursor:pointer; }
+      .debug-open-btn{ position:absolute; top:8px; right:8px; z-index:30; font:inherit; font-size:13px; font-weight:800; background:var(--panel); border:2px solid var(--panel-line); color:var(--ink); border-radius:8px; padding:6px 10px; min-height:36px; cursor:pointer; }
+      /* 会話ウィンドウ内のスキップボタン（見出し行の右端に置き、本文には重ねない） */
+      #dialogue .dlg-skip{ position:static; flex:none; margin-left:auto; font:inherit; font-size:13px; font-weight:800; background:var(--btn); color:var(--ink); border:2px solid var(--btn-line); border-radius:8px; padding:4px 10px; min-height:32px; cursor:pointer; }
       /* デバッグシート内の見出し・補足 */
       .sheet .dbg-sec{ font-size:13px; font-weight:900; opacity:.75; margin:12px 0 4px; }
       .sheet .dbg-note{ font-size:13px; line-height:1.6; opacity:.8; margin:4px 0 0; }
@@ -540,7 +544,7 @@
 
       <div id="lower">
         <div id="choices" class="listmenu"></div>
-        <div id="dialogue"><button class="dlg-skip" id="dlg-skip" type="button">会話スキップ ≫</button><div class="who" id="dlg-who"></div><div id="dlg-text"></div><div class="next">▼</div></div>
+        <div id="dialogue"><div class="dlg-head"><div class="who" id="dlg-who"></div><button class="dlg-skip" id="dlg-skip" type="button">会話スキップ ≫</button></div><div id="dlg-text"></div><div class="next">▼</div></div>
         <div id="battle-ui"><div id="battle-cmds"></div></div>
 
       <div id="controls">
