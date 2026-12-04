@@ -21,15 +21,18 @@
       body{
         background:var(--page-bg); color:var(--page-fg);
         font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
-        display:flex; flex-direction:column; align-items:center; min-height:100dvh;
+        display:flex; flex-direction:column; align-items:center; min-height:100dvh; height:100dvh; overflow:hidden;
         padding:10px 8px calc(10px + env(safe-area-inset-bottom));
         user-select:none; -webkit-user-select:none; touch-action:manipulation;
       }
-      #app{ width:100%; max-width:560px; display:flex; flex-direction:column; gap:8px; }
+      #app{ width:100%; max-width:560px; height:100%; min-height:0; display:flex; flex-direction:column; gap:8px; }
+      /* 下部専用領域：会話／選択肢／バトルコマンド／操作パッドをステージと分離して置く。
+         高さは必要最小限（約190px）に抑え、残りの高さはすべてステージへ回す */
+      #lower{ width:100%; flex:0 0 auto; display:flex; flex-direction:column; gap:6px; }
       button{ transition:transform .07s ease, background-color .07s ease, filter .07s ease; }
       /* ===== stage ===== */
       #stage{
-        position:relative; width:100%; aspect-ratio:3/2; overflow:hidden;
+        position:relative; width:100%; flex:1 1 auto; min-height:0; overflow:hidden;
         background:#8fce6d; border:3px solid #42563a; border-radius:10px;
         box-shadow:0 4px 14px rgba(20,40,15,.35);
       }
@@ -207,8 +210,7 @@
       #scr-lecture{ background:#efe3c2; justify-content:flex-end; overflow:hidden; }
       #scr-lecture .lec-bg{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
       #lecture-stage{ position:absolute; left:0; right:0; top:0; height:68%; display:flex; align-items:flex-end; justify-content:center; gap:6%; padding:0 4% 1%; z-index:1; transition:height .25s ease; }
-      /* 会話表示中は立ち絵エリアを縮め、長いセリフでも顔が会話ウィンドウに被らないようにする */
-      #stage:has(> #dialogue.on) #lecture-stage{ height:56%; }
+      /* 会話ウィンドウは下部専用領域に出るため、立ち絵エリアは縮めない */
       #lecture-stage .fig{ width:34%; max-width:170px; max-height:100%; }
       #lecture-stage .fig svg{ width:100%; height:auto; max-height:100%; display:block; }
       #gender-row{ position:absolute; top:2%; left:0; right:0; display:none; justify-content:center; gap:6%; z-index:22; padding:0 3%; }
@@ -220,16 +222,17 @@
       #scr-lecture:has(#gender-row.on) #lecture-mon{ display:none; }
       #scr-lecture:has(#gender-row.on) #lecture-prof{ width:18%; }
       /* dialogue */
+      /* 会話ウィンドウ：ステージに重ねず、下部専用領域（#lower）の中に独立して表示する */
       #dialogue{
-        position:absolute; left:2.5%; right:2.5%; bottom:2.5%; min-height:30%;
+        position:relative; width:100%; height:190px; flex:none; overflow-y:auto;
         background:var(--panel); border:3px solid var(--panel-line); border-radius:10px;
         padding:12px 14px 20px; color:var(--ink); font-size:clamp(16px,4.6vw,20px); line-height:1.55;
-        display:none; z-index:30; box-shadow:0 4px 10px rgba(0,0,0,.2); cursor:pointer;
+        display:none; box-shadow:0 4px 10px rgba(0,0,0,.2); cursor:pointer;
       }
       #dialogue.on{ display:block; }
       #dialogue .who{ font-weight:900; color:var(--accent2); margin-bottom:2px; font-size:max(14px,.92em); }
       #dialogue .next{ position:absolute; right:12px; bottom:6px; color:var(--accent); animation:blink 0.9s steps(2) infinite; font-size:16px; }
-      #choices{ position:absolute; right:3%; bottom:calc(32.5% + 8px); z-index:31; display:none; max-height:60%; overflow-y:auto; padding:8px; }
+      #choices{ position:relative; width:100%; flex:none; display:none; max-height:46dvh; overflow-y:auto; padding:8px; }
       #choices button{ min-height:48px; padding:8px 14px; font-size:16px; }
       #choices.on{ display:flex; flex-direction:column; gap:8px; }
       /* name entry */
@@ -254,8 +257,16 @@
       #hud{ position:absolute; bottom:8px; left:8px; z-index:15; display:none; gap:8px; flex-direction:column; align-items:flex-start; }
       #hud.on{ display:flex; }
       #hud button{ font:inherit; font-weight:800; font-size:16px; background:rgba(255,253,244,.94); border:2px solid var(--panel-line); color:var(--ink); border-radius:8px; padding:10px 16px; min-height:48px; cursor:pointer; }
+      /* デバッグ入口：通常操作の邪魔にならない小さなボタン（HUD内／タイトル右上） */
+      #hud button.hud-debug{ font-size:13px; font-weight:700; min-height:36px; padding:6px 10px; opacity:.85; }
+      .debug-open-btn{ position:absolute; top:8px; right:8px; z-index:30; font:inherit; font-size:13px; font-weight:800; background:rgba(255,253,244,.92); border:2px solid var(--panel-line); color:var(--ink); border-radius:8px; padding:6px 10px; min-height:36px; cursor:pointer; }
+      /* 会話ウィンドウ内のスキップボタン（会話中でも押せる小さなボタン） */
+      #dialogue .dlg-skip{ position:absolute; top:6px; right:8px; font:inherit; font-size:13px; font-weight:800; background:var(--btn); color:var(--ink); border:2px solid var(--btn-line); border-radius:8px; padding:4px 10px; min-height:32px; cursor:pointer; }
+      /* デバッグシート内の見出し・補足 */
+      .sheet .dbg-sec{ font-size:13px; font-weight:900; opacity:.75; margin:12px 0 4px; }
+      .sheet .dbg-note{ font-size:13px; line-height:1.6; opacity:.8; margin:4px 0 0; }
       /* field menu overlay（シート群） */
-      #scr-menu,#scr-party,#scr-bag,#scr-pc,#scr-options{ background:rgba(20,30,15,.45); z-index:70; position:fixed; inset:0; }
+      #scr-menu,#scr-party,#scr-bag,#scr-pc,#scr-options,#scr-debug{ background:rgba(20,30,15,.45); z-index:70; position:fixed; inset:0; }
       .sheet{ background:var(--panel); border:3px solid var(--panel-line); border-radius:12px; padding:14px; width:min(88%,400px); max-height:86%; overflow:auto; color:var(--ink); }
       .sheet h3{ margin:0 0 8px; font-size:17px; }
       .sheet-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
@@ -277,8 +288,8 @@
       #battle-field{ position:relative; width:100%; flex:1; }
       .bmon{ position:absolute; max-width:180px; transition:bottom .25s ease,top .25s ease,left .25s ease,right .25s ease,width .25s ease; }
       .bmon svg{ width:100%; height:auto; filter:drop-shadow(0 4px 3px rgba(0,0,0,.25)); }
-      #b-enemy{ top:0; right:6%; width:18%; }
-      #b-player{ bottom:0; left:5%; width:18%; }
+      #b-enemy{ top:2%; right:6%; width:30%; }
+      #b-player{ bottom:2%; left:5%; width:30%; }
       .binfo{ position:absolute; background:var(--panel); border:3px solid var(--panel-line); border-radius:8px; padding:5px 9px; color:var(--ink); min-width:48%; box-shadow:0 3px 8px rgba(0,0,0,.2); transition:bottom .25s ease,left .25s ease,right .25s ease; }
       #b-enemy-info{ top:4%; left:4%; }
       #b-player-info{ bottom:3%; right:4%; }
@@ -286,30 +297,11 @@
       .hprow .hpbar{ flex:1; margin-top:0; }
       .binfo .nm{ font-weight:900; font-size:clamp(14px,3.8vw,17px); display:flex; justify-content:space-between; gap:10px; }
       .binfo .hpnum{ font-size:14px; text-align:right; font-weight:700; }
-      /* バトル中の会話表示時は、自軍モンスターと情報パネルを会話ウィンドウの上へ逃がす。
-         敵は上端に張り付かないよう少し下げ、自軍情報パネルは左下へ寄せて敵絵と重ならないようにする */
-      #stage:has(#dialogue.on) #b-enemy{ top:9%; width:24%; }
-      #stage:has(#dialogue.on) #b-player{ bottom:46%; left:50%; width:21%; }
-      #stage:has(#dialogue.on) #b-player-info{ bottom:47%; left:4%; right:auto; }
-      /* コマンド・技の選択中はバトルUIが下部を占めてフィールドが低くなるため、
-         自軍情報パネルを左下へ寄せ、自軍モンスターを中央下へずらし、敵モンスター（右上）と重ならないようにする */
-      #scr-battle:has(#battle-ui.on) #b-enemy{ top:5%; right:5%; width:22%; }
-      #scr-battle:has(#battle-ui.on) #b-player{ left:56%; width:15%; }
-      #scr-battle:has(#battle-ui.on) #b-player-info{ left:4%; right:auto; }
-      /* コマンド選択中は自軍パネルの経験値バーを畳み、敵情報パネルのHPバーに重ならない高さにする */
-      #scr-battle:has(#battle-ui.on) #b-player-info .xpbar{ display:none; }
-      /* コマンド・技の選択中は情報パネルを極力詰め、低いフィールドでも上下のパネルが重ならず、
-         敵モンスター・敵HPバー・自軍パネルが同時に見える高さに収める（F2対策） */
-      #scr-battle:has(#battle-ui.on) .binfo{ padding:2px 8px; }
-      #scr-battle:has(#battle-ui.on) .binfo .nm{ font-size:14px; line-height:1.2; }
-      #scr-battle:has(#battle-ui.on) .binfo .hpbar{ height:8px; }
-      #scr-battle:has(#battle-ui.on) .binfo .hprow{ margin-top:2px; }
-      #scr-battle:has(#battle-ui.on) .binfo .hpnum{ font-size:13px; line-height:1.2; }
-      #scr-battle:has(#battle-ui.on) #b-enemy-info{ top:0; }
-      #scr-battle:has(#battle-ui.on) #b-player-info{ bottom:0; }
-      #battle-ui{ width:100%; display:none; }
+      /* 会話とコマンドは下部専用領域（#lower）に出るため、バトルフィールドはステージ全体を使える。
+         敵モンスター（右上）・敵HPバー（左上）・自軍パネル（右下）は常時同時に見える配置（F2維持） */
+      #battle-ui{ width:100%; height:190px; flex:none; display:none; }
       #battle-ui.on{ display:block; }
-      #battle-cmds{ display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px; background:var(--panel); border-top:3px solid var(--panel-line); }
+      #battle-cmds{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; padding:8px; height:100%; background:var(--panel); border:3px solid var(--panel-line); border-radius:10px; }
       #battle-cmds button{ font:inherit; font-weight:900; font-size:17px; min-height:48px; border-radius:8px; border:2px solid var(--panel-line); background:var(--btn); color:var(--ink); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:3px 6px; }
       #battle-cmds .cmd-name{ font-size:17px; font-weight:900; line-height:1.2; }
       #battle-cmds .cmd-sub{ font-size:13px; font-weight:700; opacity:.72; line-height:1.2; }
@@ -339,7 +331,9 @@
       #app:has(#scr-opening.on) #hintline, #app:has(#scr-title.on) #hintline, #app:has(#scr-mainmenu.on) #hintline,
       #app:has(#scr-lecture.on) #hintline, #app:has(#scr-name.on) #hintline, #app:has(#scr-battle.on) #hintline,
       #app:has(#scr-end.on) #hintline{ display:none; }
-      #app:has(#dialogue.on) #dpad{ visibility:hidden; }
+      /* 会話中・選択肢表示中は下部領域を会話／選択肢が専有し、操作パッドは出さない（高さを会話側に譲る） */
+      #app:has(#dialogue.on) #controls, #app:has(#dialogue.on) #hintline,
+      #app:has(#choices.on) #controls, #app:has(#choices.on) #hintline{ display:none; }
       /* 一体型十字パッド：円形台座＋十字の溝 */
       #dpad{ position:relative; display:grid; grid-template-columns:repeat(3,52px); grid-template-rows:repeat(3,52px); gap:3px; width:162px; height:162px; }
       #dpad::before{ content:""; position:absolute; inset:-9px; border-radius:50%; background:radial-gradient(circle at 38% 32%, #fffef8, var(--panel) 62%, #e3dbc2); border:3px solid var(--panel-line); box-shadow:0 4px 10px rgba(20,40,15,.3), inset 0 2px 3px rgba(255,255,255,.7); }
@@ -361,6 +355,12 @@
       }
       #dpad button:active{ background:var(--select); transform:translateY(2px); }
       .abtn:active{ transform:translateY(2px) scale(.94); filter:brightness(1.18); }
+      /* 横向き・低い画面ではページスクロールに戻し、ステージが潰れないようにする */
+      @media (orientation:landscape) and (max-height:540px){
+        body{ height:auto; overflow-y:auto; }
+        #app{ height:auto; }
+        #stage{ flex:none; height:56dvh; min-height:240px; }
+      }
       @media (prefers-reduced-motion: reduce){
         #opening-mon,.cloud,#scr-title .press,#dialogue .next{ animation:none !important; }
         .ent{ transition:none; }
@@ -375,6 +375,7 @@
         <div id="hud">
           <button id="hud-menu" type="button">メニュー</button>
           <button id="hud-save" type="button">セーブ</button>
+          <button id="hud-debug" class="hud-debug" type="button">デバッグ</button>
         </div>
 
         <div class="screen" id="scr-opening">
@@ -407,6 +408,7 @@
           <div class="title-mons"><div class="tm"><svg viewBox="0 0 100 100" role="img" aria-label="モリッパ"><ellipse cx="50" cy="90" rx="27" ry="5" fill="rgba(0,0,0,.15)"/><ellipse cx="35" cy="85" rx="8" ry="5" fill="#4da544" stroke="#26302a" stroke-width="2.4"/><ellipse cx="65" cy="85" rx="8" ry="5" fill="#4da544" stroke="#26302a" stroke-width="2.4"/><rect x="47" y="14" width="6" height="13" rx="3" fill="#8a5a33" stroke="#26302a" stroke-width="2.2"/><path d="M50 24 C42 10 31 5 20 8 C22 20 34 26 50 24Z" fill="#3e8e35" stroke="#26302a" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 24 C58 10 69 5 80 8 C78 20 66 26 50 24Z" fill="#57a83a" stroke="#26302a" stroke-width="2.5" stroke-linejoin="round"/><path d="M47 20 C41 15 35 12 29 11" stroke="#2c5c24" stroke-width="1.8" fill="none"/><path d="M53 20 C59 15 65 12 71 11" stroke="#3e8e35" stroke-width="1.8" fill="none"/><ellipse cx="50" cy="58" rx="38" ry="30" fill="#69b84e" stroke="#26302a" stroke-width="2.8"/><ellipse cx="50" cy="71" rx="19" ry="12" fill="#cdeeb4" stroke="#26302a" stroke-width="2.2"/><ellipse cx="35" cy="41" rx="11" ry="6" fill="#a8dd8a" opacity=".85"/><circle cx="40" cy="52" r="4.4" fill="#26302a"/><circle cx="60" cy="52" r="4.4" fill="#26302a"/><circle cx="41.6" cy="50.4" r="1.6" fill="#fff"/><circle cx="61.6" cy="50.4" r="1.6" fill="#fff"/><path d="M45 60 Q50 64 55 60" stroke="#26302a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="29" cy="59" r="4" fill="#f2a0a0" opacity=".75"/><circle cx="71" cy="59" r="4" fill="#f2a0a0" opacity=".75"/></svg></div><div class="tm"><svg viewBox="0 0 100 100" role="img" aria-label="ポチャミ"><ellipse cx="50" cy="90" rx="27" ry="5" fill="rgba(0,0,0,.15)"/><path d="M28 46 L8 36 L15 60 Z" fill="#2f7fb8" stroke="#26302a" stroke-width="2.5" stroke-linejoin="round"/><path d="M72 46 L92 36 L85 60 Z" fill="#2f7fb8" stroke="#26302a" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 12 C66 29 76 43 76 59 A26 25 0 1 1 24 59 C24 43 34 29 50 12Z" fill="#3f8fd2" stroke="#26302a" stroke-width="2.8"/><ellipse cx="50" cy="70" rx="15" ry="13" fill="#dff3fb" stroke="#26302a" stroke-width="2.2"/><ellipse cx="37" cy="34" rx="5" ry="10" fill="#bfe6f7" opacity=".8"/><circle cx="41" cy="54" r="4.2" fill="#26302a"/><circle cx="59" cy="54" r="4.2" fill="#26302a"/><circle cx="42.5" cy="52.5" r="1.5" fill="#fff"/><circle cx="60.5" cy="52.5" r="1.5" fill="#fff"/><path d="M46 62 Q50 65 54 62" stroke="#26302a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="50" cy="30" r="4" fill="#bfe6f7" stroke="#26302a" stroke-width="2"/><circle cx="32" cy="63" r="3.6" fill="#8ec9ec" opacity=".85"/><circle cx="68" cy="63" r="3.6" fill="#8ec9ec" opacity=".85"/></svg></div><div class="tm"><svg viewBox="0 0 100 100" role="img" aria-label="ボッカ"><ellipse cx="50" cy="90" rx="27" ry="5" fill="rgba(0,0,0,.15)"/><path d="M77 79 C88 75 96 64 93 50 C100 61 99 77 89 84 C83 87 77 85 77 79Z" fill="#f6b73c" stroke="#26302a" stroke-width="2.5" stroke-linejoin="round"/><path d="M83 77 C89 73 91 66 90 59 C94 65 93 74 88 78 C86 79 83 79 83 77Z" fill="#e2703a"/><path d="M30 36 L23 11 L47 23 Z" fill="#e2703a" stroke="#26302a" stroke-width="2.6" stroke-linejoin="round"/><path d="M70 36 L77 11 L53 23 Z" fill="#e2703a" stroke="#26302a" stroke-width="2.6" stroke-linejoin="round"/><path d="M31 29 L28 18 L40 24 Z" fill="#ffd9a0"/><path d="M69 29 L72 18 L60 24 Z" fill="#ffd9a0"/><path d="M24 40 Q50 29 76 40 L70 66 Q64 85 50 86 Q36 85 30 66 Z" fill="#f08c3c" stroke="#26302a" stroke-width="2.8" stroke-linejoin="round"/><path d="M50 33 C44 25 46 15 50 9 C54 15 56 25 50 33Z" fill="#f6b73c" stroke="#26302a" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 27 C48 23 48 19 50 15 C52 19 52 23 50 27Z" fill="#e2703a"/><ellipse cx="50" cy="69" rx="14" ry="13" fill="#ffe3b3" stroke="#26302a" stroke-width="2.2"/><circle cx="40" cy="51" r="4.5" fill="#26302a"/><circle cx="60" cy="51" r="4.5" fill="#26302a"/><circle cx="41.6" cy="49.4" r="1.6" fill="#fff"/><circle cx="61.6" cy="49.4" r="1.6" fill="#fff"/><path d="M45 60 Q50 64 55 60" stroke="#26302a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div></div>
           <div class="press">タップして スタート</div>
           <div class="copy">© 2026 Semper Works — サンプル版</div>
+          <button class="debug-open-btn" id="title-debug" type="button">デバッグ</button>
           <button class="taplayer" type="button" aria-label="スタート"></button>
         </div>
 
@@ -464,7 +466,6 @@
             <div class="bmon" id="b-player"></div>
             <div class="binfo" id="b-player-info"></div>
           </div>
-          <div id="battle-ui"><div id="battle-cmds"></div></div>
         </div>
 
         <div class="screen" id="scr-menu"><div class="sheet" id="menu-sheet"></div></div>
@@ -472,13 +473,17 @@
         <div class="screen" id="scr-bag"><div class="sheet" id="bag-sheet"></div></div>
         <div class="screen" id="scr-pc"><div class="sheet" id="pc-sheet"></div></div>
         <div class="screen" id="scr-options"><div class="sheet" id="options-sheet"></div></div>
+        <div class="screen" id="scr-debug"><div class="sheet" id="debug-sheet"></div></div>
 
         <div class="screen" id="scr-end"></div>
 
-        <div id="choices" class="listmenu"></div>
-        <div id="dialogue"><div class="who" id="dlg-who"></div><div id="dlg-text"></div><div class="next">▼</div></div>
         <div id="toast"></div>
       </div>
+
+      <div id="lower">
+        <div id="choices" class="listmenu"></div>
+        <div id="dialogue"><button class="dlg-skip" id="dlg-skip" type="button">会話スキップ ≫</button><div class="who" id="dlg-who"></div><div id="dlg-text"></div><div class="next">▼</div></div>
+        <div id="battle-ui"><div id="battle-cmds"></div></div>
 
       <div id="controls">
         <div id="dpad">
@@ -492,6 +497,7 @@
         </div>
       </div>
       <div id="hintline">移動：方向ボタン／マップをタップ　　A：しらべる・はなす・すすむ　　B：もどる</div>
+      </div>
     </div>
 <script>
 "use strict";
@@ -894,8 +900,22 @@ function toast(msg){
   const t=$("#toast"); t.textContent=msg; t.classList.add("on");
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),1600);
 }
-const SHEET_IDS=["scr-menu","scr-party","scr-bag","scr-pc","scr-options"];
+const SHEET_IDS=["scr-menu","scr-party","scr-bag","scr-pc","scr-options","scr-debug"];
+/* ---------- 長押し移動タイマーの一括管理（勝手に動く問題の修正） ----------
+   bindHold が開始した setInterval の停止関数をすべて登録しておき、
+   会話開始・画面遷移・window の pointerup/pointercancel で残らず解除する。
+   ボタンが非表示になって pointerup を取りこぼしても、タイマーは残留しない。 */
+const HoldControls = { stops:new Set() };
+function clearAllHoldTimers(){
+  if(!HoldControls.stops.size) return;
+  const fns=[...HoldControls.stops];
+  fns.forEach(fn=>{ try{ fn(); }catch(e){} });
+}
+window.addEventListener("pointerup", clearAllHoldTimers);
+window.addEventListener("pointercancel", clearAllHoldTimers);
+window.addEventListener("blur", clearAllHoldTimers);
 function showScreen(id){
+  clearAllHoldTimers(); /* 画面遷移のタイミングで保持タイマーを強制解除 */
   if(id && SHEET_IDS.includes(id)){
     /* シートは背面の画面（フィールド／バトル等）を残したまま重ねて表示する */
     SHEET_IDS.forEach(s=>$("#"+s).classList.toggle("on", s===id));
@@ -920,12 +940,39 @@ function askChoice(options){ /* options:[{label, value}] → Promise<value> */
 
 /* ---------- 会話システム ---------- */
 const Dlg = {
-  queue:[], cb:null, typing:false, fullText:"", shown:0, timer:null, active:false,
+  queue:[], cb:null, typing:false, fullText:"", shown:0, timer:null, active:false, autoSkip:0, _skipTimer:null,
   say(lines, cb){
+    clearAllHoldTimers(); /* 会話開始のタイミングで保持タイマーを強制解除 */
+    if(this.autoSkip>0){ /* デバッグの会話スキップ中：表示せず即座に終了後へ進める */
+      this.autoSkip--;
+      clearTimeout(this._skipTimer);
+      this._skipTimer=setTimeout(()=>{ this.autoSkip=0; }, 8000);
+      this.active=false;
+      $("#dialogue").classList.remove("on");
+      const cbSkip=cb||null; if(cbSkip) setTimeout(cbSkip, 0);
+      return;
+    }
     this.queue = (Array.isArray(lines)? lines: [lines]).map(l=> typeof l==="string"? {text:l}: l);
     this.cb = cb||null; this.active=true;
     $("#dialogue").classList.add("on");
     this.next();
+  },
+  /* デバッグ用：進行中の会話と、続けて始まるイベント会話を最後まで飛ばす */
+  skipAll(){
+    if(!this.active) return false;
+    this.autoSkip=30;
+    clearTimeout(this._skipTimer);
+    this._skipTimer=setTimeout(()=>{ this.autoSkip=0; }, 8000); /* 次の通常会話へ持ち越さない */
+    this.queue.length=0;
+    clearInterval(this.timer); this.typing=false;
+    this.close(); /* 終了コールバックが次に呼ぶ say は autoSkip で即終了する */
+    return true;
+  },
+  /* デバッグ用：コールバックを呼ばずに会話だけを打ち切る（場面ジャンプ／バトル直行の前処理） */
+  cancel(){
+    this.autoSkip=0; this.queue.length=0;
+    clearInterval(this.timer); this.typing=false; this.active=false; this.cb=null;
+    $("#dialogue").classList.remove("on");
   },
   next(){
     if(!this.queue.length){ this.close(); return; }
@@ -956,6 +1003,11 @@ const Dlg = {
   }
 };
 $("#dialogue").addEventListener("click", ()=>Dlg.advance());
+$("#dlg-skip").addEventListener("click", e=>{
+  e.stopPropagation();
+  AudioSys.ensure();
+  if(Dlg.skipAll()) toast("会話を スキップしました");
+});
 </script>
 
 <script>
@@ -1032,6 +1084,7 @@ showScreen("scr-title");
 AudioSys.playMusic("title");
 }
 $("#scr-title").addEventListener("click", ()=>{ AudioSys.ensure(); AudioSys.jingle("ok"); showMainMenu();});
+$("#title-debug").addEventListener("click", e=>{ e.stopPropagation(); AudioSys.ensure(); openDebugMenu("title"); });
 
 function showMainMenu(){
 showScreen("scr-mainmenu");
@@ -1239,6 +1292,7 @@ const Field = {
   },
   stageSize(){ const s=$("#stage"); return { w:s.clientWidth, h:s.clientHeight }; },
   enter(mapId, x, y, dir){
+    clearAllHoldTimers(); /* 場面遷移のタイミングで保持タイマーを強制解除 */
     this.mapId=mapId; G.pos={ map:mapId, x, y, dir:dir||"down" };
     this.npcs = buildMapNpcs(mapId);
     this.render();
@@ -1559,12 +1613,14 @@ function openFieldMenu(){
       <button type="button" id="fm-bag">バッグ</button>
       <button type="button" id="fm-save">セーブする</button>
       <button type="button" id="fm-opt">オプション</button>
+      <button type="button" id="fm-debug">デバッグ（試遊用）</button>
       <button type="button" class="primary" id="fm-close">とじる</button>
     </div>`;
   sh.querySelector("#fm-close").addEventListener("click", ()=>{ AudioSys.jingle("ok"); showScreen(null); });
   sh.querySelector("#fm-x").addEventListener("click", ()=>{ AudioSys.jingle("ok"); showScreen(null); });
   sh.querySelector("#fm-save").addEventListener("click", ()=>{ AudioSys.jingle("save"); saveGame(); showScreen(null); });
   sh.querySelector("#fm-opt").addEventListener("click", ()=>{ openOptions(()=>openFieldMenu()); });
+  sh.querySelector("#fm-debug").addEventListener("click", ()=>{ openDebugMenu("field"); });
   sh.querySelector("#fm-party").addEventListener("click", ()=>{ openPartySheet(null); });
   sh.querySelector("#fm-bag").addEventListener("click", ()=>{ openBagSheet(null); });
 }
@@ -1619,14 +1675,21 @@ function openBagSheet(onUseItem){
     Dlg.say([{ text:monName(mon)+"の HPが 回復した！" }], ()=>saveSilent());
   }));
 }
+$("#hud-debug").addEventListener("click", ()=>{ AudioSys.ensure(); openDebugMenu("field"); });
 $("#hud-menu").addEventListener("click", ()=>{ AudioSys.ensure(); openFieldMenu(); });
 $("#hud-save").addEventListener("click", ()=>{ AudioSys.ensure(); AudioSys.jingle("save"); saveGame(); });
 
 /* ---------- 操作入力 ---------- */
 function bindHold(id, dir){
   const b=$(id); let iv=null;
-  const start=e=>{ e.preventDefault(); AudioSys.ensure(); Field.tryMove(dir); iv=setInterval(()=>Field.tryMove(dir), 210); };
-  const stop=()=>{ if(iv){ clearInterval(iv); iv=null; } };
+  const stop=()=>{ if(iv){ clearInterval(iv); iv=null; } HoldControls.stops.delete(stop); };
+  const start=e=>{
+    e.preventDefault();
+    if(iv){ clearInterval(iv); iv=null; } /* 二重起動でタイマーを孤立させない */
+    AudioSys.ensure(); Field.tryMove(dir);
+    iv=setInterval(()=>Field.tryMove(dir), 210);
+    HoldControls.stops.add(stop); /* 会話開始・画面遷移・window pointerup で一括解除できるよう登録 */
+  };
   b.addEventListener("pointerdown", start);
   b.addEventListener("pointerup", stop); b.addEventListener("pointerleave", stop); b.addEventListener("pointercancel", stop);
 }
@@ -2101,6 +2164,124 @@ function showEndScreen(won){
   showScreen("scr-end");
   s.querySelector("#end-roam").addEventListener("click", ()=>{ AudioSys.jingle("ok"); showScreen(null); });
   s.querySelector("#end-title").addEventListener("click", ()=>{ AudioSys.jingle("ok"); showTitle(); });
+}
+
+/* =====================================================================
+   デバッグ機能（試遊用）：会話スキップ／ライバル戦直行／場面ジャンプ／復帰
+   セーブ形式（SAVE_KEY・保存構造）は通常プレイと共通のまま使う。
+   ===================================================================== */
+let debugReturnTo = null;
+/* ジャンプ先で破綻しないよう、前提となる導入フラグを既定値で整合させる */
+function debugEnsureIntro(){
+  if(!G) G = newGameState();
+  if(!G.gender) G.gender = "boy";
+  if(!G.playerName) G.playerName = PLAYER_NAME_POOL[G.gender][0];
+  if(!G.rivalName) G.rivalName = RIVAL_CANDIDATES[0];
+  G.started = true;
+}
+function closeDebugMenu(){
+  Dlg.autoSkip = 0;
+  if(debugReturnTo==="title" && !(G && G.started)){ showTitle(); return; }
+  if(G && G.started && Field.mapId){ showScreen(null); return; }
+  if(G && G.started){ Field.enter(G.pos.map, G.pos.x, G.pos.y, G.pos.dir||"down"); return; }
+  showTitle();
+}
+function openDebugMenu(from){
+  debugReturnTo = from || null;
+  clearAllHoldTimers();
+  showScreen("scr-debug");
+  const sh = $("#debug-sheet");
+  const inBattle = (typeof Battle!=="undefined" && Battle.active);
+  sh.innerHTML = `<div class="sheet-head"><h3>デバッグ（試遊用）</h3><button type="button" id="dbg-x">× とじる</button></div>
+    <p class="dbg-note">試遊を速く進めるための機能です。通常のセーブデータ形式のまま動きます。</p>
+    <div class="dbg-sec">① 会話スキップ</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" id="dbg-skip">進行中の会話を 最後まで飛ばす</button>
+    </div>
+    <p class="dbg-note">会話中は、会話ウィンドウ右上の「会話スキップ ≫」でも飛ばせます。</p>
+    <div class="dbg-sec">② ライバル戦へ直行（パートナーを選ぶ）</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      ${["morippa","pochami","bokka"].map(id=>`<button type="button" data-dbg-partner="${id}">${SPECIES[id].name}（${SPECIES[id].typeName}）で ライバル戦</button>`).join("")}
+    </div>
+    <div class="dbg-sec">③ 場面ジャンプ</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" data-dbg-jump="room2f">自室へ</button>
+      <button type="button" data-dbg-jump="town">町へ</button>
+      <button type="button" data-dbg-jump="lab">研究所へ（ボールが選べる状態）</button>
+    </div>
+    <div class="dbg-sec">④ 通常プレイへの復帰</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="primary" id="dbg-close">デバッグを閉じて もどる</button>
+    </div>`;
+  const close = ()=>{ AudioSys.jingle("ok"); closeDebugMenu(); };
+  sh.querySelector("#dbg-close").addEventListener("click", close);
+  sh.querySelector("#dbg-x").addEventListener("click", close);
+  sh.querySelector("#dbg-skip").addEventListener("click", ()=>{
+    if(Dlg.active){
+      AudioSys.jingle("ok");
+      showScreen(null); /* シートを閉じてから飛ばす（背後の会話が対象） */
+      if(Dlg.skipAll()) toast("会話を スキップしました");
+    } else {
+      toast("いまは 会話中では ありません");
+    }
+  });
+  sh.querySelectorAll("[data-dbg-partner]").forEach(b=>b.addEventListener("click", ()=>{
+    if(inBattle){ toast("バトル中は 使えません"); return; }
+    AudioSys.jingle("ok");
+    debugGoBattle(b.dataset.dbgPartner);
+  }));
+  sh.querySelectorAll("[data-dbg-jump]").forEach(b=>b.addEventListener("click", ()=>{
+    if(inBattle){ toast("バトル中は 使えません"); return; }
+    AudioSys.jingle("ok");
+    debugJumpTo(b.dataset.dbgJump);
+  }));
+}
+function debugCleanupOverlays(){
+  const ch=$("#choices"); ch.classList.remove("on"); ch.innerHTML="";
+  hideMonPreview();
+  $("#gender-row").classList.remove("on");
+}
+function debugJumpTo(mapId){
+  debugEnsureIntro();
+  Dlg.cancel(); /* 進行中の会話コールバックは発火させずに打ち切る */
+  clearAllHoldTimers();
+  Field.inputLock = false;
+  debugCleanupOverlays();
+  const dest = {
+    room2f:{ x:4, y:4, dir:"up" },
+    town:{ x:7, y:6, dir:"down" },
+    lab:{ x:5, y:5, dir:"up" }
+  }[mapId];
+  if(mapId==="lab"){
+    /* 草むらイベント（博士の制止・連行）は消化済みとして扱い、
+       ボールが調べられてパートナーが選べる状態にする */
+    G.flags.grassEvent = true;
+    G.flags.labEvent = true;
+  }
+  saveSilent();
+  Field.enter(mapId, dest.x, dest.y, dest.dir);
+  AudioSys.playMusic("town");
+  toast((MAPS[mapId]? MAPS[mapId].name: mapId)+" へ ジャンプしました");
+}
+function debugGoBattle(species){
+  debugEnsureIntro();
+  Dlg.cancel();
+  clearAllHoldTimers();
+  Field.inputLock = false;
+  debugCleanupOverlays();
+  /* パートナー決定済みの状態に整合させ、ライバルは通常どおり相性有利な1体を選ぶ */
+  G.flags.grassEvent = true;
+  G.flags.labEvent = true;
+  G.flags.hasStarter = true;
+  G.flags.rivalPicked = true;
+  G.party = [makeMon(species, 5)];
+  const rivalType = ADVANTAGE[SPECIES[species].type];
+  G.rivalSpecies = TYPE_MON[rivalType];
+  G.pos = { map:"lab", x:5, y:5, dir:"down" };
+  saveSilent();
+  showScreen(null);
+  toast("デバッグ：ライバル戦を 開始します");
+  startBattle(); /* 戦闘後の処理は通常ルートと同じ battleEnd の流れ */
 }
 
 /* =====================================================================
