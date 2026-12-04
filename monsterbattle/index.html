@@ -131,11 +131,15 @@
         repeating-linear-gradient(0deg, transparent 0 26%, rgba(217,196,143,.95) 26% 33%, rgba(255,255,255,.35) 33% 36%, transparent 36% 59%),
         repeating-linear-gradient(90deg, transparent 0 46%, rgba(120,90,40,.22) 46% 50%),
         linear-gradient(#f8efcd, #f2e3bb 55%, #e6d5a6); }
-      /* ドア：木枠＋板の縦線＋取っ手 */
-      .t-D{ background-color:#8a5a33; border:3px solid #6e4525; border-bottom-width:4px; background-image:
-        radial-gradient(circle at 76% 52%, #ffd94d 0 4px, #caa22e 5px 6px, transparent 7px),
-        repeating-linear-gradient(90deg, transparent 0 29%, rgba(110,69,37,.7) 29% 33%),
-        linear-gradient(90deg, #96683c, #8a5a33 55%, #7a4e2a); }
+      /* ドア：明るめの木枠（クリーム縁）＋板の縦線＋取っ手＋上部の明かり窓。
+         足元に赤マット帯と下向き三角印を付け、濃い室内壁の中でも出口とひと目で分かるようにする */
+      .t-D{ background-color:#a5713d; border:3px solid #e8cf9e; border-bottom-width:4px; background-image:
+        radial-gradient(circle at 76% 46%, #ffd94d 0 4px, #caa22e 5px 6px, transparent 7px),
+        radial-gradient(ellipse 46% 20% at 50% 13%, #ffe9a8 0 60%, #f6b73c 78%, transparent 84%),
+        repeating-linear-gradient(90deg, transparent 0 29%, rgba(110,69,37,.65) 29% 33%),
+        linear-gradient(90deg, #bb8750, #a5713d 55%, #96622f); }
+      .t-D::before{ content:""; position:absolute; left:6%; right:6%; bottom:0; height:22%; background:linear-gradient(#c04536, #b03a2e 70%, #9c3226); border-top:2px solid #7e2a20; border-radius:2px 2px 0 0; }
+      .t-D::after{ content:""; position:absolute; left:50%; bottom:2.5%; width:30%; height:15%; transform:translateX(-50%); background:#f2e3bb; clip-path:polygon(50% 100%, 4% 12%, 96% 12%); }
       /* 水：波線2段＋岸の明色縁は境界クラスで付与 */
       .t-water{ background-color:#3f8fd2; background-image:
         radial-gradient(circle at 25% 32%, transparent 5px, rgba(191,230,247,.8) 5px 7px, transparent 8px),
