@@ -15,9 +15,10 @@
       body {
         margin: 0;
         background: #101408;
-        font-family: "M PLUS Rounded 1c", "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif;
+        font-family: "M PLUS Rounded 1c", "Hiragino Kaku Gothic ProN", sans-serif;
         overflow: hidden;
         user-select: none;
+        -webkit-user-select: none;
       }
       .viewport {
         width: 100vw; height: 100vh; height: 100dvh;
@@ -33,152 +34,324 @@
         overflow: hidden;
         border-radius: 6px;
         box-shadow: 0 18px 50px rgba(0,0,0,.7), 0 0 0 3px #000;
-        background: #79c25a;
+        background: #69bd45;
       }
-      canvas#field { position: absolute; left: 0; top: 46px; display: block; }
 
-      /* ---------- 上部バー ---------- */
+      /* ---------- 上部バー（木の板＋青ピルの資源表示） ---------- */
       .topbar {
-        position: absolute; left: 0; top: 0; width: 390px; height: 46px; z-index: 10;
+        position: absolute; left: 0; top: 0; width: 390px; height: 64px; z-index: 30;
         display: flex; align-items: center; justify-content: space-between;
-        padding: 0 10px;
-        background: linear-gradient(180deg, #2b1c11 0%, #20140a 60%, #170d06 100%);
-        border-bottom: 3px solid #c9962e;
-        color: #ffe9b0;
+        padding: 0 8px;
+        background-color: #e9cd97;
+        background-image:
+          repeating-linear-gradient(90deg, rgba(122,74,33,.28) 0 2px, transparent 2px 78px),
+          linear-gradient(180deg, #f4e0aa 0%, #e9cd97 55%, #dcbc7c 100%);
+        border-bottom: 3px solid #8a5a2a;
       }
-      .topbar .date { font-size: 16.5px; font-weight: 800; letter-spacing: .04em; text-shadow: 0 2px 0 rgba(0,0,0,.7), 0 0 4px rgba(0,0,0,.5); white-space: nowrap; }
-      .topbar .date .cal {
-        display: inline-block; margin-right: 6px; padding: 0 5px;
-        background: #b8442f; border: 2px solid #6e2417; border-radius: 4px; color: #fff; font-size: 13px;
-        vertical-align: 2px;
+      .datebox {
+        font-family: "DotGothic16", sans-serif;
+        font-size: 19px; color: #4a2f14; letter-spacing: .02em; white-space: nowrap;
+        text-shadow: 0 1px 0 rgba(255,255,255,.5);
       }
-      .topbar .gold { font-size: 16.5px; font-weight: 800; text-shadow: 0 2px 0 rgba(0,0,0,.7), 0 0 4px rgba(0,0,0,.5); white-space: nowrap; }
-      .topbar .gold .coin {
-        display: inline-block; width: 15px; height: 15px; margin-right: 5px; border-radius: 50%;
-        background: radial-gradient(circle at 35% 32%, #fff3b0 0%, #ffd23e 45%, #d99a16 100%);
-        border: 2px solid #8a5f0c; vertical-align: -1px;
+      .datebox b { font-weight: 400; }
+      .goldpill {
+        display: flex; align-items: center; gap: 6px;
+        min-width: 148px; justify-content: flex-end;
+        background: linear-gradient(180deg, #4d8fe8 0%, #2f6fd0 55%, #2456a8 100%);
+        border: 2px solid #173d78; border-radius: 999px;
+        padding: 3px 12px 4px 5px;
+        box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 2px 0 rgba(90,50,10,.35);
       }
+      .goldpill .coin {
+        flex: none; width: 24px; height: 24px; border-radius: 50%;
+        background: radial-gradient(circle at 38% 34%, #fff3b0 0%, #ffd23e 48%, #d99a16 100%);
+        border: 2px solid #8a5f0c; color: #8a5f0c;
+        font-family: "DotGothic16", sans-serif; font-size: 14px; line-height: 21px; text-align: center;
+      }
+      .goldpill .gnum {
+        font-family: "DotGothic16", sans-serif; font-size: 21px; color: #fff;
+        text-shadow: 0 2px 0 rgba(10,30,70,.65); white-space: nowrap;
+      }
+      .subbar {
+        position: absolute; right: 8px; top: 68px; z-index: 29;
+        display: flex; gap: 5px;
+      }
+      .subpill {
+        display: flex; align-items: center; gap: 4px;
+        background: linear-gradient(180deg, #4d8fe8 0%, #2f6fd0 60%, #2456a8 100%);
+        border: 2px solid #173d78; border-radius: 999px;
+        color: #fff; font-size: 13px; font-weight: 700;
+        font-family: "DotGothic16", sans-serif;
+        padding: 1px 8px 2px 5px; text-shadow: 0 1px 0 rgba(10,30,70,.6);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+      }
+      .subpill svg { flex: none; display: block; }
 
-      /* ---------- 下部ボタンエリア ---------- */
-      .bottombar {
-        position: absolute; left: 0; bottom: 0; width: 390px; height: 128px; z-index: 10;
-        background: linear-gradient(180deg, #3a2a1a 0%, #2a1c10 100%);
-        border-top: 3px solid #c9962e;
-        padding: 9px 10px 10px;
+      /* ---------- マップ ---------- */
+      .mapwrap { position: absolute; left: 0; top: 64px; width: 390px; height: 696px; overflow: hidden; }
+      canvas#field { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+
+      /* カメラパッド（下部ボタンエリアの▲タブで開閉する） */
+      .campanel {
+        position: absolute; left: 8px; bottom: 90px; z-index: 28;
+        display: flex; gap: 6px; align-items: center;
+        background: #241207; border: 2px solid #170b04; border-radius: 10px;
+        padding: 6px;
+        box-shadow: 0 4px 0 rgba(0,0,0,.4);
       }
-      .pop-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
-      .pop-row .pop-label {
-        flex: none; font-size: 15px; color: #ffe9b0; text-shadow: 0 2px 0 rgba(0,0,0,.55);
+      .padbtn {
+        font-family: inherit; font-weight: 800; cursor: pointer;
+        width: 46px; height: 40px;
+        background: #f6dcab; border: 3px solid #7a4a21; border-radius: 8px;
+        color: #5a3418; font-size: 16px; line-height: 1;
+        box-shadow: inset 0 -3px 0 rgba(122,74,33,.35), 0 2px 0 rgba(0,0,0,.45);
+        padding: 0;
       }
-      .pop-row .pop-label .star { color: #ffd23e; }
+      .padbtn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(122,74,33,.35); }
+      .padbtn.home { width: 56px; font-size: 13.5px; letter-spacing: .05em; }
+
+      /* 証拠モードパネル（▲タブ内の「証拠」ボタンで開閉） */
+      .evpanel {
+        position: absolute; left: 8px; bottom: 90px; z-index: 29;
+        width: 252px;
+        display: flex; flex-direction: column; gap: 6px;
+        background: #241207; border: 2px solid #170b04; border-radius: 10px;
+        padding: 8px;
+        box-shadow: 0 4px 0 rgba(0,0,0,.4);
+      }
+      .evpanel .ev-title {
+        color: #f2c14e; font-size: 13px; font-weight: 800;
+        text-align: center; letter-spacing: .06em; padding: 1px 0 2px;
+      }
+      .evbtn {
+        font-family: inherit; font-weight: 700; cursor: pointer;
+        background: #f6dcab; border: 3px solid #7a4a21; border-radius: 8px;
+        color: #5a3418; font-size: 13.5px; text-align: left;
+        padding: 7px 10px; line-height: 1.3;
+        box-shadow: inset 0 -3px 0 rgba(122,74,33,.35);
+      }
+      .evbtn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(122,74,33,.35); }
+      .evbtn.close { text-align: center; background: #d8c49a; }
+
+      /* 人気ゲージ（右下・半円扇型） */
       .gauge {
-        flex: 1; height: 16px; border: 2px solid #120b06; border-radius: 8px;
-        background: #17100a; overflow: hidden; position: relative;
+        position: absolute; right: 2px; bottom: 0; z-index: 17;
+        width: 122px; height: 88px; pointer-events: none;
       }
-      .gauge .fill {
-        height: 100%; width: 58%;
-        background: repeating-linear-gradient(90deg, #ffb52e 0 14px, #f09c14 14px 16px);
-        transition: width .6s ease;
+      .gauge svg { display: block; }
+      .gauge .g-label {
+        position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+        background: #d8402f; border: 2px solid #7e2013; border-radius: 5px;
+        color: #fff; font-size: 13px; font-weight: 800; padding: 0 7px 1px;
+        text-shadow: 0 1px 0 rgba(0,0,0,.4); white-space: nowrap;
       }
-      .pop-row .pop-num { flex: none; font-size: 15px; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.55); min-width: 30px; text-align: right; }
-      .btn-row { display: flex; gap: 9px; }
-      .kbtn {
-        font-family: inherit; font-weight: 800; cursor: pointer; border: 3px solid #20140a; border-radius: 10px;
-        color: #fff; font-size: 18px; letter-spacing: .06em; height: 62px;
-        text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 4px rgba(0,0,0,.35);
-        box-shadow: inset 0 3px 0 rgba(255,255,255,.45), inset 0 -5px 0 rgba(0,0,0,.22), 0 3px 0 rgba(0,0,0,.5);
+      .gauge .g-num {
+        position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%);
+        font-family: "DotGothic16", sans-serif; font-size: 19px; color: #fff;
+        background: rgba(23,42,84,.88); border: 2px solid #0f2148; border-radius: 6px;
+        padding: 0 9px; line-height: 1.25; text-shadow: 0 1px 0 rgba(0,0,0,.6);
       }
-      .kbtn:active { transform: translateY(2px); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.22), 0 1px 0 rgba(0,0,0,.5); }
-      .kbtn.menu { flex: 1.25; background: linear-gradient(180deg, #5b9cf5 0%, #2f6fd0 55%, #245aa9 100%); }
-      .kbtn.save { flex: 1; background: linear-gradient(180deg, #7cc95e 0%, #4da338 55%, #3a8229 100%); }
-      .kbtn.speed { flex: 1.25; background: linear-gradient(180deg, #ffb52e 0%, #f08c14 55%, #cf6f08 100%); }
-      .kbtn .sub { display: block; font-size: 11px; letter-spacing: .1em; opacity: .92; margin-top: 1px; }
 
-      /* ---------- 吹き出し・ポップ ---------- */
-      .bubble {
-        position: absolute; z-index: 20; pointer-events: none;
-        transform: translate(-50%, -100%);
-        background: #fff; border: 2px solid #3a2a18; border-radius: 8px;
-        padding: 2px 8px 3px; font-size: 13px; color: #2b1c10; white-space: nowrap;
-        box-shadow: 0 2px 0 rgba(0,0,0,.25);
+      /* 通知バナー（マップ下端・白地＋青枠） */
+      .banner {
+        position: absolute; left: 8px; bottom: 54px; z-index: 19;
+        display: flex; align-items: center; gap: 8px;
+        max-width: 318px;
+        background: #fffef8; border: 3px solid #2f6fd0; border-radius: 9px;
+        box-shadow: 0 3px 0 rgba(0,0,0,.3);
+        padding: 6px 10px 6px 7px; color: #22304a; font-size: 13.5px; font-weight: 700;
+        line-height: 1.35;
       }
-      .bubble::after {
-        content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -5px;
-        border: 5px solid transparent; border-top: 6px solid #3a2a18; border-bottom: 0;
+      .banner canvas { flex: none; image-rendering: pixelated; }
+      .banner.hide { display: none; }
+
+      /* 画面外の戦闘への方向マーカー */
+      .edge-marker {
+        position: absolute; z-index: 18; cursor: pointer;
+        background: rgba(255,254,248,.95); border: 2.5px solid #b8301f; border-radius: 9px;
+        padding: 3px 7px 5px; color: #b8301f; font-size: 11.5px; font-weight: 800;
+        box-shadow: 0 3px 0 rgba(0,0,0,.3); text-align: center; line-height: 1.2;
+        transform: translate(-50%, -50%);
       }
-      .pop-float {
-        position: absolute; z-index: 22; pointer-events: none;
-        transform: translate(-50%, 0);
-        font-size: 15px; color: #fff; white-space: nowrap;
-        text-shadow: 0 0 3px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.6);
+      .edge-marker .mini { width: 52px; height: 6px; background: #2b2320; border-radius: 3px; margin-top: 3px; overflow: hidden; }
+      .edge-marker .mini i { display: block; height: 100%; background: #e83a26; }
+
+      /* ---------- 下部バー（レンガ柄＋▲タブ） ---------- */
+      .bottombar {
+        position: absolute; left: 0; bottom: 0; width: 390px; z-index: 30;
       }
-      .pop-float.gold { color: #ffe066; }
-      .pop-float.good { color: #a5f08a; }
-      .pop-float.bad { color: #ff9d8a; }
+      .brickbar {
+        height: 62px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 10px;
+        background-color: #bd5527;
+        background-image:
+          repeating-linear-gradient(0deg, rgba(74,26,8,.5) 0 2px, transparent 2px 15px),
+          repeating-linear-gradient(90deg, rgba(74,26,8,.5) 0 2px, transparent 2px 36px),
+          linear-gradient(180deg, #c65f30 0%, #b5502a 100%);
+        border-top: 3px solid #7e3512;
+      }
+      .kbtn {
+        font-family: inherit; font-weight: 800; cursor: pointer;
+        width: 104px; height: 44px;
+        background: #f6dcab; border: 3px solid #7a4a21; border-radius: 10px;
+        color: #5a3418; font-size: 18px; letter-spacing: .08em;
+        box-shadow: inset 0 -4px 0 rgba(122,74,33,.35), 0 2px 0 rgba(0,0,0,.45);
+        text-shadow: 0 1px 0 rgba(255,255,255,.55);
+      }
+      .kbtn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(122,74,33,.35), 0 0 0 rgba(0,0,0,.45); }
+      .kbtn.spd { width: 142px; font-size: 16px; letter-spacing: .02em; }
+      .kbtn.dim { opacity: .45; }
+      .tabstrip {
+        height: 22px; background: #241207;
+        display: flex; align-items: flex-start; justify-content: center;
+      }
+      .tabpull {
+        width: 92px; height: 17px; margin-top: 1px;
+        background: #4a2c14; border: 2px solid #170b04; border-top: 0;
+        border-radius: 0 0 10px 10px; color: #f2c14e;
+        font-size: 10px; line-height: 13px; text-align: center; cursor: pointer;
+        font-family: inherit; padding: 0;
+      }
+
+      /* ---------- ウィンドウ（木製看板＋羊皮紙＋鋲） ---------- */
+      .win {
+        position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);
+        width: 335px; z-index: 40;
+        filter: drop-shadow(0 8px 0 rgba(0,0,0,.35));
+      }
+      .win-title {
+        position: relative; z-index: 2;
+        margin: 0 10px; height: 46px;
+        display: flex; align-items: center; justify-content: center;
+        background-color: #9c6a30;
+        background-image:
+          repeating-linear-gradient(0deg, rgba(60,32,8,.35) 0 2px, transparent 2px 15px),
+          linear-gradient(180deg, #a9743a 0%, #8f5e28 100%);
+        border: 3px solid #5d3a16; border-radius: 8px;
+        color: #fff; font-size: 19px; font-weight: 800; letter-spacing: .06em;
+        text-shadow: 0 2px 0 rgba(60,32,8,.8);
+      }
+      .win-title .pg {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        width: 34px; height: 34px; cursor: pointer;
+        background: none; border: 0; padding: 0;
+      }
+      .win-title .pg.prev { left: -13px; }
+      .win-title .pg.next { right: -13px; }
+      .win-title .pg svg { display: block; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+      .win-title .pg.off { opacity: .35; pointer-events: none; }
+      .win-body {
+        position: relative; margin-top: -7px;
+        background: #f7ead0;
+        border: 3px solid #8a6136; border-radius: 6px;
+        padding: 14px 12px 10px;
+        color: #3a2a18;
+      }
+      .win-body .rivet {
+        position: absolute; width: 9px; height: 9px; border-radius: 50%;
+        background: #c9ae77; border: 2px solid #8a6136;
+        box-shadow: inset 0 -2px 0 rgba(90,58,22,.5);
+      }
+      .rivet.tl { left: 5px; top: 9px; } .rivet.tr { right: 5px; top: 9px; }
+      .rivet.bl { left: 5px; bottom: 5px; } .rivet.br { right: 5px; bottom: 5px; }
+      .win-foot {
+        padding: 7px 4px 1px; text-align: center;
+        font-size: 14.5px; color: #3a2a18;
+      }
+      .win-foot b { color: #2456c8; font-size: 17px; }
+
+      /* リスト（冒険者リスト） */
+      .list-head {
+        display: flex; align-items: flex-end; padding: 0 26px 3px 52px;
+        font-family: "DotGothic16", sans-serif; color: #a03a26; font-size: 15px;
+      }
+      .list-head .h-lv { width: 52px; text-align: center; margin-left: auto; }
+      .list-head .h-exp { width: 84px; text-align: center; }
+      .lrow {
+        display: flex; align-items: center; gap: 8px;
+        height: 43px; padding: 0 22px 0 6px; margin: 0 -4px;
+        border-radius: 5px; cursor: pointer; position: relative;
+      }
+      .lrow.sel { background: #a8dcf0; box-shadow: inset 0 0 0 2px #6db9d8; }
+      .lrow .glove { position: absolute; left: -13px; top: 50%; transform: translateY(-50%); display: none; }
+      .lrow.sel .glove { display: block; }
+      .lrow canvas.face {
+        flex: none; width: 35px; height: 35px; image-rendering: pixelated;
+        border: 2.5px solid #8a6136; border-radius: 4px; background: #cfe8f5;
+      }
+      .lrow .nm { font-size: 16.5px; font-weight: 700; color: #3a2a18; white-space: nowrap; overflow: hidden; }
+      .lrow .lv {
+        margin-left: auto; width: 52px; text-align: center;
+        font-family: "DotGothic16", sans-serif; font-size: 21px; color: #e8a812;
+        text-shadow: 0 1px 0 #7a5205, 1px 0 0 #7a5205, -1px 0 0 #7a5205, 0 -1px 0 #7a5205;
+      }
+      .lrow .expbar {
+        flex: none; width: 84px; height: 11px;
+        background: #2b3a67; border: 2px solid #1b2547; border-radius: 3px; overflow: hidden;
+      }
+      .lrow .expbar i { display: block; height: 100%; background: linear-gradient(180deg, #ffb52e, #f08c14); }
+      .list-scroll {
+        position: absolute; right: 6px; top: 12px; bottom: 12px; width: 9px;
+        background: #d8c49a; border: 2px solid #a5854e; border-radius: 5px;
+      }
+      .list-scroll i {
+        position: absolute; left: -2px; width: 9px; height: 34px;
+        background: #f28bb4; border: 2px solid #b84a78; border-radius: 5px;
+      }
+      /* メニュー等の行 */
+      .mrow {
+        display: flex; align-items: center; gap: 9px; width: 100%;
+        font-family: inherit; text-align: left; cursor: pointer;
+        background: #fffaf0; border: 2.5px solid #8a6136; border-radius: 8px;
+        padding: 9px 12px; margin-bottom: 8px; color: #3a2a18;
+        box-shadow: 0 3px 0 rgba(90,58,22,.45);
+      }
+      .mrow:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90,58,22,.45); }
+      .mrow .t { font-size: 16.5px; font-weight: 800; }
+      .mrow small { display: block; font-size: 12px; color: #8a6f45; font-weight: 500; margin-top: 1px; }
+      .mrow .r { margin-left: auto; font-size: 13px; font-weight: 800; color: #a03a26; white-space: nowrap; }
+      .mrow .go {
+        margin-left: auto; flex: none; font-family: inherit; cursor: pointer;
+        background: #4da338; border: 2.5px solid #2c5c1e; border-radius: 8px;
+        color: #fff; font-size: 14.5px; font-weight: 800; padding: 6px 13px;
+        box-shadow: 0 2px 0 rgba(0,0,0,.35); text-shadow: 0 1px 0 rgba(0,0,0,.35);
+      }
+      .mrow .go:active { transform: translateY(2px); box-shadow: none; }
+      .mrow .go:disabled { background: #9aa3ab; border-color: #5d666e; }
+      .win p.txt { font-size: 14px; line-height: 1.65; margin: 0 0 8px; }
+      .prog { height: 12px; background: #2b2320; border: 2px solid #120d0a; border-radius: 6px; overflow: hidden; margin-top: 5px; }
+      .prog i { display: block; height: 100%; background: #e83a26; }
 
       /* ---------- 情報ポップアップ ---------- */
       .popup {
-        position: absolute; z-index: 26; width: 240px;
+        position: absolute; z-index: 26; width: 236px;
         background: #fffdf4; border: 3px solid #3a2a18; border-radius: 10px;
         box-shadow: 0 6px 0 rgba(0,0,0,.3);
-        padding: 10px 12px 11px; color: #2b1c10;
+        padding: 9px 12px 10px; color: #2b1c10;
       }
-      .popup h3 { margin: 0 0 2px; font-size: 17px; font-weight: 800; letter-spacing: .03em; }
-      .popup h3 .job { font-size: 13px; color: #8a5a1e; margin-left: 6px; }
-      .popup .lv { font-size: 12px; color: #8a5a1e; }
-      .popup p { margin: 5px 0 0; font-size: 13.5px; line-height: 1.5; }
-      .popup .stat-row { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 13px; }
-      .popup .stat-row .nm { flex: none; width: 34px; }
+      .popup h3 { margin: 0 0 1px; font-size: 16.5px; font-weight: 800; }
+      .popup h3 .job { font-size: 12.5px; color: #8a5a1e; margin-left: 6px; }
+      .popup .lv { font-size: 12px; color: #8a5a1e; font-weight: 700; }
+      .popup p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; }
+      .popup .stat-row { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 12.5px; }
+      .popup .stat-row .nm { flex: none; width: 32px; }
       .popup .bar { flex: 1; height: 11px; border: 2px solid #3a2a18; border-radius: 6px; background: #e8dcc2; overflow: hidden; }
-      .popup .bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #6fce4e 0 10px, #57b83a 10px 12px); }
-      .popup .bar i.low { background: repeating-linear-gradient(90deg, #f08c14 0 10px, #d97706 10px 12px); }
-      .popup .nums { display: flex; gap: 14px; margin-top: 6px; font-size: 13.5px; }
-      .popup .status { margin-top: 7px; padding-top: 6px; border-top: 2px dashed #c9b48a; font-size: 13.5px; }
+      .popup .bar i { display: block; height: 100%; background: #57b83a; }
+      .popup .bar i.low { background: #f08c14; }
+      .popup .status { margin-top: 7px; padding-top: 6px; border-top: 2px dashed #c9b48a; font-size: 13px; }
       .popup .status b { font-weight: 800; color: #b8442f; }
-      .popup .close-hint { margin-top: 6px; font-size: 11px; color: #9a8464; text-align: right; }
 
-      /* ---------- メニュー／一覧シート ---------- */
-      .sheet {
-        position: absolute; left: 8px; right: 8px; bottom: 136px; z-index: 30;
-        background: #fff8ea; border: 3px solid #3a2a18; border-radius: 12px;
-        box-shadow: 0 8px 0 rgba(0,0,0,.35);
-        padding: 12px; color: #2b1c10;
-        max-height: 430px; overflow-y: auto;
-      }
-      .sheet h3 { margin: 0 0 10px; font-size: 18px; font-weight: 800; text-align: center; letter-spacing: .1em; }
-      .sheet .mbtn {
-        display: block; width: 100%; font-family: inherit; cursor: pointer;
-        background: linear-gradient(180deg, #fff 0%, #f3e5c3 100%);
-        border: 3px solid #3a2a18; border-radius: 9px;
-        font-size: 16.5px; color: #2b1c10; padding: 11px 12px; margin-bottom: 8px; text-align: left;
-        box-shadow: 0 3px 0 rgba(58,42,24,.5);
-      }
-      .sheet .mbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,42,24,.5); }
-      .sheet .mbtn small { display: block; font-size: 12px; color: #8a6f45; margin-top: 2px; }
-      .sheet .mbtn .r { float: right; font-size: 13px; color: #8a5a1e; }
-      .sheet p.howto { font-size: 14px; line-height: 1.7; margin: 0 0 8px; }
       .hidden { display: none !important; }
 
-      /* ---------- トースト ---------- */
-      .toast {
-        position: absolute; left: 50%; top: 58px; z-index: 28;
-        transform: translateX(-50%);
-        background: rgba(24,16,8,.92); border: 2px solid #c9962e; border-radius: 9px;
-        color: #ffe9b0; font-size: 14.5px; padding: 6px 14px 7px; white-space: nowrap;
-        pointer-events: none; box-shadow: 0 4px 0 rgba(0,0,0,.35);
+      /* 縦向き案内 */
+      .rotate-note {
+        position: fixed; inset: 0; z-index: 99; display: none;
+        align-items: center; justify-content: center; text-align: center;
+        background: #101408; color: #ffe9b0; font-size: 17px; font-weight: 700; line-height: 1.7;
+        padding: 20px;
       }
-      /* 選択中マーカー */
-      .marker {
-        position: absolute; z-index: 15; pointer-events: none;
-        width: 56px; height: 20px; margin-left: -28px; margin-top: -10px;
-        border: 3px solid #ffd23e; border-radius: 50%;
-        box-shadow: 0 0 0 2px rgba(0,0,0,.35), inset 0 0 0 2px rgba(0,0,0,.2);
-        animation: markerPulse .7s ease-in-out infinite alternate;
-      }
-      @keyframes markerPulse { from { transform: scale(1); } to { transform: scale(1.12); } }
-      @media (prefers-reduced-motion: reduce) {
-        .marker { animation: none; }
-        .gauge .fill { transition: none; }
+      @media (orientation: landscape) and (max-height: 540px) {
+        .rotate-note { display: flex; }
       }
     </style>
   </head>
@@ -187,53 +360,81 @@
       <div class="stage-scaler" id="scaler">
         <div class="stage" id="stage">
           <div class="topbar">
-            <div class="date"><span class="cal">暦</span><span id="dateText">1年目 4月 第3週</span></div>
-            <div class="gold"><span class="coin"></span><span id="goldText">12,480 G</span></div>
+            <div class="datebox"><b id="dateText">1年目 4月 第3週</b></div>
+            <div class="goldpill"><span class="coin">G</span><span class="gnum" id="goldText">12,480</span></div>
+          </div>
+          <div class="subbar" aria-label="資源">
+            <span class="subpill" title="施設の数"><svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><path d="M7.5 0.8 L14 6.4 H12.2 V13 H9.6 V9.2 H5.4 V13 H2.8 V6.4 H1 Z" fill="#ffe9b0" stroke="#173d78" stroke-width="1.2"/></svg><span>9</span></span>
+            <span class="subpill" title="冒険者の数"><svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><circle cx="6.5" cy="3.4" r="2.6" fill="#ffdcb3" stroke="#173d78" stroke-width="1.2"/><path d="M1.4 13 C1.4 9.6 3.8 8 6.5 8 C9.2 8 11.6 9.6 11.6 13 Z" fill="#7cc24a" stroke="#173d78" stroke-width="1.2"/></svg><span id="subAdv">7</span></span>
+            <span class="subpill" title="ジェム"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.4 1.6 H10.6 L13 5.6 L7 12.6 L1 5.6 Z" fill="#5fd9f2" stroke="#173d78" stroke-width="1.2"/><path d="M1 5.6 H13 M7 12.6 L4.6 5.6 L7 1.6 L9.4 5.6 Z" fill="none" stroke="#2b7ea8" stroke-width="0.9"/></svg><span id="subGem">0</span></span>
           </div>
 
-          <canvas id="field" width="390" height="670"></canvas>
-          <div id="fxLayer"></div>
-          <div id="popup" class="popup hidden"></div>
+          <div class="mapwrap" id="mapwrap">
+            <canvas id="field" width="390" height="696"></canvas>
 
-          <div id="menuSheet" class="sheet hidden">
-            <h3>メニュー</h3>
-            <button class="mbtn" data-menu="chars">冒険者一覧<small>ギルドに所属する冒険者の状態を見る</small></button>
-            <button class="mbtn" data-menu="facs">施設一覧<small>敷地内の施設の説明を見る</small></button>
-            <button class="mbtn" data-menu="howto">遊び方<small>この見本の見方と操作</small></button>
-            <button class="mbtn" data-menu="close">とじる</button>
+            <div class="gauge" aria-hidden="true">
+              <svg id="gaugeSvg" width="122" height="88" viewBox="0 0 122 88"></svg>
+              <div class="g-label">人気</div>
+              <div class="g-num" id="popNum">58</div>
+            </div>
+
+            <div class="banner hide" id="banner">
+              <canvas id="bannerIcon" width="24" height="24"></canvas>
+              <span id="bannerText"></span>
+            </div>
+
+            <div class="edge-marker hidden" id="edgeMarker">
+              <span id="edgeMarkerLabel">攻略中 ▼</span>
+              <div class="mini"><i id="edgeMarkerFill"></i></div>
+            </div>
+
+            <div id="popup" class="popup hidden"></div>
           </div>
 
-          <div id="listSheet" class="sheet hidden">
-            <h3 id="listTitle">一覧</h3>
-            <div id="listBody"></div>
-            <button class="mbtn" data-menu="backlist">もどる</button>
+          <div id="camPanel" class="campanel hidden">
+            <button class="padbtn" id="padL" aria-label="カメラを左へ">◀</button>
+            <button class="padbtn" id="padU" aria-label="カメラを上へ">▲</button>
+            <button class="padbtn" id="padD" aria-label="カメラを下へ">▼</button>
+            <button class="padbtn" id="padR" aria-label="カメラを右へ">▶</button>
+            <button class="padbtn home" id="padHome">中央へ</button>
+            <button class="padbtn home" id="btnEvidence" style="width:58px">証拠</button>
           </div>
 
-          <div id="howtoSheet" class="sheet hidden">
-            <h3>遊び方</h3>
-            <p class="howto">冒険者たちは勝手に敷地を歩き回り、掲示板で依頼を探したり、訓練したり、休んだりしています。基本的には眺めているだけで時間が進みます。</p>
-            <p class="howto">冒険者や施設をタップすると、その場に情報が出ます。依頼をこなすと所持金が増え、ギルドの人気も少しずつ変わります。</p>
-            <p class="howto">下のボタンで「メニュー」を開いたり、進む速さを切り替えたりできます。</p>
-            <button class="mbtn" data-menu="backhowto">もどる</button>
+          <div id="evPanel" class="evpanel hidden">
+            <div class="ev-title">証拠モード</div>
+            <button class="evbtn" id="evChar">キャラをタップした状態</button>
+            <button class="evbtn" id="evFac">施設をタップした状態</button>
+            <button class="evbtn" id="evCam">カメラをドラッグした後の状態</button>
+            <button class="evbtn" id="evWalk">歩行フレームの確認（低速再生）</button>
+            <button class="evbtn" id="evList">一覧の選択行</button>
+            <button class="evbtn close" id="evClose">閉じる</button>
           </div>
 
-          <div id="toast" class="toast hidden"></div>
+          <div id="win" class="win hidden">
+            <div class="win-title">
+              <button class="pg prev off" id="pgPrev" aria-label="前のページ"></button>
+              <span id="winTitle">メニュー</span>
+              <button class="pg next off" id="pgNext" aria-label="次のページ"></button>
+            </div>
+            <div class="win-body" id="winBody">
+              <span class="rivet tl"></span><span class="rivet tr"></span>
+              <span class="rivet bl"></span><span class="rivet br"></span>
+              <div id="winContent"></div>
+            </div>
+          </div>
 
           <div class="bottombar">
-            <div class="pop-row">
-              <div class="pop-label"><span class="star">★</span>人気</div>
-              <div class="gauge"><div class="fill" id="popFill"></div></div>
-              <div class="pop-num" id="popNum">58</div>
+            <div class="brickbar">
+              <button class="kbtn" id="btnLeft">セーブ</button>
+              <button class="kbtn spd" id="btnSpeed">すすめる ×1</button>
+              <button class="kbtn" id="btnRight">メニュー</button>
             </div>
-            <div class="btn-row">
-              <button class="kbtn menu" id="btnMenu">メニュー</button>
-              <button class="kbtn save" id="btnSave">セーブ</button>
-              <button class="kbtn speed" id="btnSpeed">すすめる<span class="sub" id="speedSub">▶ ×1</span></button>
-            </div>
+            <div class="tabstrip"><button class="tabpull" id="tabPull" aria-label="パネル">▲</button></div>
           </div>
         </div>
       </div>
     </div>
+    <div class="rotate-note">画面を縦向きにしてください<br />（この見本は縦固定です）</div>
 
     <script>
       "use strict";
@@ -259,62 +460,76 @@
       if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
       fit();
 
-      /* ================= ドット絵スプライト定義 =================
-         16×20ピクセル、2頭身。1文字=1ドット。行ごとに文字を置換して
-         職業ごとの色・装備を表現する。 */
-      function norm(rows) {
-        return rows.map(function (r) { return (r + "................").slice(0, 16); });
+      /* ================= ドット絵スプライト =================
+         キャラは16×24ドット（約2頭身、頭が約半分）。1文字=1ドット。
+         表示は2倍（32×48px）。建物正面 約144px の約1/3。 */
+      function normW(rows, w) {
+        return rows.map(function (r) { return (r + "................................").slice(0, w); });
       }
+      function norm(rows) { return normW(rows, 16); }
+
       var HEAD_BODY = {
         swordsman: norm([
           "................",
           "....hhhhhhhh....",
           "...hhhhhhhhhh...",
           "...hhhhhhhhhh...",
+          "...hhhhhhhhhh...",
           "...hhsssssshh...",
+          "...hssssssssh...",
           "...hssssssssh...",
           "...hseesseesh...",
           "...hcssssssch...",
           "....sssmmsss....",
+          ".....ssssss.....",
           "..aabbbbbbbbaa..",
           "..aabbbbbbbbaa..",
           "..aabbbbbbbbaa..",
-          "..ssbbbbbbbbssw.",
-          "....bbGGGGbb..w.",
-          "....bbbbbbbb..w."
+          "..ssbbbbbbbbss..",
+          "....bbGGGGbb....",
+          "....bbbbbbbb....",
+          "....bbbbbbbb...."
         ]),
         knight: norm([
           ".......rr.......",
           "....MMMMMMMM....",
           "...MMMMMMMMMM...",
           "...MMMMMMMMMM...",
+          "...MMMMMMMMMM...",
           "...MMssssssMM...",
+          "...MssssssssM...",
           "...MssssssssM...",
           "...MseesseesM...",
           "...McsssssscM...",
+          "....sssmmsss....",
           "....MMMMMMMM....",
           "..MMMMMMMMMMMM..",
           "..MMMMMMMMMMMM..",
-          "..MMMMMMMMMMMMg.",
-          "..MMMMMMMMMMMMw.",
-          "....MMGGGGMM..w.",
-          "....MMMMMMMM..w."
+          "..MMMMMMMMMMMM..",
+          "..MMMMMMMMMMMM..",
+          "....MMGGGGMM....",
+          "....MMMMMMMM....",
+          "....MMMMMMMM...."
         ]),
         archer: norm([
           ".......HH.......",
           "....HHHHHHHH....",
           "...HHHHHHHHHH...",
           "...HHHHHHHHHH...",
+          "...HHHHHHHHHH...",
           "...HHssssssHH...",
+          "...HssssssssH...",
           "...HssssssssH...",
           "...HseesseesH...",
           "...HcsssssscH...",
           "....sssmmsss....",
+          ".....ssssss.....",
           "..aavvvvvvvvaa..",
           "..aavvvvvvvvaa..",
           "..aavvvvvvvvaa..",
           "..ssvvvvvvvvss..",
           "....vvGGGGvv....",
+          "....bbbbbbbb....",
           "....bbbbbbbb...."
         ]),
         mage: norm([
@@ -323,15 +538,19 @@
           ".....PPPPPP.....",
           "....PPPPPPPP....",
           "..PPPPPPPPPPPP..",
+          "..PPPPPPPPPPPP..",
           "...PPssssssPP...",
           "...PssssssssP...",
           "...PseesseesP...",
           "...PcsssssscP...",
           "....sssmmsss....",
+          ".....ssssss.....",
+          "..aabbbbbbbbaa..",
           "..aabbbbbbbbaa..",
           "..aabbbbbbbbaa..",
           "..ssbbbbbbbbss..",
           "....bbGGGGbb....",
+          "....bbbbbbbb....",
           "....bbbbbbbb...."
         ])
       };
@@ -344,10 +563,10 @@
       ]);
       var LEGS_B = norm([
         "....pppppppp....",
-        "...ppp....ppp...",
-        "...ppp....ppp...",
-        "..ffff....ffff..",
-        "..ffff....ffff.."
+        ".....pppppp.....",
+        "......pppp......",
+        ".....ff..ff.....",
+        "....ff....ff...."
       ]);
       var ROBE = norm([
         "...bbbbbbbbbb...",
@@ -356,32 +575,33 @@
         "..bbbbbbbbbbbb..",
         "..fffbbbbbbfff.."
       ]);
-      /* 背中向き：顔の範囲の肌・目・ほっぺを頭の色に置き換える */
       function backRows(rows, headChar, from, to) {
         return rows.map(function (r, i) {
           if (i < from || i > to) return r;
           return r.replace(/s/g, headChar).replace(/e/g, headChar).replace(/c/g, headChar).replace(/m/g, headChar);
         });
       }
-      /* オーバーレイ装備（本体に重ねて描く） */
       var OVERLAYS = {
-        shield: { x: -6, y: 9, rows: norm([
+        shield: { x: -6, y: 11, rows: norm([
           ".MMMMM.", "MMMMMMM", "MMMrMMM", "MMrrrMM", "MMMrMMM",
           "MMMMMMM", ".MMMMM.", "..MMM..", "..MMM..", "...M..."
         ]) },
-        bow: { x: -5, y: 4, rows: norm([
+        bow: { x: -5, y: 6, rows: norm([
           "..ww.", ".w...", "w....", "w....", "w....", "w....", "w....",
           "w....", "w....", "w....", "w....", "w....", ".w...", "..ww."
         ]) },
-        staff: { x: 12, y: 1, rows: norm([
+        staff: { x: 12, y: 2, rows: norm([
           ".ooo.", "ooooo", ".ooo.", "..t..", "..t..", "..t..", "..t..",
           "..t..", "..t..", "..t..", "..t..", "..t..", "..t..", "..t..", "..t.."
         ]) },
-        swingUp: { x: 7, y: -3, rows: norm([
+        swordIdle: { x: 12, y: 12, rows: norm([
+          "..w.", "..w.", "..w.", "..w.", ".gg.", "...."
+        ]) },
+        swingUp: { x: 7, y: -2, rows: norm([
           "........ww", ".......ww.", "......ww..", ".....ww...",
           "....ww....", "...g......", "..g......."
         ]) },
-        swingDown: { x: 7, y: 3, rows: norm([
+        swingDown: { x: 7, y: 5, rows: norm([
           "..........", "..........", "...g......", "....g.....",
           ".....ww...", "......ww..", ".......ww.", "........ww"
         ]) }
@@ -397,8 +617,7 @@
         for (k in extra) p[k] = extra[k];
         return p;
       }
-      /* スプライトをオフスクリーンに描く（輪郭つき） */
-      function renderSprite(rows, pal) {
+      function renderSprite(rows, pal, outline) {
         var h = rows.length, w = rows[0].length;
         var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
         var cx = cv.getContext("2d");
@@ -410,15 +629,23 @@
             cx.fillRect(x + dx, y + dy, 1, 1);
           }
         }
-        pass("#2e2015", 0, -1); pass("#2e2015", 0, 1); pass("#2e2015", -1, 0); pass("#2e2015", 1, 0);
+        if (outline !== false) {
+          pass("#2e2015", 0, -1); pass("#2e2015", 0, 1); pass("#2e2015", -1, 0); pass("#2e2015", 1, 0);
+        }
         pass(null, 0, 0);
         return cv;
+      }
+      function whiteSprite(rows) {
+        var pal = {}, k;
+        var chars = "secmGwgMrotHPabvpfhlndW";
+        for (var i = 0; i < chars.length; i++) pal[chars[i]] = "#ffffff";
+        return renderSprite(rows, pal, false);
       }
       function buildSprites(job, pal, headChar) {
         var hb = HEAD_BODY[job];
         var legs = job === "mage" ? [ROBE, ROBE] : [LEGS_A, LEGS_B];
         function full(hbRows, legRows) { return hbRows.concat(legRows); }
-        var back = backRows(hb, headChar, job === "mage" ? 5 : 3, 9);
+        var back = backRows(hb, headChar, 5, 11);
         return {
           frontA: renderSprite(full(hb, legs[0]), pal),
           frontB: renderSprite(full(hb, legs[1]), pal),
@@ -426,69 +653,274 @@
           backB: renderSprite(full(back, legs[1]), pal)
         };
       }
-      var overlayImgs = {};
       function buildOverlays(pal) {
         var out = {}, k;
         for (k in OVERLAYS) out[k] = renderSprite(OVERLAYS[k].rows, pal);
         return out;
       }
-    </script>
-    <script>
-      "use strict";
-      /* ================= フィールド（見下ろしの敷地） ================= */
-      var FW = 390, FH = 670, FIELD_TOP = 46;
-      var canvas = document.getElementById("field");
-      var ctx = canvas.getContext("2d");
-      ctx.imageSmoothingEnabled = false;
-
-      /* 決定的な疑似乱数（模様の再現用） */
-      function rng(seed) {
-        var s = seed >>> 0;
-        return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      /* 顔アイコン（リスト用）：頭〜肩を切り出して35×35に収める */
+      function faceCanvas(ch) {
+        var cv = document.createElement("canvas"); cv.width = 35; cv.height = 35;
+        var cx = cv.getContext("2d");
+        cx.imageSmoothingEnabled = false;
+        cx.drawImage(ch.sprites.frontA, 0, 0, 16, 15, -3, 0, 41, 38);
+        return cv;
       }
 
-      /* 施設の定義（座標はフィールド内、タップ判定と行き先に使う） */
-      var FACILITIES = {
-        guild:    { name: "冒険者ギルド", rect: [12, 14, 168, 136], door: [96, 158],
-                    desc: "冒険者の登録と依頼の受付をする本部。依頼を終えた冒険者はここへ報告に来る。" },
-        inn:      { name: "宿屋「ねこ亭」", rect: [210, 14, 168, 118], door: [297, 146],
-                    desc: "冒険者が泊まって体力を回復する宿屋。1泊30G。疲れた冒険者はここでぐっすり眠る。" },
-        board:    { name: "依頼掲示板", rect: [148, 240, 94, 66], door: [195, 318],
-                    desc: "町のみんなからの依頼が貼り出される掲示板。冒険者はここで次の仕事を探す。" },
-        training: { name: "訓練場", rect: [14, 380, 158, 168], door: [96, 392],
-                    desc: "わら人形を相手に腕を磨く場所。訓練すると攻撃力が少しずつ上がるが、体力を消耗する。" },
-        rest:     { name: "休憩所", rect: [218, 380, 158, 168], door: [297, 392],
-                    desc: "井戸とベンチのある休憩所。ベンチに座ってのんびりすると体力が回復する。" }
+      /* ================= モンスター ================= */
+      var MON_DEFS = {
+        slime: { name: "スライム", scale: 3, rows: normW([
+          "..............",
+          ".....gggg.....",
+          "....gggggggg..",
+          "..gggggggggg..",
+          ".gggggggggggg.",
+          ".gllggggggggg.",
+          ".ggeeggggeeg..",
+          ".gggggggggggg.",
+          "..dddddddddd..",
+          ".............."
+        ], 14), pal: { g: "#58c24a", l: "#a5e88f", e: "#20301c", d: "#3f9c34" } },
+        goblin: { name: "ゴブリン", scale: 3, rows: normW([
+          ".g..........g.",
+          ".gg........gg.",
+          "..gggggggggg..",
+          "...gggggggg...",
+          "...grggggrg...",
+          "...gggggggg...",
+          "....gggggg....",
+          "..gggggggggg..",
+          ".gggggggggggg.",
+          ".gg.gggggg.gg.",
+          "....bbbbbb....",
+          "....bbbbbb....",
+          "....g....g....",
+          "....g....g....",
+          "...ff....ff...",
+          "...ff....ff..."
+        ], 14), pal: { g: "#7fae4c", r: "#d8402f", b: "#8a5a2b", f: "#5d3a16" } },
+        mush: { name: "キノコ魔", scale: 3, rows: normW([
+          ".....rrrr.....",
+          "...rrrrrrrr...",
+          "..rrwwrrrrwwr.",
+          ".rrrrrrrrrrrr.",
+          ".rrwwrrrrrrrr.",
+          "..rrrrrrrrrr..",
+          "....ssssss....",
+          "...ssssssss...",
+          "...seessees...",
+          "...ssssssss...",
+          "....ssssss....",
+          "....ffffff....",
+          "...ffffffff..."
+        ], 14), pal: { r: "#e04a3a", w: "#fff6ea", s: "#ffdcb3", e: "#2b2320", f: "#8a5a2b" } },
+        bat: { name: "コウモリ", scale: 3, rows: normW([
+          "w..............w",
+          "ww............ww",
+          "www...bbbb...www",
+          ".www.bbbbbb.www.",
+          "..w.bbeebb.w....",
+          "....bbbbbb......",
+          "....b.bb.b......",
+          "................",
+          "................"
+        ], 16), pal: { w: "#5a4a7a", b: "#7a68a8", e: "#ffd23e" } },
+        skeleton: { name: "ガイコツ", scale: 3, rows: normW([
+          "...wwwwww...",
+          "..wwwwwwww..",
+          "..weewweew..",
+          "..wwwwwwww..",
+          "...wwwwww...",
+          "....wwww....",
+          "..wwwwwwww..",
+          ".wwwwwwwwww.",
+          ".w.wwwwww.w.",
+          "...wwwwww...",
+          "....w..w....",
+          "....w..w....",
+          "....w..w....",
+          "...ww..ww...",
+          "...w....w...",
+          "..ww....ww..",
+          "............"
+        ], 14), pal: { w: "#eef0e6", e: "#2b2320" } },
+        dragon: { name: "ドラゴン", scale: 6, rows: normW([
+          "..............................",
+          ".........hh...................",
+          "........hggh......w...........",
+          ".......gggggg....www..........",
+          "......geegggg...wwwww.........",
+          "......gggggggg.wwwwwww........",
+          ".....gggggggggg.wwwwww........",
+          "....gggggggggggg..wwww........",
+          "....gggggggggggggg............",
+          "...gggggggggggggggg...........",
+          "...ggggllllllllgggg...........",
+          "..ggggllllllllllgggg..........",
+          "..gggllllllllllllggg....gg....",
+          "..gggllllllllllllggg..gggg....",
+          "...ggllllllllllgg...gggg......",
+          "....gggggggggggg...ggg........",
+          "....gggggggggggg..............",
+          ".....ggg....ggg...............",
+          ".....ggg....ggg...............",
+          "....ffff....ffff..............",
+          "....ffff....ffff..............",
+          "..............................",
+          "..............................",
+          "..............................",
+          ".............................."
+        ], 30), pal: { g: "#69b83e", l: "#f2e39a", w: "#4c9430", h: "#f5f0dc", e: "#20301c", f: "#8a5a2b" } }
       };
-      /* 行動スポット */
-      var SPOTS = {
-        board:    { node: "board", fac: "board" },
-        dummy1:   { node: "dummy1", fac: "training" },
-        dummy2:   { node: "dummy2", fac: "training" },
-        bench1:   { node: "bench1", fac: "rest", sit: true },
-        bench2:   { node: "bench2", fac: "rest", sit: true },
-        well:     { node: "well", fac: "rest" },
-        guildIn:  { node: "guild", fac: "guild" },
-        innIn:    { node: "inn", fac: "inn" }
+      var MON_IMGS = {};
+      for (var mk in MON_DEFS) {
+        MON_IMGS[mk] = {
+          img: renderSprite(MON_DEFS[mk].rows, MON_DEFS[mk].pal),
+          white: whiteSprite(MON_DEFS[mk].rows)
+        };
+      }
+      /* 戦利品アイコン（通知バナー用） */
+      var ITEM_DEFS = {
+        gem: { rows: normW([
+          "............",
+          "....oooo....",
+          "..oooooooo..",
+          ".owwoooooooo",
+          ".oooooooooo.",
+          "..oooooooo..",
+          "...oooooo...",
+          "....oooo....",
+          "............"
+        ], 12), pal: { o: "#5fd9f2", w: "#e8fbff" } },
+        potion: { rows: normW([
+          ".....tt.....",
+          ".....tt.....",
+          "....wwww....",
+          "...wwwwww...",
+          "..wppppppw..",
+          "..wppppppw..",
+          "..wppppppw..",
+          "...wwwwww...",
+          "............"
+        ], 12), pal: { t: "#8a5a2b", w: "#dfe9f2", p: "#e04a7a" } },
+        herb: { rows: normW([
+          ".....g......",
+          "....ggg..g..",
+          ".g..ggg.gg..",
+          ".gg.ggggg...",
+          "..gggggg....",
+          "...gggg.....",
+          "....tt......",
+          "....tt......",
+          "............"
+        ], 12), pal: { g: "#58c24a", t: "#8a5a2b" } },
+        sword: { rows: normW([
+          "...........w",
+          "..........ww",
+          ".........ww.",
+          "........ww..",
+          ".......ww...",
+          "..g...ww....",
+          "...ggww.....",
+          "....gg......",
+          "............"
+        ], 12), pal: { w: "#e8eef4", g: "#8a5a2b" } },
+        scroll: { rows: normW([
+          "............",
+          "..wwwwwwww..",
+          ".wwwwwwwwww.",
+          ".wwbbbbbbww.",
+          ".wwwwwwwwww.",
+          ".wwbbbbbbww.",
+          ".wwwwwwwwww.",
+          "..wwwwwwww..",
+          "............"
+        ], 12), pal: { w: "#f7ead0", b: "#b39a5e" } }
       };
+      function itemCanvas(key) {
+        var d = ITEM_DEFS[key];
+        var cv = document.createElement("canvas"); cv.width = 24; cv.height = 24;
+        var cx = cv.getContext("2d");
+        cx.imageSmoothingEnabled = false;
+        cx.drawImage(renderSprite(d.rows, d.pal), 0, 0, 12, 9, 0, 2, 24, 18);
+        return cv;
+      }
+    </script>
 
-      /* 道のノードと接続（経路探索用） */
+    <script>
+      "use strict";
+      /* ================= ワールド定義（24×36マス = 768×1152px） ================= */
+      var WORLD_W = 768, WORLD_H = 1152;
+      var VIEW_W = 390, VIEW_H = 696;
+
+      var FACILITIES = {
+        guild:   { name: "冒険者ギルド", rect: [64, 150, 176, 144], node: "W1",
+                   desc: "冒険者の登録と依頼の受付をする本部。派遣の出発と帰還はここが起点になる。" },
+        inn:     { name: "宿屋「ねこ亭」", rect: [528, 150, 176, 144], node: "E1",
+                   desc: "冒険者が泊まって体力を回復する宿屋。1泊30G。" },
+        board:   { name: "依頼掲示板", rect: [352, 240, 64, 62], node: "B",
+                   desc: "街のみんなからの依頼が貼り出される掲示板。依頼は狩り場スポットと対応している。" },
+        weapon:  { name: "武器屋", rect: [64, 400, 128, 112], node: "weapon",
+                   desc: "剣や弓を売る店。給料日のあとは冒険者でにぎわう。" },
+        tavern:  { name: "酒場「月夜亭」", rect: [576, 400, 128, 112], node: "tavern",
+                   desc: "冒険者が食事とお酒でくつろぐ酒場。隣同士で会話が弾む。" },
+        training:{ name: "訓練場", rect: [64, 600, 224, 136], node: "trainIn",
+                   desc: "わら人形を相手に腕を磨く場所。訓練で攻撃力が少しずつ上がる。" },
+        rest:    { name: "中庭・休憩所", rect: [480, 600, 224, 136], node: "courtIn",
+                   desc: "井戸とベンチのある中庭。ベンチに座ってのんびりすると体力が回復する。" },
+        house1:  { name: "民家", rect: [264, 180, 80, 88], node: "B",
+                   desc: "街の人の家。ギルドのおかげで街はにぎわっている。" },
+        house2:  { name: "民家", rect: [424, 180, 80, 88], node: "B",
+                   desc: "街の人の家。洗濯物が風に揺れている。" }
+      };
+      /* 狩り場スポット */
+      var SPOTS_BATTLE = {
+        forest: { name: "森の狩り場", cx: 170, cy: 1000, node: "forestC", inNode: "forestIn",
+                  monsters: [["slime", 130], ["slime", 110], ["goblin", 160]],
+                  reward: [260, 380], loot: ["herb", "まほうの薬草"], exp: 14 },
+        cave:   { name: "岩窟の洞窟", cx: 576, cy: 800, node: "caveC", inNode: "caveIn",
+                  monsters: [["bat", 120], ["bat", 120], ["skeleton", 210]],
+                  reward: [340, 480], loot: ["potion", "回復のポーション"], exp: 18 },
+        ruins:  { name: "古代遺跡", cx: 384, cy: 1064, node: "ruinsC", inNode: "ruinsIn",
+                  monsters: [["goblin", 170], ["skeleton", 220], ["dragon", 900]],
+                  reward: [520, 720], loot: ["gem", "星屑の宝石"], exp: 26 }
+      };
+      /* 生活スポット */
+      var SPOTS_LIFE = {
+        board:   { node: "B", fac: "board" },
+        dummy1:  { node: "dummy1", fac: "training" },
+        dummy2:  { node: "dummy2", fac: "training" },
+        bench1:  { node: "bench1", fac: "rest", sit: true },
+        bench2:  { node: "bench2", fac: "rest", sit: true },
+        well:    { node: "well", fac: "rest" },
+        guildIn: { node: "W1", fac: "guild" },
+        innIn:   { node: "E1", fac: "inn" },
+        weapon:  { node: "weapon", fac: "weapon" },
+        tavern:  { node: "tavern", fac: "tavern" }
+      };
       var NODES = {
-        guild: [96, 158], pw: [96, 201], mid: [195, 201], pe: [297, 201], inn: [297, 146],
-        board: [195, 318], midlow: [195, 470], lowmid: [195, 601],
-        loww: [96, 601], lowe: [297, 601],
-        trainIn: [96, 392], restIn: [297, 392],
-        dummy1: [52, 462], dummy2: [128, 462],
-        bench1: [316, 446], bench2: [316, 502], well: [262, 452]
+        top: [384, 60], W1: [148, 316], B: [384, 316], E1: [624, 316],
+        weapon: [148, 524], tavern: [624, 524],
+        W2: [148, 556], C2: [384, 556], E2: [624, 556],
+        trainGate: [176, 556], trainIn: [176, 640], dummy1: [120, 702], dummy2: [232, 702],
+        courtGate: [592, 556], courtIn: [592, 640], well: [548, 672], bench1: [600, 676], bench2: [600, 716],
+        gate: [384, 736], H1: [160, 916], H2: [384, 916], H3: [624, 916],
+        forestIn: [170, 940], forestC: [170, 1000],
+        caveIn: [624, 812], caveC: [576, 800],
+        ruinsIn: [384, 990], ruinsC: [384, 1064]
       };
       var EDGES = [
-        ["guild", "pw"], ["pw", "mid"], ["mid", "pe"], ["pe", "inn"],
-        ["mid", "board"], ["board", "midlow"], ["midlow", "lowmid"],
-        ["lowmid", "loww"], ["lowmid", "lowe"],
-        ["pw", "trainIn"], ["trainIn", "loww"],
-        ["pe", "restIn"], ["restIn", "lowe"],
-        ["trainIn", "dummy1"], ["trainIn", "dummy2"],
-        ["restIn", "bench1"], ["restIn", "bench2"], ["restIn", "well"]
+        ["top", "B"], ["W1", "B"], ["B", "E1"],
+        ["W1", "weapon"], ["weapon", "W2"],
+        ["E1", "tavern"], ["tavern", "E2"],
+        ["W2", "trainGate"], ["trainGate", "C2"], ["C2", "courtGate"], ["courtGate", "E2"],
+        ["trainGate", "trainIn"], ["trainIn", "dummy1"], ["trainIn", "dummy2"],
+        ["courtGate", "courtIn"], ["courtIn", "well"], ["courtIn", "bench1"], ["courtIn", "bench2"],
+        ["B", "C2"], ["C2", "gate"], ["gate", "H2"],
+        ["H1", "H2"], ["H2", "H3"],
+        ["H1", "forestIn"], ["forestIn", "forestC"],
+        ["E2", "caveIn"], ["caveIn", "H3"], ["caveIn", "caveC"],
+        ["H2", "ruinsIn"], ["ruinsIn", "ruinsC"]
       ];
       var ADJ = {};
       EDGES.forEach(function (e) {
@@ -523,10 +955,41 @@
         }
         return best;
       }
-
-      /* ================= 背景の描画（ドット質感） ================= */
+      function rng(seed) {
+        var s = seed >>> 0;
+        return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+      }
+    </script>
+    <script>
+      "use strict";
+      /* ================= 背景の描画（ワールド全体を事前に描く） ================= */
+      function makeGrassPattern(base, dots) {
+        var cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+        var c = cv.getContext("2d");
+        var R = rng(777);
+        c.fillStyle = base; c.fillRect(0, 0, 64, 64);
+        /* 均一な斑点テクスチャ：格子状に近い配置で繰り返す */
+        for (var gy = 0; gy < 4; gy++) for (var gx = 0; gx < 4; gx++) {
+          for (var i = 0; i < 2; i++) {
+            c.fillStyle = dots[(R() * dots.length) | 0];
+            c.fillRect(gx * 16 + 2 + ((R() * 11) | 0), gy * 16 + 2 + ((R() * 11) | 0), 3, 3);
+          }
+        }
+        for (var j = 0; j < 7; j++) {
+          c.fillStyle = dots[(R() * dots.length) | 0];
+          c.fillRect((R() * 60) | 0, (R() * 60) | 0, 4, 2);
+        }
+        return cv;
+      }
+      function blob(c, cx, cy, r, col, step) {
+        step = step || 4;
+        c.fillStyle = col;
+        for (var y = -r; y <= r; y += step) for (var x = -r; x <= r; x += step) {
+          if (x * x + y * y <= r * r) c.fillRect(cx + x - step / 2, cy + y - step / 2, step, step);
+        }
+      }
       function drawBackground() {
-        var g = document.createElement("canvas"); g.width = FW; g.height = FH;
+        var g = document.createElement("canvas"); g.width = WORLD_W; g.height = WORLD_H;
         var c = g.getContext("2d");
         var R = rng(20261205);
         function rect(x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
@@ -536,142 +999,299 @@
             c.fillRect(x + ((R() * w) | 0), y + ((R() * h) | 0), size, size);
           }
         }
-        /* 草地 */
-        rect(0, 0, FW, FH, "#6fbc4c");
-        speck(0, 0, FW, FH, ["#63ad42", "#7cc75e", "#5da53e", "#83cd68"], 2600, 3);
-        /* 草の房 */
-        for (var i = 0; i < 130; i++) {
-          var gx = (R() * 384) | 0, gy = (R() * 664) | 0;
-          c.fillStyle = "#4f9433";
-          c.fillRect(gx, gy, 3, 6); c.fillRect(gx + 6, gy + 3, 3, 3);
-        }
-        /* 土の道 */
-        function dirt(x, y, w, h) {
-          rect(x, y, w, h, "#dcbd85");
-          rect(x, y, w, 3, "#c8a668"); rect(x, y + h - 3, w, 3, "#c8a668");
-          speck(x, y, w, h, ["#cfa96e", "#e8d09c", "#c09a58"], (w * h) / 260, 3);
-        }
-        dirt(0, 186, FW, 30);            /* 横の本道 */
-        dirt(81, 150, 30, 466);          /* 左の縦道 */
-        dirt(180, 132, 30, 484);         /* 中央の縦道 */
-        dirt(282, 120, 30, 496);         /* 右の縦道 */
-        dirt(60, 586, 276, 30);          /* 下の横道 */
-        /* ===== ギルド本館 ===== */
-        rect(18, 152, 168, 6, "rgba(0,0,0,.18)");
-        rect(24, 64, 156, 86, "#f2e3c2");
-        for (var bx = 36; bx < 176; bx += 28) rect(bx, 64, 6, 86, "#c9a86a");
-        rect(24, 100, 156, 6, "#c9a86a");
-        rect(30, 16, 144, 14, "#a03a26"); rect(22, 30, 160, 16, "#b8442f"); rect(14, 46, 176, 20, "#c0503a");
-        rect(14, 62, 176, 5, "#7e2a1a");
-        speck(14, 16, 176, 48, ["#9c3524", "#cf6a4e"], 260, 3);
-        rect(80, 104, 32, 46, "#5d3a16"); rect(80, 104, 32, 6, "#3e2810");
-        rect(92, 126, 5, 5, "#f2c14e");
-        rect(36, 84, 24, 24, "#a8d8f0"); rect(36, 84, 24, 24, "rgba(0,0,0,0)");
-        c.strokeStyle = "#5d3a16"; c.lineWidth = 4; c.strokeRect(36, 84, 24, 24);
-        c.beginPath(); c.moveTo(48, 84); c.lineTo(48, 108); c.moveTo(36, 96); c.lineTo(60, 96); c.stroke();
-        rect(132, 84, 24, 24, "#a8d8f0"); c.strokeRect(132, 84, 24, 24);
-        c.beginPath(); c.moveTo(144, 84); c.lineTo(144, 108); c.moveTo(132, 96); c.lineTo(156, 96); c.stroke();
-        rect(62, 70, 68, 20, "#6e4c27"); rect(62, 70, 68, 20, "rgba(0,0,0,0)");
-        c.strokeStyle = "#3e2810"; c.lineWidth = 3; c.strokeRect(62, 70, 68, 20);
-        c.fillStyle = "#fff3d0"; c.font = "800 15px 'M PLUS Rounded 1c', sans-serif"; c.textAlign = "center";
-        c.fillText("ギルド", 96, 85);
-        /* ===== 宿屋 ===== */
-        rect(216, 134, 168, 6, "rgba(0,0,0,.18)");
-        rect(222, 56, 156, 76, "#fdf6e0");
-        for (var ix = 234; ix < 372; ix += 28) rect(ix, 56, 6, 76, "#d8c491");
-        rect(230, 14, 140, 12, "#2c4f7e"); rect(222, 26, 156, 14, "#3f6fb5"); rect(214, 40, 172, 18, "#4d80c2");
-        rect(214, 56, 172, 5, "#24466e");
-        speck(214, 14, 172, 42, ["#35597f", "#5f92cc"], 220, 3);
-        rect(281, 92, 32, 40, "#5d3a16"); rect(281, 92, 32, 6, "#3e2810"); rect(293, 110, 5, 5, "#f2c14e");
-        rect(240, 72, 22, 22, "#a8d8f0"); c.strokeStyle = "#5d3a16"; c.lineWidth = 4; c.strokeRect(240, 72, 22, 22);
-        rect(330, 72, 22, 22, "#a8d8f0"); c.strokeRect(330, 72, 22, 22);
-        rect(264, 60, 64, 19, "#6e4c27"); c.strokeStyle = "#3e2810"; c.lineWidth = 3; c.strokeRect(264, 60, 64, 19);
-        c.fillStyle = "#fff3d0"; c.font = "800 14px 'M PLUS Rounded 1c', sans-serif";
-        c.fillText("宿 屋", 296, 74);
-        /* ===== 依頼掲示板 ===== */
-        rect(152, 302, 88, 5, "rgba(0,0,0,.18)");
-        rect(156, 262, 9, 42, "#54381a"); rect(227, 262, 9, 42, "#54381a");
-        rect(142, 212, 108, 13, "#8a4a2a"); rect(142, 212, 108, 4, "#6e3520");
-        rect(148, 225, 96, 44, "#6e4c27"); rect(152, 229, 88, 36, "#b0824f");
-        speck(152, 229, 88, 36, ["#9a6f3e", "#c49a5e"], 60, 3);
-        function paper(x, y, w, h, pin) {
-          rect(x, y, w, h, "#fdf3d3"); rect(x, y, w, 3, "#e3cb8b");
-          c.fillStyle = "#b39a5e"; c.fillRect(x + 3, y + 8, w - 6, 2); c.fillRect(x + 3, y + 13, w - 9, 2);
-          c.fillStyle = pin; c.fillRect(x + (w / 2 - 2), y + 1, 4, 4);
-        }
-        paper(157, 233, 20, 24, "#d8402f"); paper(182, 231, 24, 28, "#f2c14e");
-        paper(211, 233, 20, 24, "#2f6fd0"); paper(170, 246, 18, 18, "#4da338"); paper(196, 248, 20, 18, "#7b4fd0");
-        /* ===== 訓練場 ===== */
-        rect(18, 384, 150, 160, "#e8d29a");
-        speck(18, 384, 150, 160, ["#dcc084", "#f2e2ae", "#cbb26e"], 700, 3);
-        function fence(x0, y0, x1, y1, gapAt) {
-          var dx = x1 - x0, dy = y1 - y0, len = Math.max(Math.abs(dx), Math.abs(dy)), steps = Math.floor(len / 24);
-          for (var s2 = 0; s2 <= steps; s2++) {
-            var fx = x0 + dx * s2 / steps, fy = y0 + dy * s2 / steps;
-            if (gapAt && Math.abs(fx - gapAt[0]) < 15 && Math.abs(fy - gapAt[1]) < 15) continue;
-            rect(fx - 3, fy - 8, 7, 18, "#7d5a33"); rect(fx - 3, fy - 8, 7, 4, "#9a744a");
-          }
-          c.strokeStyle = "#8a6136"; c.lineWidth = 4;
-          c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-        }
-        fence(18, 388, 168, 388, [96, 388]);
-        fence(18, 540, 168, 540, null);
-        fence(18, 388, 18, 540, null);
-        fence(168, 388, 168, 540, null);
-        function dummy(x, y) {
-          rect(x - 16, y + 40, 34, 5, "rgba(0,0,0,.15)");
-          rect(x - 3, y + 6, 7, 38, "#7d5a33");
-          rect(x - 15, y + 10, 31, 6, "#7d5a33");
-          rect(x - 11, y - 8, 23, 34, "#d9b84e");
-          rect(x - 11, y + 2, 23, 4, "#b8942f"); rect(x - 11, y + 14, 23, 4, "#b8942f");
-          rect(x - 7, y - 22, 15, 15, "#e8cc6a"); rect(x - 7, y - 22, 15, 4, "#c9a83e");
-          c.fillStyle = "#7d5a33"; c.fillRect(x - 2, y - 17, 3, 3); c.fillRect(x + 4, y - 17, 3, 3);
-        }
-        dummy(52, 428); dummy(128, 428);
-        /* ===== 休憩所 ===== */
-        rect(222, 384, 150, 160, "#cfd4c8");
-        for (var tx = 222; tx < 372; tx += 25) { c.fillStyle = "rgba(90,100,84,.35)"; c.fillRect(tx, 384, 2, 160); }
-        for (var ty = 384; ty < 544; ty += 27) { c.fillStyle = "rgba(90,100,84,.35)"; c.fillRect(222, ty, 150, 2); }
-        speck(222, 384, 150, 160, ["#bfc6b8", "#dde2d6"], 300, 3);
-        /* 井戸 */
-        rect(234, 442, 52, 5, "rgba(0,0,0,.18)");
-        rect(236, 410, 48, 34, "#9aa3ab"); rect(236, 410, 48, 6, "#7e8891");
-        rect(242, 420, 36, 16, "#3d4750");
-        speck(236, 410, 48, 34, ["#868f97", "#b4bcc2"], 90, 3);
-        rect(240, 378, 6, 34, "#6e4c27"); rect(274, 378, 6, 34, "#6e4c27");
-        rect(232, 364, 56, 16, "#b8442f"); rect(232, 364, 56, 5, "#8f3120");
-        rect(256, 392, 9, 12, "#7d5a33"); rect(254, 390, 13, 4, "#54381a");
-        /* ベンチ */
-        function bench(x, y) {
-          rect(x, y + 18, 52, 5, "rgba(0,0,0,.15)");
-          rect(x, y, 52, 8, "#8a6136"); rect(x, y + 2, 52, 2, "#a97e46");
-          rect(x + 3, y + 10, 6, 12, "#54381a"); rect(x + 43, y + 10, 6, 12, "#54381a");
-          rect(x, y + 12, 52, 6, "#6e4c27");
-        }
-        bench(290, 452); bench(290, 514);
-        /* 木 */
-        function tree(x, y, s) {
-          rect(x - 4 * s / 3, y, 8 * s / 3, 26 * s / 3, "#6e4c27");
-          var blobs = [[0, -26, 30], [-22, -14, 22], [22, -14, 22], [-12, -34, 24], [13, -36, 24], [0, -48, 22]];
-          blobs.forEach(function (b) {
-            var bx = x + b[0] * s / 3, by = y + b[1] * s / 3, r = b[2] * s / 3;
-            rect(bx - r, by - r * .7, r * 2, r * 1.4, "#3e8f2f");
-            rect(bx - r * .6, by - r * .55, r * 1.1, r * .6, "#55aa3e");
-          });
-          rect(x - 20 * s / 3, y + 20 * s / 3, 40 * s / 3, 5, "rgba(0,0,0,.15)");
-        }
-        tree(348, 428, 3); tree(34, 316, 3); tree(356, 622, 3); tree(30, 636, 2.4);
-        /* 花とランプ */
+        /* 草地（均一パターンの繰り返し） */
+        var grass = makeGrassPattern("#69bd45", ["#5cad3c", "#77c653", "#63b342", "#7fcc5e"]);
+        c.fillStyle = c.createPattern(grass, "repeat");
+        c.fillRect(0, 0, WORLD_W, WORLD_H);
+        /* 遺跡バイオーム（青緑の草原） */
+        var teal = makeGrassPattern("#4db8a0", ["#43a890", "#5ac2ab", "#46ac94"]);
+        c.save();
+        c.beginPath(); c.rect(240, 952, 528, 200); c.clip();
+        c.fillStyle = c.createPattern(teal, "repeat");
+        c.fillRect(240, 952, 528, 200);
+        c.restore();
+        /* 洞窟まわりの岩場 */
+        c.save();
+        c.beginPath(); c.rect(456, 700, 312, 190); c.clip();
+        c.fillStyle = "#8f9a8d"; c.fillRect(456, 700, 312, 190);
+        speck(456, 700, 312, 190, ["#7e8a7c", "#a2ada0", "#75816f"], 500, 4);
+        c.restore();
+        /* 花畑パッチ */
         var flowerCols = ["#ff8fb3", "#ffd23e", "#ffffff", "#c49aff"];
-        [[128, 250], [262, 250], [60, 350], [330, 340], [140, 560], [250, 566], [36, 470], [196, 330]].forEach(function (f) {
-          for (var fi = 0; fi < 5; fi++) {
+        [[90, 360], [300, 360], [660, 350], [60, 800], [300, 800], [700, 620], [90, 1080], [660, 1080], [420, 420], [520, 640]].forEach(function (f) {
+          for (var fi = 0; fi < 9; fi++) {
             c.fillStyle = flowerCols[(R() * 4) | 0];
-            c.fillRect(f[0] + ((R() * 22) | 0), f[1] + ((R() * 12) | 0), 4, 4);
+            c.fillRect(f[0] + ((R() * 40) | 0), f[1] + ((R() * 22) | 0), 4, 4);
           }
         });
-        [[120, 192], [270, 192]].forEach(function (l) {
-          rect(l[0] - 2, l[1] - 14, 5, 20, "#3a2c1c");
-          rect(l[0] - 5, l[1] - 22, 11, 10, "#ffd76a"); rect(l[0] - 5, l[1] - 22, 11, 3, "#c9962e");
+        /* 土の道（幅 約1タイル=32） */
+        function dirt(x, y, w, h) {
+          rect(x, y, w, h, "#dec084");
+          speck(x, y, w, h, ["#cfa96e", "#e8d09c", "#c09a58"], (w * h) / 300, 3);
+        }
+        dirt(0, 301, 768, 30);        /* S1 */
+        dirt(48, 541, 672, 30);       /* S2 */
+        dirt(0, 901, 768, 30);        /* S3 */
+        dirt(369, 0, 30, 1152);       /* V1 */
+        dirt(133, 316, 30, 240);      /* V2 */
+        dirt(609, 316, 30, 600);      /* V3 */
+        dirt(161, 556, 30, 50);       /* 訓練場入口 */
+        dirt(577, 556, 30, 50);       /* 中庭入口 */
+        dirt(155, 916, 30, 88);       /* 森への道 */
+        dirt(540, 785, 84, 30);       /* 洞窟への道 */
+        /* 区画境界の杭柵（V1に門） */
+        function fenceH(x0, x1, y, gapAt) {
+          rect(x0, y + 4, x1 - x0, 4, "#8a6136");
+          for (var fx = x0; fx <= x1; fx += 14) {
+            if (gapAt && Math.abs(fx - gapAt) < 22) continue;
+            rect(fx, y - 6, 6, 20, "#7d5a33"); rect(fx, y - 6, 6, 4, "#9a744a");
+          }
+        }
+        function fenceV(x, y0, y1) {
+          rect(x + 4, y0, 4, y1 - y0, "#8a6136");
+          for (var fy = y0; fy <= y1; fy += 14) {
+            rect(x - 6, fy, 20, 6, "#7d5a33"); rect(x - 6, fy, 6, 4, "#9a744a");
+          }
+        }
+        fenceH(0, 768, 742, 384);
+        /* 木（丸い樹冠） */
+        function treeRound(x, y, s) {
+          rect(x - 3 * s, y, 6 * s, 16 * s, "#6e4c27");
+          blob(c, x, y - 12 * s, 17 * s, "#3e8f2f", 4);
+          blob(c, x - 8 * s, y - 6 * s, 11 * s, "#4da338", 4);
+          blob(c, x + 3 * s, y - 16 * s, 10 * s, "#55aa3e", 4);
+          rect(x - 16 * s, y + 14 * s, 32 * s, 4, "rgba(0,0,0,.15)");
+        }
+        /* 木（円錐形） */
+        function treePine(x, y, s) {
+          rect(x - 3 * s, y + 8 * s, 6 * s, 10 * s, "#6e4c27");
+          for (var i = 0; i < 5; i++) {
+            var w = (26 - i * 4) * s;
+            rect(x - w / 2, y - 22 * s + i * 7 * s, w, 8 * s, i % 2 ? "#35963f" : "#2e8a36");
+          }
+          rect(x - 14 * s, y + 16 * s, 28 * s, 4, "rgba(0,0,0,.15)");
+        }
+        /* ===== 建物（正面 約112〜144px、キャラ48pxの約3倍） ===== */
+        function building(x, y, w, h, roofCol, roofDark, sign, signCol) {
+          rect(x - 4, y + h - 4, w + 8, 7, "rgba(0,0,0,.18)");
+          rect(x + 6, y + 46, w - 12, h - 46, "#f6ead0");
+          for (var bx = x + 22; bx < x + w - 14; bx += 30) rect(bx, y + 46, 6, h - 46, "#c9a86a");
+          rect(x + 6, y + 82, w - 12, 6, "#c9a86a");
+          /* 屋根（段状） */
+          rect(x + 14, y, w - 28, 12, roofDark);
+          rect(x + 6, y + 12, w - 12, 14, roofCol);
+          rect(x - 2, y + 26, w + 4, 16, roofCol);
+          rect(x - 2, y + 40, w + 4, 5, roofDark);
+          speck(x, y, w, 40, [roofDark], 60, 3);
+          /* ドア（キャラと同じ高さ 約48） */
+          var dx = x + w / 2 - 16;
+          rect(dx, y + h - 48, 32, 48, "#5d3a16");
+          rect(dx, y + h - 48, 32, 6, "#3e2810");
+          rect(dx + 22, y + h - 26, 5, 5, "#f2c14e");
+          /* 窓 */
+          rect(x + 16, y + 58, 22, 22, "#a8d8f0");
+          c.strokeStyle = "#5d3a16"; c.lineWidth = 4; c.strokeRect(x + 16, y + 58, 22, 22);
+          rect(x + w - 38, y + 58, 22, 22, "#a8d8f0");
+          c.strokeRect(x + w - 38, y + 58, 22, 22);
+          /* 看板 */
+          if (sign) {
+            var sw = sign.length * 19 + 14;
+            rect(x + w / 2 - sw / 2, y + 50, sw, 24, "#6e4c27");
+            c.strokeStyle = "#3e2810"; c.lineWidth = 3; c.strokeRect(x + w / 2 - sw / 2, y + 50, sw, 24);
+            c.fillStyle = signCol || "#fff3d0";
+            c.font = "800 16px 'M PLUS Rounded 1c', sans-serif"; c.textAlign = "center";
+            c.fillText(sign, x + w / 2, y + 67);
+          }
+        }
+        building(64, 150, 176, 144, "#c8503a", "#9c3524", "ギルド");
+        building(528, 150, 176, 144, "#4d80c2", "#2c4f7e", "宿 屋");
+        building(64, 400, 128, 112, "#b8442f", "#8f3120", "武器屋");
+        building(576, 400, 128, 112, "#3f7d4e", "#2c5c38", "酒 場");
+        building(264, 180, 80, 88, "#e07b2e", "#b85c1c", null);
+        building(424, 180, 80, 88, "#4d80c2", "#2c4f7e", null);
+        /* ===== 依頼掲示板 ===== */
+        (function () {
+          var x = 352, y = 240;
+          rect(x + 2, y + 58, 62, 5, "rgba(0,0,0,.18)");
+          rect(x + 6, y + 22, 8, 40, "#54381a"); rect(x + 52, y + 22, 8, 40, "#54381a");
+          rect(x - 4, y, 72, 10, "#8a4a2a"); rect(x - 4, y, 72, 4, "#6e3520");
+          rect(x, y + 10, 64, 40, "#6e4c27"); rect(x + 4, y + 14, 56, 32, "#b0824f");
+          function paper(px, py, pw, ph, pin) {
+            rect(px, py, pw, ph, "#fdf3d3"); rect(px, py, pw, 3, "#e3cb8b");
+            c.fillStyle = "#b39a5e"; c.fillRect(px + 3, py + 7, pw - 6, 2); c.fillRect(px + 3, py + 12, pw - 9, 2);
+            c.fillStyle = pin; c.fillRect(px + pw / 2 - 2, py + 1, 4, 4);
+          }
+          paper(x + 7, y + 17, 15, 20, "#d8402f"); paper(x + 26, y + 16, 17, 22, "#f2c14e");
+          paper(x + 46, y + 17, 14, 20, "#2f6fd0");
+        })();
+        /* ===== 訓練場 ===== */
+        (function () {
+          rect(64, 600, 224, 136, "#e8d29a");
+          speck(64, 600, 224, 136, ["#dcc084", "#f2e2ae", "#cbb26e"], 700, 3);
+          fenceH(64, 288, 606, 176); fenceH(64, 288, 730, null);
+          fenceV(70, 600, 736); fenceV(282, 600, 736);
+          function dummy(x, y) {
+            rect(x - 16, y + 40, 34, 5, "rgba(0,0,0,.15)");
+            rect(x - 3, y + 6, 7, 38, "#7d5a33");
+            rect(x - 15, y + 10, 31, 6, "#7d5a33");
+            rect(x - 11, y - 8, 23, 34, "#d9b84e");
+            rect(x - 11, y + 2, 23, 4, "#b8942f"); rect(x - 11, y + 14, 23, 4, "#b8942f");
+            rect(x - 7, y - 22, 15, 15, "#e8cc6a"); rect(x - 7, y - 22, 15, 4, "#c9a83e");
+            c.fillStyle = "#7d5a33"; c.fillRect(x - 2, y - 17, 3, 3); c.fillRect(x + 4, y - 17, 3, 3);
+          }
+          dummy(84, 662); dummy(196, 662);
+        })();
+        /* ===== 中庭・休憩所 ===== */
+        (function () {
+          rect(480, 600, 224, 136, "#cfd4c8");
+          for (var tx = 480; tx < 704; tx += 28) { c.fillStyle = "rgba(90,100,84,.35)"; c.fillRect(tx, 600, 2, 136); }
+          for (var ty = 600; ty < 736; ty += 28) { c.fillStyle = "rgba(90,100,84,.35)"; c.fillRect(480, ty, 224, 2); }
+          fenceH(480, 704, 606, 592); fenceH(480, 704, 730, null);
+          /* 井戸 */
+          rect(498, 664, 52, 5, "rgba(0,0,0,.18)");
+          rect(500, 632, 48, 34, "#9aa3ab"); rect(500, 632, 48, 6, "#7e8891");
+          rect(506, 642, 36, 16, "#3d4750");
+          rect(504, 600, 6, 34, "#6e4c27"); rect(538, 600, 6, 34, "#6e4c27");
+          rect(496, 586, 56, 16, "#b8442f"); rect(496, 586, 56, 5, "#8f3120");
+          /* ベンチ */
+          function bench(x, y) {
+            rect(x, y + 18, 52, 5, "rgba(0,0,0,.15)");
+            rect(x, y, 52, 8, "#8a6136"); rect(x, y + 2, 52, 2, "#a97e46");
+            rect(x + 3, y + 10, 6, 12, "#54381a"); rect(x + 43, y + 10, 6, 12, "#54381a");
+            rect(x, y + 12, 52, 6, "#6e4c27");
+          }
+          bench(574, 668); bench(574, 714);
+          treeRound(672, 640, 1);
+        })();
+        /* ===== シンボル塔（右上端に半分だけ） ===== */
+        (function () {
+          rect(716, 190, 52, 6, "rgba(0,0,0,.2)");
+          rect(724, 60, 36, 132, "#9aa3ab");
+          rect(724, 60, 36, 8, "#7e8891");
+          rect(718, 96, 48, 10, "#7e8891");
+          rect(730, 108, 24, 26, "#a8d8f0");
+          c.strokeStyle = "#5d666e"; c.lineWidth = 3; c.strokeRect(730, 108, 24, 26);
+          rect(736, 22, 12, 40, "#b8442f");
+          rect(739, 0, 6, 24, "#7e8891");
+          rect(720, 150, 44, 42, "#868f97");
+          speck(716, 60, 52, 132, ["#868f97", "#b4bcc2"], 120, 3);
+        })();
+        /* ===== 狩り場：森スポット ===== */
+        (function () {
+          var cx = 170, cy = 1000;
+          var pts = [[70, 930], [130, 922], [200, 926], [262, 940], [282, 990], [268, 1046],
+                     [210, 1078], [140, 1080], [76, 1058], [56, 996], [96, 962], [238, 972]];
+          pts.forEach(function (p, i) { if (i % 3 === 2) treePine(p[0], p[1], 1.1); else treeRound(p[0], p[1], 1); });
+          rect(cx - 30, cy + 56, 60, 5, "rgba(0,0,0,.12)");
+        })();
+        /* ===== 狩り場：洞窟スポット ===== */
+        (function () {
+          blob(c, 576, 792, 62, "#7e8891", 5);
+          blob(c, 540, 770, 34, "#9aa3ab", 5);
+          blob(c, 612, 766, 30, "#868f97", 5);
+          blob(c, 576, 800, 24, "#39424c", 4);
+          rect(560, 776, 32, 34, "#232a31");
+          blob(c, 500, 830, 12, "#9aa3ab", 4); blob(c, 664, 836, 14, "#9aa3ab", 4);
+          treePine(492, 736, 1); treePine(676, 726, 1);
+        })();
+        /* ===== 狩り場：遺跡スポット ===== */
+        (function () {
+          function pillar(x, y, hgt, broken) {
+            rect(x - 12, y, 26, 6, "rgba(0,0,0,.15)");
+            rect(x, y - hgt, 14, hgt, "#cfc8b4");
+            rect(x, y - hgt, 14, 5, "#b3ab94");
+            rect(x - 3, y - hgt - 6, 20, 7, "#ddd6c2");
+            if (broken) { rect(x + 16, y - 8, 12, 8, "#cfc8b4"); }
+            speck(x, y - hgt, 14, hgt, ["#b3ab94"], 12, 3);
+          }
+          pillar(312, 1052, 74, false); pillar(442, 1052, 58, true);
+          pillar(330, 1108, 40, true); pillar(424, 1108, 66, false);
+          rect(352, 1010, 64, 10, "#ddd6c2"); rect(358, 1002, 52, 9, "#cfc8b4");
+          /* キケン立て札（入口） */
+          rect(404, 962, 6, 26, "#6e4c27");
+          rect(388, 938, 40, 24, "#f2c14e");
+          c.strokeStyle = "#8a5f0c"; c.lineWidth = 3; c.strokeRect(388, 938, 40, 24);
+          c.fillStyle = "#b8301f"; c.font = "800 13px 'M PLUS Rounded 1c', sans-serif"; c.textAlign = "center";
+          c.fillText("キケン", 408, 955);
+        })();
+        /* ===== 小物の密度アップ（空地の生活感） ===== */
+        (function () {
+          var blocked = [
+            [64,150,176,144],[528,150,176,144],[264,180,80,88],[424,180,80,88],[352,240,64,62],
+            [64,400,128,112],[576,400,128,112],[64,600,224,136],[480,600,224,136],[716,0,52,200],
+            [0,295,768,42],[42,535,684,42],[0,895,768,42],[363,0,42,1152],[127,310,42,252],
+            [603,310,42,612],[155,550,42,62],[571,550,42,62],[149,910,42,100],[534,779,96,42],
+            [30,890,280,262],[440,690,328,210],[240,940,528,212]
+          ];
+          function isBlocked(x, y) {
+            for (var i = 0; i < blocked.length; i++) {
+              var b = blocked[i];
+              if (x > b[0] - 26 && x < b[0] + b[2] + 26 && y > b[1] - 26 && y < b[1] + b[3] + 26) return true;
+            }
+            return false;
+          }
+          function bush(x, y, s) {
+            blob(c, x, y, 11 * s, "#3e8f2f", 3);
+            blob(c, x - 6 * s, y + 2 * s, 7 * s, "#4da338", 3);
+            blob(c, x + 5 * s, y - 3 * s, 6 * s, "#55aa3e", 3);
+          }
+          function rock(x, y, s) {
+            blob(c, x, y, 8 * s, "#9aa3ab", 3);
+            blob(c, x - 2 * s, y - 3 * s, 4 * s, "#b4bcc2", 3);
+            rect(x - 9 * s, y + 6 * s, 18 * s, 3, "rgba(0,0,0,.15)");
+          }
+          function flowerPatch(x, y) {
+            for (var i = 0; i < 7; i++) {
+              c.fillStyle = flowerCols[(R() * 4) | 0];
+              c.fillRect(x + ((R() * 34) | 0) - 17, y + ((R() * 20) | 0) - 10, 4, 4);
+            }
+          }
+          var PR = rng(99173);
+          var placed = [];
+          var kinds = ["tree", "pine", "bush", "tree", "flower", "bush", "pine", "rock", "flower", "tree"];
+          for (var t = 0; t < 300 && placed.length < 52; t++) {
+            var px = 24 + PR() * 720, py = 30 + PR() * 1090;
+            if (isBlocked(px, py)) continue;
+            var ok = true;
+            for (var j = 0; j < placed.length; j++) {
+              var dx = placed[j][0] - px, dy = placed[j][1] - py;
+              if (dx * dx + dy * dy < 36 * 36) { ok = false; break; }
+            }
+            if (!ok) continue;
+            placed.push([px, py]);
+            var kind = kinds[(PR() * kinds.length) | 0];
+            var s = 0.8 + PR() * 0.35;
+            if (kind === "tree") treeRound(px, py, s);
+            else if (kind === "pine") treePine(px, py, s);
+            else if (kind === "bush") bush(px, py, s);
+            else if (kind === "rock") rock(px, py, s);
+            else flowerPatch(px, py);
+          }
+          /* 道沿いの柵と追加の街灯・木箱 */
+          fenceH(8, 120, 352, null); fenceH(648, 760, 352, null);
+          fenceV(306, 756, 884);
+          [[36, 545], [732, 545], [36, 905], [732, 905]].forEach(function (l) {
+            rect(l[0] - 2, l[1] - 16, 5, 22, "#3a2c1c");
+            rect(l[0] - 5, l[1] - 24, 11, 10, "#ffd76a"); rect(l[0] - 5, l[1] - 24, 11, 3, "#c9962e");
+          });
+          function crate(x, y) {
+            rect(x, y, 22, 22, "#a9743a"); rect(x, y, 22, 4, "#8a5a2a"); rect(x, y + 18, 22, 4, "#8a5a2a");
+            rect(x + 9, y, 4, 22, "#8a5a2a");
+          }
+          crate(204, 462); crate(204, 486); crate(228, 486);
+          crate(540, 462); crate(540, 486);
+          /* バケツと植木鉢 */
+          rect(452, 700, 12, 10, "#7e8891"); rect(452, 700, 12, 3, "#5d666e");
+          rect(452, 516, 14, 10, "#b85c1c"); blob(c, 459, 512, 8, "#4da338", 3);
+        })();
+        /* 散在する木とランプ */
+        treeRound(36, 420, 1); treePine(336, 452, 1); treeRound(452, 452, 1);
+        treePine(736, 420, 1); treeRound(36, 800, 1); treePine(736, 800, 1);
+        treeRound(300, 660, 0.9); treePine(452, 668, 0.9);
+        treeRound(60, 1120, 1); treePine(720, 1120, 1); treeRound(120, 620, 0.8);
+        [[120, 300], [648, 300], [120, 540], [648, 540]].forEach(function (l) {
+          rect(l[0] - 2, l[1] - 16, 5, 22, "#3a2c1c");
+          rect(l[0] - 5, l[1] - 24, 11, 10, "#ffd76a"); rect(l[0] - 5, l[1] - 24, 11, 3, "#c9962e");
         });
         return g;
       }
@@ -680,31 +1300,49 @@
         document.fonts.ready.then(function () { bgCanvas = drawBackground(); });
       }
     </script>
+
     <script>
       "use strict";
       /* ================= ゲームの状態 ================= */
+      var canvas = document.getElementById("field");
+      var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
       var state = {
-        gold: 12480, popularity: 58, weeks: 14, /* 1年目4月第3週から */
+        gold: 12480, popularity: 58, weeks: 14, gems: 0,
         speedIdx: 0, speeds: [1, 2, 4], weekTimer: 0
       };
       var WEEK_SECONDS = 14;
+      var cam = { x: 100, y: 30 }, camT = { x: 100, y: 30 };
+      function clampCam() {
+        camT.x = Math.max(0, Math.min(WORLD_W - VIEW_W, camT.x));
+        camT.y = Math.max(0, Math.min(WORLD_H - VIEW_H, camT.y));
+        cam.x = Math.max(0, Math.min(WORLD_W - VIEW_W, cam.x));
+        cam.y = Math.max(0, Math.min(WORLD_H - VIEW_H, cam.y));
+      }
 
       var CHAR_DEFS = [
-        { name: "レオン", job: "swordsman", jobName: "剣士", lv: 5, atk: 24, def: 12,
+        { name: "レオン", job: "swordsman", jobName: "剣士", lv: 5, atk: 24, def: 12, exp: 0.45,
           pal: makePal({ h: "#7c4a1e", b: "#2e6bd8", a: "#2e6bd8", p: "#4a4f6e", f: "#6e4520" }),
-          headChar: "h", overlay: null, start: "board" },
-        { name: "セシル", job: "knight", jobName: "騎士", lv: 6, atk: 21, def: 26,
+          headChar: "h", overlay: "swordIdle", start: "board" },
+        { name: "セシル", job: "knight", jobName: "騎士", lv: 6, atk: 21, def: 26, exp: 0.7,
           pal: makePal({ b: "#aebdd0", a: "#aebdd0", p: "#7e8ea3", f: "#8d9cae" }),
           headChar: "M", overlay: "shield", start: "dummy2" },
-        { name: "ミント", job: "archer", jobName: "弓手", lv: 4, atk: 22, def: 10,
+        { name: "ミント", job: "archer", jobName: "弓手", lv: 4, atk: 22, def: 10, exp: 0.3,
           pal: makePal({ H: "#3f9e4d", b: "#3f9e4d", a: "#3f9e4d", v: "#8a5a2b", p: "#7a5230", f: "#4a3220", w: "#8a5a2b" }),
           headChar: "H", overlay: "bow", start: "bench1" },
-        { name: "ルカ", job: "mage", jobName: "術師", lv: 5, atk: 27, def: 9,
+        { name: "ルカ", job: "mage", jobName: "術師", lv: 5, atk: 27, def: 9, exp: 0.55,
           pal: makePal({ P: "#7b4fd0", b: "#6a3fc0", a: "#6a3fc0", f: "#3a2a55" }),
           headChar: "P", overlay: "staff", start: "well" },
-        { name: "ユウ", job: "swordsman", jobName: "剣士", lv: 3, atk: 18, def: 11,
+        { name: "ユウ", job: "swordsman", jobName: "剣士", lv: 3, atk: 18, def: 11, exp: 0.15,
           pal: makePal({ h: "#2e2a28", b: "#2e8f6e", a: "#2e8f6e", p: "#4a4f6e", f: "#6e4520" }),
-          headChar: "h", overlay: null, start: "dummy1" }
+          headChar: "h", overlay: "swordIdle", start: "dummy1" },
+        { name: "ハンナ", job: "knight", jobName: "騎士", lv: 4, atk: 19, def: 22, exp: 0.4,
+          pal: makePal({ M: "#e8c85a", r: "#3f9e4d", b: "#d8b13a", a: "#d8b13a", p: "#8a6f3a", f: "#6e5526" }),
+          headChar: "M", overlay: "shield", start: "tavern" },
+        { name: "テト", job: "archer", jobName: "弓手", lv: 3, atk: 17, def: 9, exp: 0.2,
+          pal: makePal({ H: "#d8702e", b: "#d8702e", a: "#d8702e", v: "#5d3a16", p: "#6e4520", f: "#4a3220", w: "#8a5a2b" }),
+          headChar: "H", overlay: "bow", start: "weapon" }
       ];
       var BUBBLES = {
         board: ["いい依頼…", "どれどれ", "！", "むむ…", "これだ！"],
@@ -712,130 +1350,144 @@
         rest: ["ふう…", "♪", "Zzz", "いい天気"],
         guild: ["おねがいします", "ただいま！", "報告します"],
         inn: ["おやすみ…", "Zzz", "ぐっすり…"],
-        walk: ["♪", "ららら〜", "てくてく"]
+        weapon: ["いい剣…", "どれどれ"],
+        tavern: ["うまい！", "♪", "かんぱい！"],
+        walk: ["♪", "ららら〜", "てくてく"],
+        battle: ["くらえ！", "いくぞ！", "やあっ！", "とどめ！"]
       };
       var STATUS_TEXT = {
         board: "掲示板で依頼を探している", training: "訓練中", rest: "休憩中",
-        guild: "ギルドで手続き中", inn: "宿で休んでいる", walk: "移動中"
+        guild: "ギルドで手続き中", inn: "宿で休んでいる", weapon: "武器屋で品定め中",
+        tavern: "酒場でくつろいでいる", walk: "移動中"
       };
+      function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
 
       var chars = CHAR_DEFS.map(function (d, i) {
-        var sprites = buildSprites(d.job, d.pal, d.headChar);
-        var ov = buildOverlays(d.pal);
-        var node = NODES[d.start];
+        var node = NODES[SPOTS_LIFE[d.start].node];
         return {
-          def: d, sprites: sprites, overlays: ov,
-          x: node[0], y: node[1], node: nearestNode(node[0], node[1]),
-          path: [], state: "act", actKind: SPOTS[d.start].fac, spot: d.start,
+          def: d, sprites: buildSprites(d.job, d.pal, d.headChar), overlays: buildOverlays(d.pal),
+          x: node[0], y: node[1], node: SPOTS_LIFE[d.start].node,
+          path: [], mode: "life", lifeState: "act", actKind: SPOTS_LIFE[d.start].fac, spot: d.start,
           timer: 3 + i * 1.7, stamina: 62 + ((i * 13) % 30),
-          hasQuest: false, facing: 1, back: false, frameT: 0, frameB: false,
+          facing: 1, back: false, frameT: 0, frameB: false,
           bubble: null, bubbleT: 0, bubbleNext: 1.5 + i, swingT: 0, sitting: false,
-          status: STATUS_TEXT[SPOTS[d.start].fac]
+          status: STATUS_TEXT[SPOTS_LIFE[d.start].fac],
+          atkCd: 0, atkT: 0, atkDirX: 0, atkDirY: 0, target: null,
+          slotX: 0, slotY: 0, statusOverride: null
         };
       });
 
-      /* ================= 画面まわり ================= */
-      var fxLayer = document.getElementById("fxLayer");
-      var popupEl = document.getElementById("popup");
-      var toastEl = document.getElementById("toast");
-      var goldText = document.getElementById("goldText");
-      var dateText = document.getElementById("dateText");
-      var popFill = document.getElementById("popFill");
-      var popNum = document.getElementById("popNum");
-      var selected = null; /* {type:'char'|'fac', ref} */
-      var markerEl = null, toastTimer = null;
+      /* 証拠モード：歩行アニメーションを低速再生する対象（通常時は null） */
+      var slowWalkCh = null;
 
-      function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-      function updateTop() {
-        var w = state.weeks;
-        var year = Math.floor(w / 48) + 1, month = Math.floor((w % 48) / 4) + 1, week = (w % 4) + 1;
-        dateText.textContent = year + "年目 " + month + "月 第" + week + "週";
-        goldText.textContent = fmt(state.gold) + " G";
-        popFill.style.width = state.popularity + "%";
-        popNum.textContent = state.popularity;
-      }
-      function toast(msg, ms) {
-        toastEl.textContent = msg;
-        toastEl.classList.remove("hidden");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.classList.add("hidden"); }, ms || 2200);
-      }
-      function floatPop(x, y, text, cls) {
-        var el = document.createElement("div");
-        el.className = "pop-float " + (cls || "");
-        el.textContent = text;
-        el.style.left = x + "px";
-        el.style.top = (FIELD_TOP + y) + "px";
-        fxLayer.appendChild(el);
-        var t = 0;
-        var iv = setInterval(function () {
-          t += 0.03;
-          el.style.top = (FIELD_TOP + y - t * 34) + "px";
-          el.style.opacity = String(Math.max(0, 1 - t / 1.25));
-          if (t > 1.25) { clearInterval(iv); el.remove(); }
-        }, 30);
-      }
-      function showBubble(ch, text) {
-        hideBubble(ch);
-        var el = document.createElement("div");
-        el.className = "bubble";
-        el.textContent = text;
-        fxLayer.appendChild(el);
-        ch.bubble = el;
-        ch.bubbleT = 2.3;
-      }
-      function hideBubble(ch) {
-        if (ch.bubble) { ch.bubble.remove(); ch.bubble = null; }
-      }
-      function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+      /* 徘徊モンスター（スポット周辺） */
+      var wanderers = [];
+      [["forest", "slime"], ["forest", "mush"], ["cave", "bat"], ["cave", "slime"], ["ruins", "goblin"]].forEach(function (w, i) {
+        var sp = SPOTS_BATTLE[w[0]];
+        wanderers.push({
+          kind: w[1], cx: sp.cx, cy: sp.cy, x: sp.cx + (i % 2 ? 60 : -55), y: sp.cy + (i % 2 ? 26 : -20),
+          t: i * 1.3, dir: i % 2 ? -1 : 1
+        });
+      });
 
-      /* ================= 行動の決定 ================= */
+      /* ================= エフェクト ================= */
+      var effects = [];
+      function addDmg(x, y, val, color, big) {
+        effects.push({ type: "dmg", x: x, y: y, t: 0, dur: 0.85, text: String(val), color: color || "#ffd83d", big: !!big });
+      }
+      function addCombo(x, y, n) {
+        effects.push({ type: "dmg", x: x, y: y, t: 0, dur: 0.9, text: n + "ヒット", color: "#ff8c1a", big: false });
+      }
+      function addStar(x, y) {
+        effects.push({ type: "star", x: x, y: y, t: 0, dur: 0.28 });
+      }
+      function addExpFx(ch, n) {
+        effects.push({ type: "exp", ch: ch, t: 0, dur: 1.5, text: "EXP +" + n });
+      }
+      function drawStar(x, y, r, rot) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+        ctx.fillStyle = "#fff6b0";
+        ctx.beginPath();
+        for (var i = 0; i < 8; i++) {
+          var ang = i * Math.PI / 4, rad = i % 2 ? r * 0.38 : r;
+          var px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#f2a81c"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+      }
+      function roundRectPath(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function drawBubble(x, y, text, heartText) {
+        ctx.font = "700 12.5px 'M PLUS Rounded 1c', sans-serif";
+        var tw = ctx.measureText(text).width;
+        var w = tw + 16, h = 22;
+        var bx = x - w / 2, by = y - h;
+        ctx.fillStyle = "rgba(40,26,12,.25)";
+        roundRectPath(bx + 1.5, by + 2, w, h, 7); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        roundRectPath(bx, by, w, h, 7); ctx.fill();
+        ctx.strokeStyle = "#3a2a18"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 4, by + h - 1); ctx.lineTo(x + 4, by + h - 1); ctx.lineTo(x, by + h + 6);
+        ctx.closePath(); ctx.fillStyle = "#ffffff"; ctx.fill();
+        ctx.strokeStyle = "#3a2a18";
+        ctx.beginPath(); ctx.moveTo(x - 4, by + h - 1); ctx.lineTo(x, by + h + 6); ctx.lineTo(x + 4, by + h - 1); ctx.stroke();
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        if (heartText) {
+          ctx.fillStyle = "#f2698c";
+          ctx.fillText("♥", bx + 7, by + h / 2 + 1);
+          ctx.fillStyle = "#2b1c10";
+          ctx.fillText(text, bx + 24, by + h / 2 + 1);
+        } else {
+          ctx.fillStyle = "#2b1c10";
+          ctx.fillText(text, bx + 8, by + h / 2 + 1);
+        }
+        ctx.textBaseline = "alphabetic";
+      }
+      function showBubble(ch, text, heartText, dur) {
+        ch.bubble = { text: text, heart: !!heartText };
+        ch.bubbleT = dur || 2.2;
+      }
+
+      /* ================= 生活AI ================= */
       function chooseDestination(ch) {
         var dests;
-        if (ch.hasQuest) dests = ["guildIn"];
-        else if (ch.stamina < 32) dests = ["bench1", "bench2", "innIn", "well"];
+        if (ch.stamina < 32) dests = ["bench1", "bench2", "innIn", "well"];
         else {
           dests = ["board", "board", "dummy1", "dummy2", "dummy1", "dummy2",
-                   "bench1", "bench2", "well", "guildIn", "innIn"];
-          if (ch.def.job === "mage") dests = ["board", "board", "bench1", "well", "guildIn", "innIn", "dummy1"];
+                   "bench1", "bench2", "well", "guildIn", "innIn", "weapon", "tavern"];
+          if (ch.def.job === "mage") dests = ["board", "board", "bench1", "well", "guildIn", "innIn", "tavern", "dummy1"];
         }
         var spot = pick(dests);
         if (spot === ch.spot && Math.random() < 0.6) spot = pick(dests);
         ch.spot = spot;
-        var targetNode = SPOTS[spot].node;
-        ch.path = findPath(ch.node, targetNode);
-        ch.state = "walk";
+        ch.path = findPath(ch.node, SPOTS_LIFE[spot].node);
+        ch.lifeState = "walk";
         ch.sitting = false;
         ch.status = STATUS_TEXT.walk;
       }
-      function arrive(ch) {
-        ch.node = SPOTS[ch.spot].node;
-        var fac = SPOTS[ch.spot].fac;
-        ch.state = "act";
+      function arriveLife(ch) {
+        ch.node = SPOTS_LIFE[ch.spot].node;
+        var fac = SPOTS_LIFE[ch.spot].fac;
+        ch.lifeState = "act";
         ch.actKind = fac;
-        ch.sitting = !!SPOTS[ch.spot].sit;
+        ch.sitting = !!SPOTS_LIFE[ch.spot].sit;
         ch.status = STATUS_TEXT[fac];
         ch.timer = fac === "training" ? 6.5 : fac === "board" ? 5 : fac === "guild" ? 3.5 : 7;
         ch.bubbleNext = 0.8;
-        /* 到着時の効果 */
-        if (fac === "guild" && ch.hasQuest) {
-          ch.hasQuest = false;
-          var reward = 90 + ((Math.random() * 140) | 0);
-          state.gold += reward;
-          floatPop(ch.x, ch.y - 66, "+" + reward + "G", "gold");
-          if (Math.random() < 0.45 && state.popularity < 100) {
-            state.popularity = Math.min(100, state.popularity + 1);
-            floatPop(ch.x, ch.y - 84, "人気+1", "good");
-          }
-          showBubble(ch, "依頼 完了！");
+        if (fac === "inn" && state.gold >= 30) {
+          state.gold -= 30;
+          addDmg(ch.x, ch.y - 62, "-30G", "#ff9d8a");
           updateTop();
-        }
-        if (fac === "inn") {
-          if (state.gold >= 30) {
-            state.gold -= 30;
-            floatPop(ch.x, ch.y - 66, "-30G", "bad");
-            updateTop();
-          }
         }
       }
       function finishAct(ch) {
@@ -844,55 +1496,46 @@
           ch.stamina = Math.max(0, ch.stamina - 16);
           if (Math.random() < 0.4) {
             ch.def.atk += 1;
-            floatPop(ch.x, ch.y - 66, "攻撃力+1", "good");
-          }
-        } else if (fac === "board") {
-          if (!ch.hasQuest && Math.random() < 0.62) {
-            ch.hasQuest = true;
-            showBubble(ch, "依頼を受けた！");
+            effects.push({ type: "dmg", x: ch.x, y: ch.y - 62, t: 0, dur: 1, text: "攻撃力+1", color: "#a5f08a", big: false });
           }
         } else if (fac === "rest") {
           ch.stamina = Math.min(100, ch.stamina + 34);
+          if (Math.random() < 0.55) showBubble(ch, "体力+" + (6 + ((Math.random() * 6) | 0)), true);
         } else if (fac === "inn") {
           ch.stamina = Math.min(100, ch.stamina + 55);
         }
         chooseDestination(ch);
       }
-
-      /* ================= 更新 ================= */
-      var SPEED_WALK = 62;
-      function updateChar(ch, dt) {
-        if (ch.bubble) {
-          ch.bubbleT -= dt;
-          ch.bubble.style.left = ch.x + "px";
-          ch.bubble.style.top = (FIELD_TOP + ch.y - 62) + "px";
-          if (ch.bubbleT <= 0) hideBubble(ch);
+      function walkAlong(ch, dt, speed) {
+        if (!ch.path.length) return true;
+        var target = NODES[ch.path[0]];
+        var dx = target[0] - ch.x, dy = target[1] - ch.y;
+        var dist = Math.hypot(dx, dy);
+        var step = speed * dt;
+        if (dist <= step) {
+          ch.x = target[0]; ch.y = target[1];
+          ch.node = ch.path.shift();
+          return ch.path.length === 0;
         }
-        if (ch.state === "walk") {
-          if (!ch.path.length) { arrive(ch); return; }
-          var target = NODES[ch.path[0]];
-          var dx = target[0] - ch.x, dy = target[1] - ch.y;
-          var dist = Math.hypot(dx, dy);
-          var step = SPEED_WALK * dt;
-          if (dist <= step) {
-            ch.x = target[0]; ch.y = target[1];
-            ch.node = ch.path.shift();
-            if (!ch.path.length) { arrive(ch); return; }
-          } else {
-            ch.x += dx / dist * step;
-            ch.y += dy / dist * step;
-          }
-          ch.facing = dx < -2 ? -1 : dx > 2 ? 1 : ch.facing;
-          ch.back = dy < -2 && Math.abs(dy) > Math.abs(dx);
-          ch.frameT += dt;
-          if (ch.frameT > 0.17) { ch.frameT = 0; ch.frameB = !ch.frameB; }
+        ch.x += dx / dist * step;
+        ch.y += dy / dist * step;
+        ch.facing = dx < -2 ? -1 : dx > 2 ? 1 : ch.facing;
+        ch.back = dy < -2 && Math.abs(dy) > Math.abs(dx) * 0.7;
+        ch.frameT += dt;
+        /* 証拠モード対象のキャラだけ、足フレームの切替間隔を広げて低速再生する */
+        if (ch.frameT > (ch === slowWalkCh ? 0.85 : 0.17)) { ch.frameT = 0; ch.frameB = !ch.frameB; }
+        return false;
+      }
+      function updateLife(ch, dt) {
+        if (ch.lifeState === "walk") {
+          if (walkAlong(ch, dt, ch === slowWalkCh ? 26 : 56)) { arriveLife(ch); return; }
           ch.stamina = Math.max(0, ch.stamina - dt * 0.55);
           ch.bubbleNext -= dt;
           if (ch.bubbleNext <= 0) {
             ch.bubbleNext = 6 + Math.random() * 7;
             if (Math.random() < 0.5) showBubble(ch, pick(BUBBLES.walk));
           }
-        } else { /* act */
+        } else {
           ch.frameB = false;
           ch.timer -= dt;
           ch.swingT += dt;
@@ -907,66 +1550,389 @@
         }
       }
 
+      /* ================= 派遣と戦闘 ================= */
+      var party = null;
+      var autoDispatchT = 9;
+      var spotCycle = ["forest", "cave", "ruins"];
+      var spotCycleIdx = 0;
+
+      function startExpedition(spotKey, members) {
+        var sp = SPOTS_BATTLE[spotKey];
+        members.forEach(function (ch, i) {
+          ch.mode = "party";
+          ch.partyPhase = "gather";
+          ch.sitting = false;
+          ch.bubble = null;
+          ch.path = findPath(ch.node, "W1");
+          ch.slotX = sp.cx + Math.cos(-Math.PI / 2 + i * (Math.PI * 2 / members.length)) * 58;
+          ch.slotY = sp.cy + Math.sin(-Math.PI / 2 + i * (Math.PI * 2 / members.length)) * 38 + 8;
+          ch.statusOverride = spotKey === "forest" ? "森の狩り場へ派遣中" : spotKey === "cave" ? "岩窟の洞窟へ派遣中" : "古代遺跡へ派遣中";
+        });
+        party = {
+          spotKey: spotKey, spot: sp, members: members, phase: "gather",
+          monsters: [], totalHp: 1, lootShown: false, reward: 0
+        };
+      }
+      function spawnMonsters() {
+        var sp = party.spot;
+        party.monsters = sp.monsters.map(function (m, i) {
+          var def = MON_DEFS[m[0]];
+          var ang = (i / sp.monsters.length) * Math.PI * 2 + 0.5;
+          var big = m[0] === "dragon";
+          return {
+            kind: m[0], def: def, hp: m[1], maxHp: m[1],
+            x: sp.cx + Math.cos(ang) * (big ? 6 : 30), y: sp.cy + Math.sin(ang) * (big ? -6 : 20),
+            alive: true, flashT: 0, combo: 0, comboT: 0, atkCd: 1.5 + i * 0.7, atkT: 0,
+            atkDirX: 0, atkDirY: 0, deadT: 0, wob: Math.random() * 6
+          };
+        });
+        party.totalHp = party.monsters.reduce(function (s, m) { return s + m.maxHp; }, 0);
+      }
+      function partyProgress() {
+        if (!party || !party.monsters.length) return 0;
+        var left = party.monsters.reduce(function (s, m) { return s + Math.max(0, m.hp); }, 0);
+        return 1 - left / party.totalHp;
+      }
+      function updateParty(dt) {
+        if (!party) {
+          autoDispatchT -= dt;
+          if (autoDispatchT <= 0) {
+            var avail = chars.filter(function (ch) { return ch.mode === "life"; })
+                             .sort(function (a, b) { return b.stamina - a.stamina; }).slice(0, 3);
+            if (avail.length >= 3) {
+              startExpedition(spotCycle[spotCycleIdx % spotCycle.length], avail);
+              spotCycleIdx++;
+            } else autoDispatchT = 6;
+          }
+          return;
+        }
+        var sp = party.spot;
+        if (party.phase === "gather") {
+          var allIn = true;
+          party.members.forEach(function (ch) {
+            if (ch.partyPhase === "gather") {
+              if (walkAlong(ch, dt, 66)) { ch.partyPhase = "wait"; ch.node = "W1"; }
+              else allIn = false;
+            }
+          });
+          if (allIn && party.members.every(function (ch) { return ch.partyPhase === "wait"; })) {
+            party.phase = "go";
+            party.members.forEach(function (ch) {
+              ch.partyPhase = "go";
+              ch.path = findPath("W1", sp.node);
+            });
+            showBubble(party.members[0], "いくぞ！");
+          }
+        } else if (party.phase === "go") {
+          var arrived = true;
+          party.members.forEach(function (ch) {
+            if (ch.partyPhase === "go") {
+              if (!ch.path.length || walkAlong(ch, dt, 74)) {
+                ch.partyPhase = "toSlot";
+              } else arrived = false;
+            }
+            if (ch.partyPhase === "toSlot") {
+              var dx = ch.slotX - ch.x, dy = ch.slotY - ch.y;
+              var d = Math.hypot(dx, dy);
+              if (d < 4) { ch.partyPhase = "fight"; ch.node = sp.node; }
+              else {
+                ch.x += dx / d * 74 * dt; ch.y += dy / d * 74 * dt;
+                ch.facing = dx < 0 ? -1 : 1; ch.back = dy < -2;
+                ch.frameT += dt;
+                if (ch.frameT > 0.15) { ch.frameT = 0; ch.frameB = !ch.frameB; }
+                arrived = false;
+              }
+            }
+          });
+          if (arrived && party.members.every(function (ch) { return ch.partyPhase === "fight"; })) {
+            party.phase = "battle";
+            spawnMonsters();
+            party.members.forEach(function (ch) { ch.atkCd = 0.4 + Math.random() * 0.6; });
+          }
+        } else if (party.phase === "battle") {
+          updateBattle(dt);
+        } else if (party.phase === "return") {
+          /* 倒したモンスターの消去と被弾フラッシュの減衰を帰還中も進める */
+          party.monsters.forEach(function (m) {
+            if (!m.alive) m.deadT += dt;
+            if (m.flashT > 0) m.flashT -= dt;
+          });
+          var home = true;
+          party.members.forEach(function (ch) {
+            if (ch.partyPhase !== "home") {
+              if (walkAlong(ch, dt, 74)) { ch.partyPhase = "home"; ch.node = "W1"; }
+              else home = false;
+            }
+          });
+          if (home) finishExpedition();
+        }
+      }
+      function updateBattle(dt) {
+        var sp = party.spot;
+        party.monsters.forEach(function (m) {
+          if (m.flashT > 0) m.flashT -= dt;
+          if (m.comboT > 0) { m.comboT -= dt; if (m.comboT <= 0) m.combo = 0; }
+          if (m.atkT > 0) m.atkT -= dt;
+          if (!m.alive) { m.deadT += dt; return; }
+          m.wob += dt;
+          /* モンスターの反撃（見た目） */
+          m.atkCd -= dt;
+          if (m.atkCd <= 0) {
+            m.atkCd = 2.2 + Math.random() * 1.6;
+            var tgt = pick(party.members);
+            var dx = tgt.x - m.x, dy = tgt.y - m.y, d = Math.hypot(dx, dy) || 1;
+            m.atkDirX = dx / d; m.atkDirY = dy / d; m.atkT = 0.22;
+            addStar(tgt.x, tgt.y - 26);
+            addDmg(tgt.x, tgt.y - 58, 3 + ((Math.random() * 8) | 0), "#ffffff");
+          }
+        });
+        party.members.forEach(function (ch) {
+          ch.atkCd -= dt;
+          if (ch.atkT > 0) ch.atkT -= dt;
+          /* いちばん近い生存モンスターを狙う */
+          var best = null, bd = 1e12;
+          party.monsters.forEach(function (m) {
+            if (!m.alive) return;
+            var dx = m.x - ch.x, dy = m.y - ch.y, d = dx * dx + dy * dy;
+            if (d < bd) { bd = d; best = m; }
+          });
+          ch.target = best;
+          if (!best) return;
+          ch.facing = best.x < ch.x ? -1 : 1;
+          ch.back = best.y < ch.y - 14;
+          if (ch.atkCd <= 0) {
+            ch.atkCd = 1.25 + Math.random() * 0.5;
+            var dx2 = best.x - ch.x, dy2 = best.y - ch.y, d2 = Math.hypot(dx2, dy2) || 1;
+            ch.atkDirX = dx2 / d2; ch.atkDirY = dy2 / d2; ch.atkT = 0.24;
+            ch.swingT = 0;
+            var dmg = Math.round(ch.def.atk * (0.85 + Math.random() * 0.35));
+            best.hp -= dmg;
+            best.flashT = 0.14;
+            best.combo += 1; best.comboT = 1.3;
+            addStar(best.x + (Math.random() * 16 - 8), best.y - 20);
+            addDmg(best.x, best.y - (best.kind === "dragon" ? 118 : 52), dmg, "#ffd83d", best.kind === "dragon");
+            if (best.combo >= 3) addCombo(best.x + 26, best.y - 40, best.combo);
+            if (Math.random() < 0.22) showBubble(ch, pick(BUBBLES.battle), false, 1.4);
+            if (best.hp <= 0 && best.alive) {
+              best.alive = false; best.deadT = 0;
+              addStar(best.x, best.y - 18);
+              party.members.forEach(function (m2) { addExpFx(m2, Math.round(sp.exp / party.members.length) + 2); });
+              gainExp(sp.exp);
+            }
+          }
+        });
+        if (party.monsters.every(function (m) { return !m.alive; })) {
+          party.phase = "return";
+          party.reward = sp.reward[0] + ((Math.random() * (sp.reward[1] - sp.reward[0])) | 0);
+          showBanner(sp.loot[0], sp.name + "で「" + sp.loot[1] + "」を手に入れた！");
+          if (sp.loot[0] === "gem") { state.gems += 1; updateTop(); }
+          party.members.forEach(function (ch) {
+            ch.partyPhase = "return";
+            ch.path = findPath(sp.node, "W1");
+            showBubble(ch, "やった！", false, 1.6);
+          });
+        }
+      }
+      function gainExp(total) {
+        party.members.forEach(function (ch) {
+          ch.def.exp += total / 300;
+          if (ch.def.exp >= 1) {
+            ch.def.exp -= 1;
+            ch.def.lv += 1;
+            ch.def.atk += 2;
+            effects.push({ type: "dmg", x: ch.x, y: ch.y - 70, t: 0, dur: 1.4, text: "Lvアップ！", color: "#ffe066", big: true });
+          }
+        });
+      }
+      function finishExpedition() {
+        var sp = party.spot;
+        state.gold += party.reward;
+        state.popularity = Math.min(100, state.popularity + 2);
+        effects.push({ type: "dmg", x: 148, y: 250, t: 0, dur: 1.4, text: "+" + party.reward + "G", color: "#ffe066", big: true });
+        notify("sword", sp.name + " 攻略完了！ 報酬 +" + party.reward + "G");
+        party.members.forEach(function (ch) {
+          ch.mode = "life";
+          ch.partyPhase = null;
+          ch.statusOverride = null;
+          ch.stamina = Math.max(18, ch.stamina - 22);
+          ch.lifeState = "act"; ch.actKind = "guild"; ch.spot = "guildIn";
+          ch.status = STATUS_TEXT.guild; ch.timer = 2.5; ch.node = "W1";
+        });
+        party = null;
+        autoDispatchT = 16;
+        updateTop();
+        refreshWinIf("dispatch");
+      }
+
       /* ================= 描画 ================= */
-      var PX = 3; /* スプライト1ドット=3px */
+      var PX = 2;
+      function charStatus(ch) { return ch.statusOverride || ch.status; }
       function drawChar(ch) {
         var img = ch.back ? (ch.frameB ? ch.sprites.backB : ch.sprites.backA)
                           : (ch.frameB ? ch.sprites.frontB : ch.sprites.frontA);
         var w = img.width * PX, h = img.height * PX;
-        var bobY = ch.state === "walk" ? (ch.frameB ? -2 : 0) : 0;
+        var bobY = (ch.mode === "life" && ch.lifeState === "walk") || ch.partyPhase === "go" || ch.partyPhase === "gather" || ch.partyPhase === "return" || ch.partyPhase === "toSlot"
+          ? (ch.frameB ? -2 : 0) : 0;
         var sitY = ch.sitting ? 8 : 0;
-        var dx = Math.round(ch.x - w / 2), dy = Math.round(ch.y - h + 14 + bobY + sitY);
-        /* 影 */
+        var lungeX = 0, lungeY = 0;
+        if (ch.atkT > 0) {
+          var lp = Math.sin((0.24 - ch.atkT) / 0.24 * Math.PI);
+          lungeX = ch.atkDirX * 11 * lp; lungeY = ch.atkDirY * 8 * lp;
+        }
+        var dx = Math.round(ch.x - w / 2 + lungeX), dy = Math.round(ch.y - h + 14 + bobY + sitY + lungeY);
         ctx.fillStyle = "rgba(20,30,10,.28)";
-        ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 3, 17, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(ch.x, ch.y + 3, 15, 5, 0, 0, Math.PI * 2); ctx.fill();
         ctx.save();
         if (ch.facing < 0) {
           ctx.translate(dx + w, dy); ctx.scale(-1, 1); ctx.translate(-dx, -dy);
         }
         ctx.drawImage(img, dx, dy, w, h);
-        /* 装備オーバーレイ */
+        var fighting = party && party.phase === "battle" && ch.mode === "party";
+        var training = ch.mode === "life" && ch.lifeState === "act" && ch.actKind === "training";
+        if (fighting || training) {
+          var sw = (ch.atkT > 0.1 || (training && Math.floor(ch.swingT / 0.24) % 2 === 0)) ? "swingUp" : "swingDown";
+          if (ch.def.job === "swordsman" || ch.def.job === "knight") {
+            var sov = OVERLAYS[sw], simg = ch.overlays[sw];
+            ctx.drawImage(simg, dx + sov.x * PX, dy + sov.y * PX, simg.width * PX, simg.height * PX);
+          } else if (ch.def.job === "mage") {
+            ctx.fillStyle = "#ffe066";
+            var tt = (fighting ? ch.atkCd : ch.swingT) * 3;
+            [[-18, -44], [20, -32], [2, -56]].forEach(function (p, i) {
+              if (Math.floor(tt + i) % 2 === 0) ctx.fillRect(ch.x + p[0], ch.y + p[1], 4, 4);
+            });
+          }
+        }
         var ovName = ch.def.overlay;
-        if (ovName && !ch.back) {
+        if (ovName && !ch.back && !(fighting && (ch.def.job === "swordsman"))) {
           var ov = OVERLAYS[ovName], oimg = ch.overlays[ovName];
           ctx.drawImage(oimg, dx + ov.x * PX, dy + ov.y * PX, oimg.width * PX, oimg.height * PX);
         }
-        /* 訓練中の剣の振り */
-        if (ch.state === "act" && ch.actKind === "training" && (ch.def.job === "swordsman" || ch.def.job === "knight")) {
-          var sw = Math.floor(ch.swingT / 0.24) % 2 === 0 ? "swingUp" : "swingDown";
-          var sov = OVERLAYS[sw], simg = ch.overlays[sw];
-          ctx.drawImage(simg, dx + sov.x * PX, dy + sov.y * PX, simg.width * PX, simg.height * PX);
-        }
-        /* 術師の訓練：きらきら */
-        if (ch.state === "act" && ch.actKind === "training" && ch.def.job === "mage") {
-          ctx.fillStyle = "#ffe066";
-          var tt = ch.swingT * 3;
-          [[-20, -46], [22, -34], [4, -58]].forEach(function (p, i) {
-            if (Math.floor(tt + i) % 2 === 0) ctx.fillRect(ch.x + p[0], ch.y + p[1], 4, 4);
-          });
-        }
-        /* 弓手の訓練：矢 */
-        if (ch.state === "act" && ch.actKind === "training" && ch.def.job === "archer") {
-          var ph = (ch.swingT % 1.1) / 1.1;
-          var ax = ch.x + 14 + ph * 0, ay = ch.y - 34;
-          ctx.fillStyle = "#fff";
-          ctx.fillRect(ch.x + 16, ay, 10, 2.4);
-          ctx.fillStyle = "#d8402f";
-          ctx.fillRect(ch.x + 24, ay - 1.4, 4, 5);
-        }
         ctx.restore();
-        /* 座っているときはベンチの座面を手前に */
         if (ch.sitting) {
           ctx.fillStyle = "#8a6136"; ctx.fillRect(ch.x - 20, ch.y - 6, 40, 6);
           ctx.fillStyle = "#a97e46"; ctx.fillRect(ch.x - 20, ch.y - 6, 40, 2);
         }
       }
+      function drawMonsterBody(m, x, y) {
+        var im = MON_IMGS[m.kind];
+        var sc = m.def.scale;
+        var w = im.img.width * sc, h = im.img.height * sc;
+        var lx = 0, ly = 0;
+        if (m.atkT > 0) {
+          var lp = Math.sin((0.22 - m.atkT) / 0.22 * Math.PI);
+          lx = m.atkDirX * 9 * lp; ly = m.atkDirY * 7 * lp;
+        }
+        var wobY = m.kind === "bat" ? Math.sin(m.wob * 3) * 4 - 14 : Math.sin(m.wob * 2) * 1.5;
+        ctx.fillStyle = "rgba(20,30,10,.25)";
+        ctx.beginPath(); ctx.ellipse(x, y + 3, w * 0.36, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        if (!m.alive) ctx.globalAlpha = Math.max(0, 1 - m.deadT / 0.8);
+        ctx.drawImage(m.flashT > 0 ? im.white : im.img, Math.round(x - w / 2 + lx), Math.round(y - h + 6 + wobY + ly), w, h);
+        ctx.restore();
+        return { w: w, h: h, topY: y - h + 6 + wobY };
+      }
+      function drawMonster(m) {
+        var info = drawMonsterBody(m, m.x, m.y);
+        if (m.kind === "dragon" && m.alive) {
+          /* 頭上HPバー（緑→黄→赤＋数値） */
+          var bw = 116, bx = m.x - bw / 2, by = info.topY - 18;
+          var ratio = Math.max(0, m.hp / m.maxHp);
+          ctx.fillStyle = "#1c1410"; ctx.fillRect(bx - 2, by - 2, bw + 4, 13);
+          var grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+          grad.addColorStop(0, "#e83a26"); grad.addColorStop(0.5, "#ffd23e"); grad.addColorStop(1, "#57d93a");
+          ctx.fillStyle = "#3a3a3a"; ctx.fillRect(bx, by, bw, 9);
+          ctx.fillStyle = grad; ctx.fillRect(bx, by, bw * ratio, 9);
+          ctx.font = "800 11px 'M PLUS Rounded 1c', sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3; ctx.strokeStyle = "rgba(20,10,4,.85)";
+          var txt = String(Math.max(0, Math.ceil(m.hp)));
+          ctx.strokeText(txt, m.x, by - 5);
+          ctx.fillStyle = "#fff"; ctx.fillText(txt, m.x, by - 5);
+        }
+      }
+      function drawSpotOverlay() {
+        if (!party || party.phase !== "battle") return;
+        var sp = party.spot;
+        var prog = partyProgress();
+        var bw = 96, bx = sp.cx - bw / 2, by = sp.cy - 96;
+        ctx.font = "800 17px 'M PLUS Rounded 1c', sans-serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.9)";
+        ctx.strokeText("攻略中", sp.cx, by);
+        ctx.fillStyle = "#e83a26";
+        ctx.fillText("攻略中", sp.cx, by);
+        ctx.fillStyle = "#1c1410"; ctx.fillRect(bx - 2, by + 5, bw + 4, 12);
+        ctx.fillStyle = "#000"; ctx.fillRect(bx, by + 7, bw, 8);
+        ctx.fillStyle = "#e83a26"; ctx.fillRect(bx, by + 7, bw * prog, 8);
+      }
+      function drawEffects(dt) {
+        for (var i = effects.length - 1; i >= 0; i--) {
+          var e = effects[i];
+          e.t += dt;
+          if (e.t >= e.dur) { effects.splice(i, 1); continue; }
+          var k = e.t / e.dur;
+          if (e.type === "dmg") {
+            ctx.save();
+            ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+            ctx.font = "800 " + (e.big ? 21 : 16) + "px 'M PLUS Rounded 1c', sans-serif";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 4; ctx.strokeStyle = "rgba(43,28,16,.9)";
+            var yy = e.y - k * 30;
+            ctx.strokeText(e.text, e.x, yy);
+            ctx.fillStyle = e.color;
+            ctx.fillText(e.text, e.x, yy);
+            ctx.restore();
+          } else if (e.type === "star") {
+            drawStar(e.x, e.y, 6 + k * 13, k * 1.2);
+          } else if (e.type === "exp") {
+            var ch = e.ch;
+            ctx.save();
+            ctx.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+            ctx.font = "700 10.5px 'M PLUS Rounded 1c', sans-serif";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 3; ctx.strokeStyle = "rgba(43,28,16,.9)";
+            ctx.strokeText(e.text, ch.x, ch.y + 13);
+            ctx.fillStyle = "#fff";
+            ctx.fillText(e.text, ch.x, ch.y + 13);
+            ctx.fillStyle = "#1b2547"; ctx.fillRect(ch.x - 14, ch.y + 16, 28, 4);
+            ctx.fillStyle = "#f08c14"; ctx.fillRect(ch.x - 14, ch.y + 16, 28 * Math.min(1, ch.def.exp + 0.25), 4);
+            ctx.restore();
+          }
+        }
+      }
+      function render(dt) {
+        ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+        ctx.drawImage(bgCanvas, cam.x, cam.y, VIEW_W, VIEW_H, 0, 0, VIEW_W, VIEW_H);
+        ctx.save();
+        ctx.translate(-cam.x, -cam.y);
+        /* 徘徊モンスター（戦闘中は隠す） */
+        wanderers.forEach(function (wm) {
+          if (party && party.spot && Math.abs(wm.cx - party.spot.cx) < 4 && party.phase === "battle") return;
+          var fake = { kind: wm.kind, def: MON_DEFS[wm.kind], alive: true, flashT: 0, atkT: 0, atkDirX: 0, atkDirY: 0, deadT: 0, wob: wm.t, x: wm.x, y: wm.y };
+          drawMonsterBody(fake, wm.x, wm.y);
+        });
+        /* 戦闘モンスター */
+        if (party && party.monsters.length) {
+          party.monsters.forEach(function (m) { if (m.alive || m.deadT < 0.8) drawMonster(m); });
+        }
+        drawSpotOverlay();
+        var sorted = chars.slice().sort(function (a, b) { return a.y - b.y; });
+        sorted.forEach(drawChar);
+        drawEffects(dt);
+        /* 吹き出し */
+        chars.forEach(function (ch) {
+          if (ch.bubble && ch.bubbleT > 0) drawBubble(ch.x, ch.y - 56, ch.bubble.text, ch.bubble.heart);
+        });
+        ctx.restore();
+      }
+
+      /* ================= メインループ ================= */
       var lastTs = null;
       function loop(ts) {
         if (lastTs == null) lastTs = ts;
         var rawDt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
         var dt = rawDt * state.speeds[state.speedIdx];
-        /* 時間の経過 */
         state.weekTimer += dt;
         if (state.weekTimer >= WEEK_SECONDS) {
           state.weekTimer = 0;
@@ -974,193 +1940,590 @@
           state.weeks += 1;
           if (Math.floor(state.weeks / 4) !== Math.floor(before / 4)) {
             var month = Math.floor((state.weeks % 48) / 4) + 1;
-            toast("〜 " + month + "月になりました 〜", 2400);
-            if (state.gold >= 240) {
-              state.gold -= 240;
-              floatPop(195, 120, "給料 -240G", "bad");
-            }
+            notify("herb", month + "月になりました");
+            if (state.gold >= 240) state.gold -= 240;
           }
           updateTop();
         }
-        chars.forEach(function (ch) { updateChar(ch, dt); });
-        ctx.clearRect(0, 0, FW, FH);
-        ctx.drawImage(bgCanvas, 0, 0);
-        var sorted = chars.slice().sort(function (a, b) { return a.y - b.y; });
-        sorted.forEach(drawChar);
-        /* 選択マーカーとポップアップの追随 */
-        if (selected && selected.type === "char") {
-          var sc = selected.ref;
-          if (!markerEl) {
-            markerEl = document.createElement("div");
-            markerEl.className = "marker";
-            fxLayer.appendChild(markerEl);
+        chars.forEach(function (ch) {
+          if (ch.bubble) {
+            ch.bubbleT -= dt;
+            if (ch.bubbleT <= 0) ch.bubble = null;
           }
-          markerEl.style.left = sc.x + "px";
-          markerEl.style.top = (FIELD_TOP + sc.y + 2) + "px";
-          positionPopup(sc.x, sc.y - 64);
-          refreshCharPopup(sc);
+          if (ch.mode === "life") updateLife(ch, dt);
+          else { ch.swingT += dt; }
+        });
+        wanderers.forEach(function (wm) {
+          wm.t += dt;
+          wm.x += Math.sin(wm.t * 0.6) * 9 * dt * wm.dir;
+          wm.y += Math.cos(wm.t * 0.45) * 6 * dt;
+        });
+        updateParty(dt);
+        /* カメラ追従 */
+        if (!dragging) {
+          cam.x += (camT.x - cam.x) * Math.min(1, rawDt * 7);
+          cam.y += (camT.y - cam.y) * Math.min(1, rawDt * 7);
+          if (Math.abs(camT.x - cam.x) < 0.6) cam.x = camT.x;
+          if (Math.abs(camT.y - cam.y) < 0.6) cam.y = camT.y;
         }
+        render(rawDt * state.speeds[state.speedIdx] > 0 ? rawDt : rawDt);
+        updateEdgeMarker();
         requestAnimationFrame(loop);
       }
+    </script>
 
-      /* ================= ポップアップ ================= */
-      function positionPopup(x, yField) {
-        var px = Math.max(6, Math.min(FW - 246, x - 120));
-        var py = Math.max(FIELD_TOP + 4, Math.min(FIELD_TOP + FH - 190, FIELD_TOP + yField - 150));
+    <script>
+      "use strict";
+      /* ================= UI ================= */
+      var goldText = document.getElementById("goldText");
+      var dateText = document.getElementById("dateText");
+      var popNum = document.getElementById("popNum");
+      var subAdv = document.getElementById("subAdv");
+      var subGem = document.getElementById("subGem");
+      var popupEl = document.getElementById("popup");
+      var bannerEl = document.getElementById("banner");
+      var bannerText = document.getElementById("bannerText");
+      var edgeMarker = document.getElementById("edgeMarker");
+      var edgeMarkerLabel = document.getElementById("edgeMarkerLabel");
+      var edgeMarkerFill = document.getElementById("edgeMarkerFill");
+      var bannerTimer = null;
+      var dragging = false;
+
+      function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+      /* 人気ゲージ（半円扇）の構築 */
+      var needle = null;
+      (function buildGauge() {
+        var svg = document.getElementById("gaugeSvg");
+        var cx = 61, cy = 76;
+        function arcPath(r, a0, a1) {
+          var x0 = cx + r * Math.cos(a0), y0 = cy - r * Math.sin(a0);
+          var x1 = cx + r * Math.cos(a1), y1 = cy - r * Math.sin(a1);
+          return "M " + x0.toFixed(1) + " " + y0.toFixed(1) + " A " + r + " " + r + " 0 0 1 " + x1.toFixed(1) + " " + y1.toFixed(1);
+        }
+        var html = "";
+        html += '<path d="' + arcPath(54, Math.PI, 0) + ' L ' + (cx + 40) + ' ' + cy + ' A 40 40 0 0 0 ' + (cx - 40) + ' ' + cy + ' Z" fill="#8a5a2a" stroke="#5d3a16" stroke-width="2.5"/>';
+        html += '<path d="' + arcPath(47, Math.PI, Math.PI * 0.68) + '" fill="none" stroke="#57b83a" stroke-width="6"/>';
+        html += '<path d="' + arcPath(47, Math.PI * 0.68, Math.PI * 0.34) + '" fill="none" stroke="#ffd23e" stroke-width="6"/>';
+        html += '<path d="' + arcPath(47, Math.PI * 0.34, 0) + '" fill="none" stroke="#f2693a" stroke-width="6"/>';
+        for (var i = 0; i <= 10; i++) {
+          var a = Math.PI - i * Math.PI / 10;
+          var x0 = cx + 38 * Math.cos(a), y0 = cy - 38 * Math.sin(a);
+          var x1 = cx + 44 * Math.cos(a), y1 = cy - 44 * Math.sin(a);
+          html += '<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="#fff3d0" stroke-width="2"/>';
+        }
+        html += '<g id="gaugeNeedle"><line x1="' + cx + '" y1="' + (cy + 4) + '" x2="' + cx + '" y2="' + (cy - 36) + '" stroke="#d8402f" stroke-width="3.5" stroke-linecap="round"/></g>';
+        html += '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="#f2c14e" stroke="#8a5f0c" stroke-width="2"/>';
+        svg.innerHTML = html;
+        needle = document.getElementById("gaugeNeedle");
+      })();
+      function updateTop() {
+        var w = state.weeks;
+        var year = Math.floor(w / 48) + 1, month = Math.floor((w % 48) / 4) + 1, week = (w % 4) + 1;
+        dateText.textContent = year + "年目 " + month + "月 第" + week + "週";
+        goldText.textContent = fmt(state.gold) + " G";
+        popNum.textContent = state.popularity;
+        subAdv.textContent = chars.length;
+        subGem.textContent = state.gems;
+        if (needle) needle.setAttribute("transform", "rotate(" + (-84 + state.popularity * 1.68).toFixed(1) + " 61 76)");
+      }
+      /* お知らせは下端の通知バナー（白地＋青枠）に一本化する */
+      function notify(iconKey, msg) { showBanner(iconKey, msg); }
+      function showBanner(iconKey, text) {
+        var bc = document.getElementById("bannerIcon");
+        var bx = bc.getContext("2d");
+        bx.clearRect(0, 0, 24, 24);
+        bx.imageSmoothingEnabled = false;
+        bx.drawImage(itemCanvas(iconKey), 0, 0);
+        bannerText.textContent = text;
+        bannerEl.classList.remove("hide");
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(function () { bannerEl.classList.add("hide"); }, 4400);
+      }
+
+      /* ================= カメラ操作（ドラッグが本線＋下部ボタンエリアのパッド） ================= */
+      var camPanel = document.getElementById("camPanel");
+      var tabPull = document.getElementById("tabPull");
+      function bindPadBtn(id, dx, dy) {
+        var btn = document.getElementById(id);
+        var iv = null, delay = null;
+        function move() { camT.x += dx; camT.y += dy; clampCam(); }
+        btn.addEventListener("click", move);
+        btn.addEventListener("pointerdown", function () {
+          delay = setTimeout(function () { iv = setInterval(move, 130); }, 380);
+          function end() {
+            clearTimeout(delay);
+            if (iv) { clearInterval(iv); iv = null; }
+            btn.removeEventListener("pointerup", end);
+            btn.removeEventListener("pointerleave", end);
+          }
+          btn.addEventListener("pointerup", end);
+          btn.addEventListener("pointerleave", end);
+        });
+      }
+      bindPadBtn("padL", -192, 0);
+      bindPadBtn("padR", 192, 0);
+      bindPadBtn("padU", 0, -192);
+      bindPadBtn("padD", 0, 192);
+      document.getElementById("padHome").addEventListener("click", function () {
+        camT.x = 100; camT.y = 30; clampCam();
+      });
+      tabPull.addEventListener("click", function () {
+        var nowHidden = camPanel.classList.toggle("hidden");
+        tabPull.textContent = nowHidden ? "▲" : "▼";
+      });
+
+      /* ドラッグと同じカメラ移動処理（ドラッグ本体と証拠モードの両方がこの関数を呼ぶ） */
+      function applyDragMove(dx, dy) {
+        cam.x -= dx; cam.y -= dy; camT.x = cam.x; camT.y = cam.y;
+        clampCam();
+      }
+
+      /* ================= 証拠モード =================
+         撮影用プローブが canvas 内の座標タップ／ドラッグを拾えないため、
+         各ボタンが「実際のタップ／ドラッグと同じ処理（同じ関数）」をプログラムから呼ぶ。
+         見せかけの別画面は作らず、状態は実物のまま変わる。 */
+      var evPanel = document.getElementById("evPanel");
+      document.getElementById("btnEvidence").addEventListener("click", function () {
+        evPanel.classList.toggle("hidden");
+      });
+      document.getElementById("evClose").addEventListener("click", function () {
+        evPanel.classList.add("hidden");
+        slowWalkCh = null; /* 歩行の低速再生を解除 */
+      });
+      function centerCamOn(wx, wy) {
+        camT.x = wx - VIEW_W / 2; camT.y = wy - VIEW_H / 2; clampCam();
+      }
+      /* 実行後はパネルを閉じ、結果の状態だけが画面に残るようにする（撮影しやすくするため） */
+      function hideEvPanel() { evPanel.classList.add("hidden"); }
+      /* 1. キャラをタップした状態：実在の冒険者1名に、タップ時と同じ openCharPopup を呼ぶ */
+      document.getElementById("evChar").addEventListener("click", function () {
+        var ch = chars[0];
+        centerCamOn(ch.x, ch.y);
+        openCharPopup(ch);
+        hideEvPanel();
+      });
+      /* 2. 施設をタップした状態：依頼掲示板に、タップ時と同じ openFacPopup を呼ぶ */
+      document.getElementById("evFac").addEventListener("click", function () {
+        var f = FACILITIES.board;
+        centerCamOn(f.rect[0] + f.rect[2] / 2, f.rect[1] + f.rect[3] / 2);
+        openFacPopup("board");
+        hideEvPanel();
+      });
+      /* 3. カメラをドラッグした後の状態：ドラッグと同じ applyDragMove を右下方向へ呼ぶ */
+      document.getElementById("evCam").addEventListener("click", function () {
+        closePopup();
+        applyDragMove(-150, -120);
+        hideEvPanel();
+      });
+      /* 4. 歩行フレームの確認：冒険者1名を実際に歩かせ、歩行アニメーションを低速再生する */
+      document.getElementById("evWalk").addEventListener("click", function () {
+        var ch = null;
+        for (var i = 0; i < chars.length; i++) { if (chars[i].mode === "life") { ch = chars[i]; break; } }
+        if (!ch) return;
+        /* いちばん遠い生活スポットへ向かわせ、歩行が長く続く状態にする（移動処理そのものは通常の walkAlong） */
+        var dests = ["board", "tavern", "weapon", "guildIn", "innIn", "bench1", "dummy1"];
+        var bestSpot = null, bestD = -1;
+        dests.forEach(function (s) {
+          var n = NODES[SPOTS_LIFE[s].node];
+          var dx = n[0] - ch.x, dy = n[1] - ch.y, d = dx * dx + dy * dy;
+          if (d > bestD) { bestD = d; bestSpot = s; }
+        });
+        ch.spot = bestSpot;
+        ch.path = findPath(ch.node, SPOTS_LIFE[bestSpot].node);
+        ch.lifeState = "walk";
+        ch.sitting = false;
+        ch.status = STATUS_TEXT.walk;
+        slowWalkCh = ch;
+        centerCamOn(ch.x, ch.y);
+        hideEvPanel();
+      });
+      /* 5. 一覧の選択行：冒険者リストを開き、1行目を選択した状態（水色ハイライト）にする */
+      document.getElementById("evList").addEventListener("click", function () {
+        listPage = 0;
+        selectedChar = sortedChars()[0];
+        openWin("list");
+        hideEvPanel();
+      });
+
+      /* ドラッグスクロール＋タップ（情報表示のみ） */
+      var pStart = null, pLast = null, pMoved = false;
+      canvas.addEventListener("pointerdown", function (ev) {
+        pStart = { x: ev.clientX, y: ev.clientY };
+        pLast = { x: ev.clientX, y: ev.clientY };
+        pMoved = false; dragging = false;
+      });
+      canvas.addEventListener("pointermove", function (ev) {
+        if (!pStart) return;
+        var rect = canvas.getBoundingClientRect();
+        var f = VIEW_W / rect.width;
+        var dx = (ev.clientX - pLast.x) * f, dy = (ev.clientY - pLast.y) * f;
+        var total = Math.hypot(ev.clientX - pStart.x, ev.clientY - pStart.y);
+        if (total > 7) { pMoved = true; dragging = true; closePopup(); }
+        if (pMoved) applyDragMove(dx, dy);
+        pLast = { x: ev.clientX, y: ev.clientY };
+      });
+      function endPointer(ev) {
+        if (pStart && !pMoved) handleTap(ev);
+        pStart = null;
+        setTimeout(function () { dragging = false; }, 30);
+      }
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", function () { pStart = null; dragging = false; });
+      function handleTap(ev) {
+        var rect = canvas.getBoundingClientRect();
+        var wx = (ev.clientX - rect.left) / rect.width * VIEW_W + cam.x;
+        var wy = (ev.clientY - rect.top) / rect.height * VIEW_H + cam.y;
+        var best = null, bd = 1e9;
+        chars.forEach(function (ch) {
+          var dx = ch.x - wx, dy = (ch.y - 24) - wy, d = dx * dx + dy * dy;
+          if (d < bd) { bd = d; best = ch; }
+        });
+        if (best && bd < 42 * 42) { openCharPopup(best); return; }
+        for (var k in SPOTS_BATTLE) {
+          var sp = SPOTS_BATTLE[k];
+          var ddx = sp.cx - wx, ddy = sp.cy - wy;
+          if (ddx * ddx + ddy * ddy < 78 * 78) { openSpotPopup(k); return; }
+        }
+        for (var f in FACILITIES) {
+          var r = FACILITIES[f].rect;
+          if (wx >= r[0] && wx <= r[0] + r[2] && wy >= r[1] && wy <= r[1] + r[3]) {
+            openFacPopup(f); return;
+          }
+        }
+        closePopup();
+      }
+
+      /* ================= 情報ポップアップ ================= */
+      var popupTarget = null; /* {type:'char', ch} など */
+      function positionPopup(wx, wy) {
+        var sx = wx - cam.x, sy = wy - cam.y;
+        var px = Math.max(6, Math.min(VIEW_W - 242, sx - 118));
+        var py = Math.max(6, Math.min(VIEW_H - 190, sy - 168));
         popupEl.style.left = px + "px";
         popupEl.style.top = py + "px";
       }
       function staminaBar(v) {
         return '<div class="bar"><i class="' + (v < 30 ? "low" : "") + '" style="width:' + Math.round(v) + '%"></i></div>';
       }
-      function refreshCharPopup(ch) {
-        if (popupEl.dataset.for !== "char:" + ch.def.name) return;
-        var stEl = popupEl.querySelector(".js-stamina");
-        if (stEl) stEl.innerHTML = staminaBar(ch.stamina);
-        var stt = popupEl.querySelector(".js-status");
-        if (stt) stt.innerHTML = "状態：<b>" + ch.status + "</b>" + (ch.hasQuest ? "（依頼を請け負い中）" : "");
-        var atkEl = popupEl.querySelector(".js-atk");
-        if (atkEl) atkEl.textContent = ch.def.atk;
-      }
       function openCharPopup(ch) {
-        selected = { type: "char", ref: ch };
-        popupEl.dataset.for = "char:" + ch.def.name;
+        popupTarget = { type: "char", ch: ch };
         popupEl.innerHTML =
           "<h3>" + ch.def.name + '<span class="job">' + ch.def.jobName + "</span></h3>" +
-          '<div class="lv">Lv ' + ch.def.lv + "</div>" +
+          '<div class="lv">Lv ' + ch.def.lv + "／攻撃 " + ch.def.atk + "／守備 " + ch.def.def + "</div>" +
           '<div class="stat-row"><span class="nm">体力</span><span class="js-stamina" style="flex:1;display:flex">' + staminaBar(ch.stamina) + "</span></div>" +
-          '<div class="nums"><span>攻撃 <span class="js-atk">' + ch.def.atk + "</span></span><span>守備 " + ch.def.def + "</span></div>" +
-          '<div class="status js-status">状態：<b>' + ch.status + "</b>" + (ch.hasQuest ? "（依頼を請け負い中）" : "") + "</div>" +
-          '<div class="close-hint">ほかをタップで閉じる</div>';
+          '<div class="status js-status">状態：<b>' + charStatus(ch) + "</b></div>";
         popupEl.classList.remove("hidden");
-        positionPopup(ch.x, ch.y - 64);
-      }
-      function usersOf(facKey) {
-        return chars.filter(function (ch) {
-          return ch.state === "act" && ch.actKind === facKey;
-        }).map(function (ch) { return ch.def.name; });
+        positionPopup(ch.x, ch.y - 60);
       }
       function openFacPopup(key) {
         var f = FACILITIES[key];
-        selected = { type: "fac", ref: key };
-        if (markerEl) { markerEl.remove(); markerEl = null; }
-        popupEl.dataset.for = "fac:" + key;
-        var users = usersOf(key);
-        popupEl.innerHTML =
-          "<h3>" + f.name + "</h3>" +
-          "<p>" + f.desc + "</p>" +
-          '<div class="status">利用中：<b>' + (users.length ? users.join("、") : "なし") + "</b></div>" +
-          '<div class="close-hint">ほかをタップで閉じる</div>';
+        popupTarget = { type: "fac", key: key };
+        popupEl.innerHTML = "<h3>" + f.name + "</h3><p>" + f.desc + "</p>";
         popupEl.classList.remove("hidden");
-        var cx = f.rect[0] + f.rect[2] / 2, cy = f.rect[1] + f.rect[3];
-        positionPopup(cx, cy + 10);
+        positionPopup(f.rect[0] + f.rect[2] / 2, f.rect[1] + f.rect[3] + 16);
+      }
+      function openSpotPopup(key) {
+        var sp = SPOTS_BATTLE[key];
+        popupTarget = { type: "spot", key: key };
+        var mons = sp.monsters.map(function (m) { return MON_DEFS[m[0]].name; }).join("・");
+        var st = party && party.spotKey === key ? "状態：<b>攻略中</b>" : "状態：<b>未攻略</b>（メニューの「依頼・派遣」から派遣できます）";
+        popupEl.innerHTML = "<h3>" + sp.name + "</h3><p>出現：" + mons + "<br />報酬目安：" + sp.reward[0] + "〜" + sp.reward[1] + "G</p>" +
+          '<div class="status">' + st + "</div>";
+        popupEl.classList.remove("hidden");
+        positionPopup(sp.cx, sp.cy - 40);
       }
       function closePopup() {
-        selected = null;
+        popupTarget = null;
         popupEl.classList.add("hidden");
-        popupEl.dataset.for = "";
-        if (markerEl) { markerEl.remove(); markerEl = null; }
       }
-
-      /* ================= タップ操作（フィールドは情報表示のみ） ================= */
-      canvas.addEventListener("click", function (ev) {
-        var rect = canvas.getBoundingClientRect();
-        var scale = parseFloat(stage.dataset.scale || "1");
-        var x = (ev.clientX - rect.left) / (rect.width / FW);
-        var y = (ev.clientY - rect.top) / (rect.height / FH);
-        void scale;
-        /* キャラ優先 */
-        var best = null, bd = 1e9;
-        chars.forEach(function (ch) {
-          var dx = ch.x - x, dy = (ch.y - 26) - y, d = dx * dx + dy * dy;
-          if (d < bd) { bd = d; best = ch; }
-        });
-        if (best && bd < 42 * 42) { openCharPopup(best); return; }
-        for (var k in FACILITIES) {
-          var r = FACILITIES[k].rect;
-          if (x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) {
-            openFacPopup(k); return;
-          }
+      setInterval(function () {
+        if (!popupTarget) return;
+        if (popupTarget.type === "char") {
+          var ch = popupTarget.ch;
+          var stEl = popupEl.querySelector(".js-stamina");
+          if (stEl) stEl.innerHTML = staminaBar(ch.stamina);
+          var stt = popupEl.querySelector(".js-status");
+          if (stt) stt.innerHTML = "状態：<b>" + charStatus(ch) + "</b>";
+          positionPopup(ch.x, ch.y - 60);
         }
-        closePopup();
-      });
-      stage.addEventListener("click", function (ev) {
-        if (ev.target === stage) closePopup();
+      }, 160);
+
+      /* ================= 画面外の戦闘マーカー ================= */
+      function updateEdgeMarker() {
+        if (!party || party.phase !== "battle") { edgeMarker.classList.add("hidden"); return; }
+        var sp = party.spot;
+        var sx = sp.cx - cam.x, sy = sp.cy - cam.y;
+        if (sx > 20 && sx < VIEW_W - 20 && sy > 20 && sy < VIEW_H - 20) {
+          edgeMarker.classList.add("hidden"); return;
+        }
+        var mx = Math.max(44, Math.min(VIEW_W - 44, sx));
+        var my = Math.max(40, Math.min(VIEW_H - 46, sy));
+        var arrow = "●";
+        if (Math.abs(sx - mx) > Math.abs(sy - my)) arrow = sx < mx ? "◀" : "▶";
+        else if (sy !== my) arrow = sy < my ? "▲" : "▼";
+        edgeMarkerLabel.textContent = "攻略中 " + arrow;
+        edgeMarkerFill.style.width = Math.round(partyProgress() * 100) + "%";
+        edgeMarker.style.left = mx + "px";
+        edgeMarker.style.top = my + "px";
+        edgeMarker.classList.remove("hidden");
+      }
+      edgeMarker.addEventListener("click", function () {
+        if (!party) return;
+        camT.x = party.spot.cx - VIEW_W / 2;
+        camT.y = party.spot.cy - VIEW_H / 2;
+        clampCam();
       });
 
-      /* ================= 下部ボタンエリア ================= */
-      var menuSheet = document.getElementById("menuSheet");
-      var listSheet = document.getElementById("listSheet");
-      var howtoSheet = document.getElementById("howtoSheet");
-      var listTitle = document.getElementById("listTitle");
-      var listBody = document.getElementById("listBody");
-      function hideSheets() {
-        menuSheet.classList.add("hidden");
-        listSheet.classList.add("hidden");
-        howtoSheet.classList.add("hidden");
+      /* ================= ウィンドウ ================= */
+      var winEl = document.getElementById("win");
+      var winTitle = document.getElementById("winTitle");
+      var winContent = document.getElementById("winContent");
+      var pgPrev = document.getElementById("pgPrev");
+      var pgNext = document.getElementById("pgNext");
+      pgPrev.innerHTML = '<svg width="34" height="34" viewBox="0 0 34 34"><path d="M27 4 L9 17 L27 30 Z" fill="#57c84e" stroke="#2c7a24" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+      pgNext.innerHTML = '<svg width="34" height="34" viewBox="0 0 34 34"><path d="M7 4 L25 17 L7 30 Z" fill="#57c84e" stroke="#2c7a24" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+      var GLOVE = '<svg class="glove" width="27" height="27" viewBox="0 0 26 26"><g transform="rotate(90 13 13)"><path d="M4 11 h8.5 V4.5 a2.4 2.4 0 0 1 4.8 0 V11 h1.2 a3.2 3.2 0 0 1 3.2 3.2 v2.6 a6.8 6.8 0 0 1 -6.8 6.8 H11 A6.8 6.8 0 0 1 4 16.8 Z" fill="#ffffff" stroke="#3a3a3a" stroke-width="1.5"/></g></svg>';
+
+      var winMode = null;
+      var listPage = 0, sortMode = "lv", selectedChar = null;
+      var SORTS = ["lv", "name", "stamina"];
+      var SORT_LABEL = { lv: "Lv順", name: "名前順", stamina: "体力順" };
+
+      function refreshBottom() {
+        var L = document.getElementById("btnLeft");
+        var R = document.getElementById("btnRight");
+        if (winMode) {
+          R.textContent = "戻る";
+          if (winMode === "list") { L.textContent = "並び順"; L.classList.remove("dim"); }
+          else { L.textContent = "セーブ"; L.classList.remove("dim"); }
+        } else {
+          L.textContent = "セーブ";
+          R.textContent = "メニュー";
+        }
       }
-      document.getElementById("btnMenu").addEventListener("click", function () {
-        if (menuSheet.classList.contains("hidden")) { hideSheets(); menuSheet.classList.remove("hidden"); }
-        else hideSheets();
-      });
-      document.getElementById("btnSave").addEventListener("click", function () {
-        hideSheets();
-        toast("セーブしました！", 1600);
-      });
-      var speedSub = document.getElementById("speedSub");
-      document.getElementById("btnSpeed").addEventListener("click", function () {
-        state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
-        var s = state.speeds[state.speedIdx];
-        speedSub.textContent = s === 1 ? "▶ ×1" : s === 2 ? "▶▶ ×2" : "▶▶▶ ×4";
-        toast("進む速さ ×" + s, 1100);
-      });
-      document.querySelectorAll("[data-menu]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var act = btn.dataset.menu;
-          if (act === "close") { hideSheets(); return; }
-          if (act === "backlist" || act === "backhowto") {
-            hideSheets(); menuSheet.classList.remove("hidden"); return;
-          }
-          if (act === "howto") { hideSheets(); howtoSheet.classList.remove("hidden"); return; }
-          if (act === "chars") {
-            hideSheets();
-            listTitle.textContent = "冒険者一覧";
-            listBody.innerHTML = "";
-            chars.forEach(function (ch) {
-              var b = document.createElement("button");
-              b.className = "mbtn";
-              b.innerHTML = ch.def.name + "（" + ch.def.jobName + "）" +
-                '<span class="r">Lv ' + ch.def.lv + "</span>" +
-                "<small>" + ch.status + "／体力 " + Math.round(ch.stamina) + "</small>";
-              b.addEventListener("click", function () {
-                hideSheets(); openCharPopup(ch);
-                toast(ch.def.name + "（" + ch.def.jobName + "）", 1200);
-              });
-              listBody.appendChild(b);
-            });
-            listSheet.classList.remove("hidden");
-            return;
-          }
-          if (act === "facs") {
-            hideSheets();
-            listTitle.textContent = "施設一覧";
-            listBody.innerHTML = "";
-            Object.keys(FACILITIES).forEach(function (k) {
-              var f = FACILITIES[k];
-              var b = document.createElement("button");
-              b.className = "mbtn";
-              b.innerHTML = f.name + "<small>" + f.desc + "</small>";
-              b.addEventListener("click", function () { hideSheets(); openFacPopup(k); });
-              listBody.appendChild(b);
-            });
-            listSheet.classList.remove("hidden");
-            return;
-          }
+      function openWin(mode) {
+        winMode = mode;
+        winEl.classList.remove("hidden");
+        renderWin();
+        refreshBottom();
+      }
+      function closeWin() {
+        winMode = null;
+        winEl.classList.add("hidden");
+        refreshBottom();
+      }
+      function refreshWinIf(mode) { if (winMode === mode) renderWin(); }
+      function setArrows(show, page, pages) {
+        pgPrev.style.visibility = show ? "visible" : "hidden";
+        pgNext.style.visibility = show ? "visible" : "hidden";
+        pgPrev.classList.toggle("off", page <= 0);
+        pgNext.classList.toggle("off", page >= pages - 1);
+      }
+      function renderWin() {
+        if (winMode === "menu") renderMenu();
+        else if (winMode === "list") renderList();
+        else if (winMode === "dispatch") renderDispatch();
+        else if (winMode === "facs") renderFacs();
+        else if (winMode === "howto") renderHowto();
+      }
+      function mrow(title, small, right, onclick) {
+        var b = document.createElement("button");
+        b.className = "mrow";
+        b.innerHTML = '<span><span class="t">' + title + "</span>" + (small ? "<small>" + small + "</small>" : "") + "</span>" +
+          (right ? '<span class="r">' + right + "</span>" : "");
+        b.addEventListener("click", onclick);
+        return b;
+      }
+      function renderMenu() {
+        setArrows(false, 0, 1);
+        winTitle.textContent = "メニュー";
+        winContent.innerHTML = "";
+        winContent.appendChild(mrow("冒険者リスト", "所属する冒険者の状態を見る", chars.length + "名", function () { listPage = 0; openWin("list"); }));
+        winContent.appendChild(mrow("依頼・派遣", "狩り場スポットへパーティを派遣する", party ? "攻略中" : "受付中", function () { openWin("dispatch"); }));
+        winContent.appendChild(mrow("施設一覧", "敷地内の施設の説明を見る", "", function () { openWin("facs"); }));
+        winContent.appendChild(mrow("遊び方", "この見本の見方と操作", "", function () { openWin("howto"); }));
+        var foot = document.createElement("div");
+        foot.className = "win-foot";
+        foot.innerHTML = "速度とカメラは下のボタンエリアにあります";
+        winContent.appendChild(foot);
+      }
+      function sortedChars() {
+        var arr = chars.slice();
+        if (sortMode === "lv") arr.sort(function (a, b) { return b.def.lv - a.def.lv; });
+        else if (sortMode === "name") arr.sort(function (a, b) { return a.def.name < b.def.name ? -1 : 1; });
+        else arr.sort(function (a, b) { return b.stamina - a.stamina; });
+        return arr;
+      }
+      function renderList() {
+        var arr = sortedChars();
+        var pages = Math.max(1, Math.ceil(arr.length / 6));
+        if (listPage >= pages) listPage = pages - 1;
+        setArrows(true, listPage, pages);
+        winTitle.textContent = "冒険者リスト " + (listPage + 1) + "/" + pages;
+        winContent.innerHTML = "";
+        var head = document.createElement("div");
+        head.className = "list-head";
+        head.innerHTML = '<span class="h-lv">Lv.</span><span class="h-exp">EXP</span>';
+        winContent.appendChild(head);
+        var rowsBox = document.createElement("div");
+        rowsBox.style.position = "relative";
+        var pageChars = arr.slice(listPage * 6, listPage * 6 + 6);
+        pageChars.forEach(function (ch) {
+          var row = document.createElement("div");
+          row.className = "lrow" + (selectedChar === ch ? " sel" : "");
+          var face = faceCanvas(ch);
+          face.className = "face";
+          row.appendChild(face);
+          var nm = document.createElement("span");
+          nm.className = "nm"; nm.textContent = ch.def.name;
+          row.appendChild(nm);
+          var lv = document.createElement("span");
+          lv.className = "lv"; lv.textContent = ch.def.lv;
+          row.appendChild(lv);
+          var exp = document.createElement("span");
+          exp.className = "expbar";
+          exp.innerHTML = "<i style='width:" + Math.round(ch.def.exp * 100) + "%'></i>";
+          row.appendChild(exp);
+          var gl = document.createElement("span");
+          gl.innerHTML = GLOVE;
+          gl.firstChild.setAttribute("class", "glove");
+          row.appendChild(gl.firstChild);
+          row.addEventListener("click", function () {
+            if (selectedChar === ch) {
+              closeWin();
+              camT.x = ch.x - VIEW_W / 2; camT.y = ch.y - VIEW_H / 2; clampCam();
+              setTimeout(function () { openCharPopup(ch); }, 350);
+            } else {
+              selectedChar = ch;
+              renderList();
+            }
+          });
+          rowsBox.appendChild(row);
         });
+        /* 表示は6行にそろえる */
+        for (var i = pageChars.length; i < 6; i++) {
+          var empty = document.createElement("div");
+          empty.className = "lrow";
+          empty.style.cursor = "default";
+          rowsBox.appendChild(empty);
+        }
+        var sc = document.createElement("div");
+        sc.className = "list-scroll";
+        var thumb = document.createElement("i");
+        thumb.style.top = (listPage / pages) * 60 + "%";
+        sc.appendChild(thumb);
+        rowsBox.appendChild(sc);
+        winContent.appendChild(rowsBox);
+        var foot = document.createElement("div");
+        foot.className = "win-foot";
+        foot.innerHTML = "現在 <b>" + chars.length + "</b> 名の冒険者が所属しています（" + SORT_LABEL[sortMode] + "）";
+        winContent.appendChild(foot);
+      }
+      function renderDispatch() {
+        setArrows(false, 0, 1);
+        winTitle.textContent = "依頼・派遣";
+        winContent.innerHTML = "";
+        Object.keys(SPOTS_BATTLE).forEach(function (key) {
+          var sp = SPOTS_BATTLE[key];
+          var row = document.createElement("div");
+          row.className = "mrow";
+          var mons = sp.monsters.map(function (m) { return MON_DEFS[m[0]].name; }).join("・");
+          var active = party && party.spotKey === key;
+          row.innerHTML = '<span><span class="t">' + sp.name + '</span><small>出現：' + mons + "<br />報酬：" + sp.reward[0] + "〜" + sp.reward[1] + "G</small>" +
+            (active ? '<span class="prog"><i style="width:' + Math.round(partyProgress() * 100) + '%"></i></span>' : "") + "</span>";
+          var btn = document.createElement("button");
+          btn.className = "go";
+          btn.textContent = active ? "攻略中" : "派遣";
+          btn.disabled = !!party;
+          btn.addEventListener("click", function () {
+            var avail = chars.filter(function (ch) { return ch.mode === "life"; })
+                             .sort(function (a, b) { return b.stamina - a.stamina; }).slice(0, 3);
+            if (avail.length < 3) { notify("scroll", "派遣できる冒険者が足りません"); return; }
+            startExpedition(key, avail);
+            closeWin();
+            notify("sword", sp.name + " へ出発！");
+          });
+          row.appendChild(btn);
+          winContent.appendChild(row);
+        });
+        var foot = document.createElement("div");
+        foot.className = "win-foot";
+        foot.innerHTML = party ? "パーティが <b>" + party.spot.name + "</b> を攻略中です" : "派遣しない間も、冒険者は自動で狩りに出ます";
+        winContent.appendChild(foot);
+      }
+      function renderFacs() {
+        setArrows(false, 0, 1);
+        winTitle.textContent = "施設一覧";
+        winContent.innerHTML = "";
+        Object.keys(FACILITIES).forEach(function (key) {
+          var f = FACILITIES[key];
+          winContent.appendChild(mrow(f.name, f.desc, "", function () {
+            closeWin();
+            camT.x = f.rect[0] + f.rect[2] / 2 - VIEW_W / 2;
+            camT.y = f.rect[1] + f.rect[3] / 2 - VIEW_H / 2;
+            clampCam();
+            setTimeout(function () { openFacPopup(key); }, 350);
+          }));
+        });
+      }
+      function renderHowto() {
+        setArrows(false, 0, 1);
+        winTitle.textContent = "遊び方";
+        winContent.innerHTML =
+          '<p class="txt">冒険者たちは勝手に敷地を歩き回り、掲示板で依頼を探したり、訓練したり、休んだりしています。基本的には眺めているだけで時間が進みます。</p>' +
+          '<p class="txt">ときどきパーティが狩り場スポットへ出発し、モンスターと戦って戦利品を持って帰ってきます。戦闘はマップの上でそのまま見られます。</p>' +
+          '<p class="txt">マップはドラッグで動かせます。カメラは下の▲タブで開くボタンでも動かせます。冒険者や施設をタップすると情報が出ます（フィールドのタップは情報表示のみ）。</p>' +
+          '<p class="txt">時間の速さは下の「すすめる」ボタンで ×1／×2／×4 に切り替えます。コマンドは下のボタンエリアとこの窓に集約されています。</p>';
+      }
+      pgPrev.addEventListener("click", function () { if (listPage > 0) { listPage--; renderList(); } });
+      pgNext.addEventListener("click", function () {
+        var pages = Math.ceil(chars.length / 6);
+        if (listPage < pages - 1) { listPage++; renderList(); }
       });
+
+      /* 派遣ウィンドウを開いている間、進捗バーを追随させる */
+      setInterval(function () {
+        if (winMode === "dispatch" && party) {
+          var bar = winContent.querySelector(".prog i");
+          if (bar) bar.style.width = Math.round(partyProgress() * 100) + "%";
+        }
+        if (winMode === "list") {
+          /* EXPバーの追随 */
+          var rows = winContent.querySelectorAll(".lrow .expbar i");
+          var arr = sortedChars().slice(listPage * 6, listPage * 6 + 6);
+          rows.forEach(function (el, i) {
+            if (arr[i]) el.style.width = Math.round(arr[i].def.exp * 100) + "%";
+          });
+        }
+      }, 600);
+
+      /* ================= 下部ボタン ================= */
+      document.getElementById("btnLeft").addEventListener("click", function () {
+        if (winMode === "list") {
+          var idx = (SORTS.indexOf(sortMode) + 1) % SORTS.length;
+          sortMode = SORTS[idx];
+          listPage = 0;
+          renderList();
+        } else {
+          notify("scroll", "セーブしました！");
+        }
+      });
+      document.getElementById("btnRight").addEventListener("click", function () {
+        if (winMode) closeWin();
+        else openWin("menu");
+      });
+      /* 速度変更は下部バーの「すすめる」ボタンで ×1／×2／×4 を切り替える */
+      var btnSpeed = document.getElementById("btnSpeed");
+      function refreshSpeed() { btnSpeed.textContent = "すすめる ×" + state.speeds[state.speedIdx]; }
+      btnSpeed.addEventListener("click", function () {
+        state.speedIdx = (state.speedIdx + 1) % state.speeds.length;
+        refreshSpeed();
+      });
+      refreshSpeed();
 
       updateTop();
-      toast("冒険者や施設をタップすると情報が見られます", 3000);
+      refreshBottom();
+      notify("scroll", "冒険者や施設をタップすると情報が見られます");
       requestAnimationFrame(loop);
     </script>
   </body>
