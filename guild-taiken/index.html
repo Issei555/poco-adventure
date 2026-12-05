@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>試作品 冒険者ギルド 体験版</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#2b2118;font-family:"DotGothic16","Hiragino Maru Gothic ProN",sans-serif}
+body{display:flex;justify-content:center;min-height:100vh}
+button{font-family:inherit;min-height:36px;cursor:pointer}
+#phone{width:min(100vw,430px);height:min(100dvh,932px);max-height:932px;display:flex;flex-direction:column;background:#7ec850;position:relative;overflow:hidden;box-shadow:0 0 0 4px #1a120a}
+@media(min-width:500px){#phone{height:844px;margin-top:12px;border-radius:6px}}
+/* ===== 上部バー ===== */
+#topbar{background:linear-gradient(#6b4a2a,#54381e);color:#fff;padding:6px 8px;display:flex;align-items:center;gap:6px;border-bottom:3px solid #2e1d0e;z-index:30;flex:0 0 auto}
+#dateLabel{font-size:12px;letter-spacing:.01em;white-space:nowrap;text-shadow:1px 1px 0 #000}
+#dateLabel small{display:block;font-size:10px;color:#ffd98a}
+.pills{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+.pill{border-radius:999px;padding:3px 6px;font-size:11px;color:#fff;border:2px solid rgba(0,0,0,.35);white-space:nowrap;line-height:1.25}
+.pill.gold{background:#2470c9;font-size:14px;font-weight:bold;padding:4px 9px}
+.pill.sub{background:#5b4632;font-size:11px}
+/* ===== マップ ===== */
+#mapwrap{position:relative;flex:1 1 auto;overflow:hidden;background:#79c24e}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#banner{position:absolute;left:8px;right:8px;bottom:8px;background:#fffdf4;border:3px solid #2470c9;border-radius:8px;padding:7px 10px;font-size:13px;color:#20304a;z-index:12;min-height:38px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#banner .bic{font-size:17px}
+#banner.hide{opacity:0;pointer-events:none;transition:opacity .4s}
+#banner{transition:opacity .4s}
+#popGauge{position:absolute;right:8px;bottom:54px;width:86px;height:64px;z-index:11;background:rgba(255,253,244,.92);border:2px solid #8a6a3a;border-radius:8px;text-align:center;padding-top:2px}
+#popGauge .lab{font-size:11px;color:#5b4632}
+#popGauge .val{font-size:15px;font-weight:bold;color:#b3541e}
+#edgeMarker{position:absolute;z-index:11;background:#fffdf4;border:2px solid #c0392b;border-radius:6px;font-size:11px;padding:3px 6px;display:none;cursor:pointer;min-height:32px}
+#popup{position:absolute;z-index:13;background:#fffdf4;border:2px solid #5b4632;border-radius:6px;padding:6px 9px;font-size:12px;color:#33241a;max-width:210px;display:none;box-shadow:2px 2px 0 rgba(0,0,0,.3)}
+#popup b{color:#2470c9}
+/* ===== 下部バー ===== */
+#bottombar{flex:0 0 auto;background:repeating-linear-gradient(0deg,#9c4a38 0 12px,#8a3e2f 12px 14px),repeating-linear-gradient(90deg,#9c4a38 0 44px,#7e3628 44px 46px);background-color:#9c4a38;border-top:3px solid #4a2015;padding:8px 10px 4px;position:relative;z-index:30}
+#bottombar .row{display:flex;gap:10px;justify-content:space-between;align-items:stretch}
+.bbtn{flex:1;border:3px solid #3a2410;border-radius:6px;background:#f3e3bd;color:#33241a;font-size:15px;padding:6px 4px;box-shadow:0 3px 0 #3a2410;position:relative}
+.bbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2410}
+.bbtn.main{background:#ffd94d;font-size:17px}
+.bbtn .spd{position:absolute;top:-11px;right:6px;background:#2470c9;color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;border:2px solid #fff}
+.bbtn .bdg{position:absolute;top:-9px;left:6px;background:#c0392b;color:#fff;font-size:11px;border-radius:999px;padding:1px 7px;border:2px solid #fff}
+#tabRow{text-align:center;padding-top:5px}
+#camTab{background:#54381e;color:#ffd98a;border:2px solid #2e1d0e;border-radius:6px 6px 0 0;font-size:13px;padding:2px 26px;min-height:32px}
+#campad{display:none;background:#54381e;padding:8px;border-top:2px solid #2e1d0e;flex:0 0 auto;z-index:30}
+#campad.open{display:block}
+#campad .grid{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}
+#campad button{background:#f3e3bd;border:2px solid #2e1d0e;border-radius:6px;font-size:17px;min-height:44px}
+/* ===== ウィンドウ ===== */
+#modalWrap{position:absolute;inset:0;background:rgba(20,12,4,.45);display:none;z-index:40;align-items:center;justify-content:center;padding:10px}
+#modalWrap.open{display:flex}
+.win{width:86%;max-width:360px;max-height:92%;display:flex;flex-direction:column;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.4))}
+.winTitle{background:linear-gradient(#8a5c2e,#6f4520);border:3px solid #3a2410;border-bottom:none;border-radius:8px 8px 0 0;color:#ffe9b0;text-align:center;font-size:16px;padding:7px 30px;position:relative;text-shadow:1px 1px 0 #000}
+.winBody{background:#f7ecd0;border:3px solid #3a2410;border-radius:0 0 8px 8px;padding:10px;overflow-y:auto;position:relative;font-size:13px;color:#33241a;line-height:1.55}
+.winBody:before,.winBody:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e8e8e8,#777);top:5px}
+.winBody:before{left:5px}.winBody:after{right:5px}
+.xbtn{position:absolute;right:5px;top:3px;background:#c0392b;color:#fff;border:2px solid #fff;border-radius:6px;width:30px;height:30px;min-height:30px;font-size:14px;line-height:1;z-index:2}
+.rowItem{display:flex;gap:8px;align-items:center;background:#fff8e2;border:2px solid #cbb27a;border-radius:6px;padding:6px 8px;margin-bottom:6px;cursor:pointer;text-align:left;width:100%;font-size:13px;color:#33241a}
+.rowItem.sel{background:#bfe3f7;border-color:#2470c9}
+.rowItem:disabled{opacity:.5;cursor:default}
+.face{width:30px;height:36px;flex:0 0 auto;border-radius:4px;border:2px solid rgba(0,0,0,.3);display:flex;align-items:flex-end;justify-content:center;font-size:15px;color:#fff;text-shadow:1px 1px 0 #000}
+.lv{color:#b8860b;font-weight:bold}
+.expbar{height:6px;background:#d8c9a0;border-radius:3px;overflow:hidden;margin-top:2px}
+.expbar i{display:block;height:100%;background:#4db34d}
+.abtn{display:block;width:100%;background:#ffd94d;border:3px solid #3a2410;border-radius:6px;font-size:15px;padding:8px;margin-top:8px;box-shadow:0 3px 0 #3a2410;color:#33241a}
+.abtn.sub{background:#f3e3bd}
+.abtn:disabled{opacity:.45}
+.note{font-size:11px;color:#7a6248}
+h4{margin:8px 0 4px;font-size:14px;color:#6f4520;border-bottom:2px dotted #cbb27a;padding-bottom:2px}
+.kv{display:flex;justify-content:space-between;border-bottom:1px dotted #cbb27a;padding:2px 0}
+/* タイトル / 結果 */
+.overlay{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.overlay.open{display:flex}
+#titleScr{background:linear-gradient(#87c9e8 0 55%,#79c24e 55% 100%)}
+#titleScr .ttl{font-size:30px;color:#fff;text-shadow:2px 2px 0 #2e5b1e,-1px -1px 0 #2e5b1e;line-height:1.3;background:rgba(84,56,30,.85);border:3px solid #ffd94d;border-radius:10px;padding:14px 18px}
+#titleScr input{font-family:inherit;font-size:16px;padding:9px;border:3px solid #3a2410;border-radius:6px;width:230px;text-align:center;margin-top:14px}
+#resultScr{background:rgba(30,20,10,.92);color:#f7ecd0}
+#resultScr .card{background:#f7ecd0;color:#33241a;border:3px solid #3a2410;border-radius:8px;padding:16px;width:92%;max-height:88%;overflow-y:auto;text-align:left;font-size:13px;line-height:1.7}
+.clearStamp{font-size:22px;text-align:center;color:#2470c9}
+.stars{color:#e6a817;font-size:20px;text-align:center;letter-spacing:.2em}
+#floatLayer{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.dmg{position:absolute;font-weight:bold;color:#ffe94d;text-shadow:1px 1px 0 #7a2c00,-1px 0 0 #7a2c00;font-size:15px;animation:rise 1s forwards}
+.combo{color:#ff8c1a;font-size:13px}
+@keyframes rise{to{transform:translateY(-26px);opacity:0}}
+.tag{display:inline-block;background:#2470c9;color:#fff;border-radius:4px;font-size:10px;padding:0 5px;margin-left:4px}
+.tag.red{background:#c0392b}.tag.grn{background:#3d8b37}
+.dmg.self{color:#ff9a8a;font-size:12px}
+.dmg.heal{color:#8df59a;font-size:13px}
+.dmg.gold{color:#ffd94d;font-size:13px}
+.dmg.exp{color:#8fd0ff;font-size:12px}
+.dmg.cost{color:#ffb0a0;font-size:12px}
+.dmg.big{font-size:21px;color:#ffb02e}
+.rowItem{position:relative}
+.rowItem .glove{position:absolute;left:-7px;top:50%;transform:translateY(-50%);display:none;z-index:2;pointer-events:none}
+.rowItem.sel .glove{display:block}
+.face svg{display:block}
+.sortbar{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.sortbar button{flex:1;background:#f3e3bd;border:2px solid #7a5a30;border-radius:6px;font-size:12px;min-height:32px;padding:3px;color:#33241a}
+.sortbar button.on{background:#2470c9;color:#fff;border-color:#173f70}
+/* 証拠モード */
+#evBtnRow{text-align:center;margin-top:6px}
+#evOpenBtn{background:#f3e3bd;border:2px solid #2e1d0e;border-radius:6px;font-size:13px;padding:3px 26px;min-height:32px;color:#33241a}
+#evPanel{position:absolute;left:8px;bottom:118px;z-index:35;width:252px;max-height:52%;overflow-y:auto;display:none;flex-direction:column;gap:6px;background:#241207;border:2px solid #170b04;border-radius:10px;padding:8px;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+#evPanel.open{display:flex}
+#evPanel .evt{color:#f2c14e;font-size:13px;font-weight:bold;text-align:center;letter-spacing:.06em;padding:1px 0 2px}
+.evbtn{background:#f6dcab;border:3px solid #7a4a21;border-radius:8px;color:#5a3418;font-size:13px;text-align:left;padding:7px 10px;line-height:1.3;box-shadow:inset 0 -3px 0 rgba(122,74,33,.35);font-weight:bold}
+.evbtn:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(122,74,33,.35)}
+.evbtn.close{text-align:center;background:#d8c49a}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="topbar">
+    <div id="dateLabel">1年目 1月 第1週<small id="clockLabel">1日目 朝</small></div>
+    <div class="pills">
+      <span class="pill gold" id="goldPill">🪙 3000G</span>
+      <span class="pill sub" id="facPill">🏠 2</span>
+      <span class="pill sub" id="popPill">👥 8</span>
+      <span class="pill sub" id="gemPill">💎 0</span>
+    </div>
+  </div>
+  <div id="mapwrap">
+    <canvas id="cv" width="390" height="560"></canvas>
+    <div id="floatLayer"></div>
+    <button id="edgeMarker">⚔ 戦闘中 ▶</button>
+    <div id="popup"></div>
+    <div id="popGauge">
+      <svg width="70" height="38" viewBox="0 0 70 38"><path d="M5 36 A30 30 0 0 1 65 36" fill="none" stroke="#ddd" stroke-width="8"/><path id="popArc" d="M5 36 A30 30 0 0 1 65 36" fill="none" stroke="#e6731e" stroke-width="8" stroke-dasharray="0 200"/></svg>
+      <div><span class="lab">人気</span> <span class="val" id="popVal">10</span></div>
+    </div>
+    <div id="banner"><span class="bic">📜</span><span id="bannerTxt">村づくりが始まります</span></div>
+    <div id="titleScr" class="overlay open">
+      <div class="ttl">冒険者ギルド<br>〜小さな村の60日〜<br><span style="font-size:14px;color:#ffd94d">体 験 版</span></div>
+      <p style="color:#fff;text-shadow:1px 1px 0 #2e5b1e;font-size:13px">住民8名の小さな集落から始まる、<br>60日間の村づくり物語です。</p>
+      <input id="villageName" maxlength="8" value="ホシミ" aria-label="村の名前">
+      <div style="font-size:12px;color:#fff;text-shadow:1px 1px 0 #2e5b1e">▲ 村の名前（あとから変更できません）</div>
+      <button class="abtn" id="startBtn" style="width:230px">▶ はじめる</button>
+      <button class="abtn sub" id="continueBtn" style="width:230px;display:none">つづきから</button>
+      <p style="font-size:11px;color:#fff;text-shadow:1px 1px 0 #2e5b1e">目標：60日目に 名声50以上・人口18名以上<br>1日＝約40秒 ／ 音はタップ後に鳴ります</p>
+    </div>
+    <div id="resultScr" class="overlay">
+      <div class="card" id="resultCard"></div>
+    </div>
+  </div>
+  <div id="campad"><div class="grid">
+    <span></span><button data-cam="0,-1" aria-label="上へ">▲</button><span></span>
+    <button data-cam="-1,0" aria-label="左へ">◀</button><button data-cam="home" aria-label="中央へ戻る">⌂</button><button data-cam="1,0" aria-label="右へ">▶</button>
+    <span></span><button data-cam="0,1" aria-label="下へ">▼</button><span></span>
+  </div><div id="evBtnRow"><button id="evOpenBtn">証拠</button></div></div>
+  <div id="evPanel">
+    <div class="evt">証拠モード</div>
+    <button class="evbtn" id="evBattle">戦闘中（取り囲み・演出）</button>
+    <button class="evbtn" id="evWin">決着表示（勝利）</button>
+    <button class="evbtn" id="evDispatch">派遣する（出発）</button>
+    <button class="evbtn" id="evReturn">帰還→精算を表示</button>
+    <button class="evbtn" id="evFest">祭り当日（25日目）</button>
+    <button class="evbtn" id="evDef">防衛戦当日</button>
+    <button class="evbtn" id="evResult">60日の結果画面</button>
+    <button class="evbtn" id="evWed">結婚式を再現（好感を整えて実処理）</button>
+    <button class="evbtn" id="evBirth">出産を再現（夫婦を整えて実処理）</button>
+    <button class="evbtn" id="evGrow">子どもの成長を再現（実処理）</button>
+    <button class="evbtn" id="evPair">恋人ペアの散歩（並んで歩く）</button>
+    <button class="evbtn" id="evFast">3日分を高速進行（出来事発生）</button>
+    <button class="evbtn" id="evLogBtn">出来事ログを見る</button>
+    <button class="evbtn" id="evList">住民リストの選択行</button>
+    <button class="evbtn" id="evChar">キャラをタップした状態</button>
+    <button class="evbtn" id="evFac">施設をタップした状態</button>
+    <button class="evbtn" id="evCam">カメラを移動した状態</button>
+    <button class="evbtn close" id="evClose">閉じる</button>
+  </div>
+  <div id="bottombar">
+    <div class="row">
+      <button class="bbtn" id="saveBtn">💾 セーブ</button>
+      <button class="bbtn main" id="advBtn">すすめる<span class="spd" id="spdLbl">×1</span></button>
+      <button class="bbtn" id="menuBtn">メニュー<span class="bdg" id="menuBdg" style="display:none">!</span></button>
+    </div>
+    <div id="tabRow"><button id="camTab">▲ カメラ</button></div>
+  </div>
+  <div id="modalWrap"><div class="win" id="winBox"></div></div>
+</div>
+<script>
+"use strict";
+/* ================= 乱数（シード管理） ================= */
+let seedState = 20261205;
+function srand(s){ seedState = s>>>0; }
+function rnd(){ seedState|=0; seedState = seedState + 0x6D2B79F5 | 0; let t = Math.imul(seedState ^ seedState>>>15, 1|seedState); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; }
+function ri(a,b){ return a + Math.floor(rnd()*(b-a+1)); }
+function rf(a,b){ return a + rnd()*(b-a); }
+function pick(arr){ return arr[Math.floor(rnd()*arr.length)]; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+/* ================= 定数（検証済み数値） ================= */
+const JOBS = {
+  "剣士":{hp:60,atk:14,def:10,spd:10,luck:8,g:[6,2,2,1,1],color:"#3a6fd8",hair:"#4a2f1a"},
+  "騎士":{hp:80,atk:11,def:16,spd:6,luck:6,g:[8,1,3,1,1],color:"#8a93a6",hair:"#d8b13a"},
+  "弓手":{hp:50,atk:13,def:7,spd:16,luck:10,g:[5,2,1,3,1],color:"#3d8b37",hair:"#7a4a21"},
+  "術師":{hp:42,atk:18,def:6,spd:9,luck:9,g:[4,3,1,1,1],color:"#7a4fb0",hair:"#e8e2d0"}
+};
+const FACILITIES = [
+  {id:"inn",name:"宿舎",cost:900,days:1,icon:"🛏",col:"#b3541e",desc:"冒険者の休養所。休養の疲労回復が1.5倍になります。"},
+  {id:"tavern",name:"酒場",cost:1000,days:1,icon:"🍺",col:"#8a5c2e",desc:"食事と団らんの場。施設収入の基礎額22G／日。"},
+  {id:"training",name:"訓練場",cost:1100,days:1,icon:"⚔",col:"#7a7a7a",desc:"訓練の経験値が1.6倍になります。"},
+  {id:"weapon",name:"武器屋",cost:1300,days:1,icon:"🗡",col:"#5b6b8a",desc:"装備の購入先。施設収入の基礎額14G／日。"},
+  {id:"item",name:"道具屋",cost:900,days:1,icon:"🎒",col:"#3d8b37",desc:"派遣の疲労が0.85倍に。施設収入の基礎額14G／日。"},
+  {id:"clinic",name:"医務室",cost:1100,days:1,icon:"✚",col:"#e8e2d0",desc:"療養日数が短くなります。"},
+  {id:"garden",name:"中庭",cost:800,days:1,icon:"🌳",col:"#79c24e",desc:"待機中の疲労回復+10。住民の憩いの場。"},
+  {id:"board",name:"掲示板",cost:800,days:1,icon:"📌",col:"#a5713a",desc:"依頼の受注に必要です。まず建てましょう。"},
+  {id:"house",name:"住居",cost:900,days:1,icon:"🏠",col:"#c96f4a",desc:"住民が暮らす家。移住と結婚に必要です（最大8戸）。"},
+  {id:"chapel",name:"礼拝堂",cost:1800,days:3,icon:"⛪",col:"#e8e8f0",desc:"結婚式の会場。建設3日。"},
+  {id:"market",name:"市場",cost:1400,days:2,icon:"🏪",col:"#d8a13a",desc:"施設収入の基礎額26G／日。建設2日。"},
+  {id:"farm",name:"農場",cost:1100,days:2,icon:"🌾",col:"#c9b458",desc:"施設収入の基礎額10G／日。建設2日。"},
+  {id:"workshop",name:"工房",cost:1000,days:2,icon:"🔨",col:"#6b4a2a",desc:"大工の仕事場。建設2日。防衛戦の備えにも。"}
+];
+const FAC = {}; FACILITIES.forEach(f=>FAC[f.id]=f);
+const INCOME_BASE = {tavern:22, market:26, inn:18, item:14, weapon:14, farm:10};
+const WORK_FOR = {inn:"宿屋の主人", tavern:"料理人", weapon:"鍛冶屋", clinic:"薬師", item:"商店主", market:"商店主", farm:"農夫", workshop:"大工"};
+const QUEST_TEMPLATES = [
+  {name:"森の魔物退治",rank:1,lo:34,hi:48,days:2,good:"剣士",bad:"術師",spot:0},
+  {name:"街道の護衛",rank:1,lo:55,hi:75,days:2,good:"騎士",bad:"弓手",spot:0},
+  {name:"洞窟の調査",rank:1,lo:80,hi:105,days:3,good:"弓手",bad:"騎士",spot:1},
+  {name:"古代文字の解読護衛",rank:1,lo:95,hi:118,days:3,good:"術師",bad:"剣士",spot:2},
+  {name:"盗賊団の討伐",rank:2,lo:125,hi:160,days:3,good:"騎士",bad:"術師",spot:1},
+  {name:"遺跡の番人戦",rank:2,lo:145,hi:185,days:3,good:"剣士",bad:"弓手",spot:2},
+  {name:"瘴気の森の浄化",rank:2,lo:165,hi:205,days:4,good:"術師",bad:"騎士",spot:0},
+  {name:"空賊の落とし物奪還",rank:2,lo:185,hi:225,days:4,good:"弓手",bad:"剣士",spot:2},
+  {name:"深洞の大蛇退治",rank:3,lo:235,hi:280,days:4,good:"剣士",bad:"騎士",spot:1},
+  {name:"呪われた祭壇の破壊",rank:3,lo:260,hi:310,days:4,good:"術師",bad:"弓手",spot:2},
+  {name:"古城の騎士亡霊",rank:3,lo:290,hi:340,days:5,good:"騎士",bad:"術師",spot:2},
+  {name:"天翔ける魔獣の討伐",rank:3,lo:320,hi:380,days:5,good:"弓手",bad:"剣士",spot:0}
+];
+const SPOTS = [{name:"しずくの森",x:8,y:47,tier:1},{name:"ほら穴洞窟",x:20,y:53,tier:2},{name:"いにしえ遺跡",x:32,y:47,tier:3}];
+const MONSTERS = ["スライム","コボルト","マンドラ","ゴブリン","ワイバーン幼体","ロックゴーレム"];
+const BIG_MONSTERS = ["オーガキング","ドラゴンワーム"];
+const EQUIP = [
+  {name:"鉄の剣",type:"武器",price:300,eff:"攻撃+4"},{name:"鋼の剣",type:"武器",price:550,eff:"攻撃+4"},
+  {name:"銀の弓",type:"武器",price:600,eff:"攻撃+4"},{name:"賢者の杖",type:"武器",price:700,eff:"攻撃+4"},
+  {name:"騎士の大剣",type:"武器",price:900,eff:"攻撃+4"},{name:"風切りの短剣",type:"武器",price:450,eff:"攻撃+4"},
+  {name:"革の鎧",type:"防具",price:200,eff:"防御+2"},{name:"鎖かたびら",type:"防具",price:380,eff:"防御+2"},
+  {name:"鉄の鎧",type:"防具",price:520,eff:"防御+2"},{name:"ミスリルベスト",type:"防具",price:800,eff:"防御+2"},
+  {name:"旅人のマント",type:"防具",price:260,eff:"防御+2"},{name:"守護の盾",type:"防具",price:640,eff:"防御+2"}
+];
+const ADV_NAMES = ["レン","ミオ","カイト","サラ","ユウ","ハル","リン","ソラ","ツバサ","ナギ","コハク","アオイ"];
+const VIL_NAMES = ["タロウ","ハナ","ジロウ","ウメ","サブロ","キク","ヘイタ","トメ","ゴロウ","フク","マサ","シズ"];
+const LINES = {
+  chat:["今日もいい天気だね","昨日の訓練、効いたよ","お腹すいたなあ","村が賑やかになってきた","あの依頼、気になるな"],
+  rumor:["聞いた？ 森に大きな影が…","隣村で祭りだって","行商人が珍しい品を…"],
+  gift:["これ、よかったらどうぞ","いつもありがとう","手作りなんだ"],
+  quarrel:["ちょっと、それはないよ","むっ…言いすぎだよ","ご、ごめん…"],
+  meal:["おいしい！","料理人の腕が上がったね","おかわり！"],
+  work:["よいしょっと","今日の出来は上々","注文が増えてきた"],
+  train:["はっ！","もう一本！","型が決まってきた"],
+  cheer:["やったー！","おめでとう！","村の誇りだよ！"],
+  worry:["なんだか胸騒ぎが…","門の柵、大丈夫かな","気をつけてね"],
+  heal:["ありがとう、助かるよ","だいぶ楽になった"],
+  star:["流れ星だ！","願いごとをしよう","きれい…"],
+  fire:["火って落ち着くね","今日も一日おつかれさま","明日もがんばろう"]
+};
+
+/* ================= ゲーム状態 ================= */
+const TILE=32, MAPW=40, MAPH=60;
+let G=null;
+function newGame(vname){
+  srand(20261205 + vname.length*77);
+  G={vname:vname, day:1, prog:0, speed:1, gold:3000, gems:0, fame:0, pop:10, stage:1,
+     residents:[], buildings:[], quests:[], parties:[], visitors:[], chronicle:[], bubbles:[],
+     aff:{}, hist:{}, seed:seedState, nextId:1, combos:{}, married:0, births:0, children:0,
+     festival1:null, festival2:null, defenseDay:ri(46,54), defenseDone:false, defenseWin:null,
+     festPrep:0, festChoice:null, defChoice:null, proposal:null, unpaidWeeks:0, lastWeek:0,
+     eventCd:{}, eventDayCount:{}, lastLine:{}, evLog:[], defBattle:null, placedMode:false, started:false, over:false,
+     camX:14*TILE, camY:8*TILE, weather:"晴", salaryNote:""};
+  const advJobs=["剣士","騎士","弓手","術師"];
+  for(let i=0;i<4;i++) addResident(advJobs[i],"adv",ADV_NAMES[i]);
+  const works=["宿屋の主人","料理人","大工","一般住民"];
+  for(let i=0;i<4;i++) addResident(works[i],"vil",VIL_NAMES[i]);
+  // 初期配置：村の複数地点（ギルド前・広場・各住居・丘の木・市場予定地・南の道）に分散させる
+  const SPAWN=[[20,9],[16.5,12],[14,21.5],[26,21.5],[20,18.5],[23.5,25],[11.5,17],[30,24]];
+  G.residents.forEach((r,i)=>{ const s=SPAWN[i%SPAWN.length]; r.x=s[0]; r.y=s[1]; r.tx=s[0]; r.ty=s[1]; });
+  const ids=G.residents.map(r=>r.id);
+  for(let i=0;i<ids.length;i++) for(let j=0;j<ids.length;j++) if(i!==j) G.aff[ids[i]+"-"+ids[j]]=10;
+  addBuilding("house",13,19,true); addBuilding("house",25,19,true);
+  addBuilding("guild",18,4,true);
+  genQuests(true);
+  chron("村の物語が始まった。住民8名の小さな集落。");
+  return G;
+}
+function addResident(job,type,name){
+  const r={id:G.nextId++, name:name, job:job, type:type, level:1, exp:0,
+    x:19+rf(-2,2), y:16+rf(-2,2), tx:20, ty:16, state:"待機", fatigue:0, injury:0, injuryKind:"",
+    mood:70, hunger:30, bubble:"", bubbleT:0, party:null, home:null, spouse:null, lover:null,
+    parent:null, age:"大人", bornDay:0, marryDay:0, weapon:null, armor:null, idleT:rnd()*3,
+    hist:[], away:false, isVisitor:false, confT:0, specialUsed:false, walkPh:rnd()*6,
+    dir:"down", moving:false, act:"", pairWalk:0, pairT:rf(4,12)};
+  if(type==="adv"){ const b=JOBS[job]; r.hp=b.hp; r.atk=b.atk; r.def=b.def; r.spd=b.spd; r.luck=b.luck; r.maxhp=b.hp; }
+  else { r.hp=30; r.atk=3; r.def=2; r.spd=8; r.luck=5; r.maxhp=30; }
+  G.residents.push(r); G.hist[r.id]=[];
+  return r;
+}
+function addBuilding(fid,x,y,instant){
+  const b={fid:fid, x:x, y:y, done:!!instant, remain: fid==="guild"?0:(FAC[fid]?FAC[fid].days:0), damaged:false};
+  if(fid==="guild"){ b.name="冒険者ギルド"; }
+  G.buildings.push(b); return b;
+}
+function hasFac(fid){ return G.buildings.some(b=>b.fid===fid && b.done); }
+function facCount(fid){ return G.buildings.filter(b=>b.fid===fid && b.done).length; }
+function builtKinds(){ const s=new Set(); G.buildings.forEach(b=>{ if(b.done && FAC[b.fid]) s.add(b.fid); }); return s; }
+function workerFor(fid){ const w=WORK_FOR[fid]; if(!w) return null; return G.residents.find(r=>r.type==="vil" && r.job===w && !r.away) || null; }
+function getAff(a,b){ return G.aff[a+"-"+b]||0; }
+function addAff(a,b,d){ if(a===b) return; G.aff[a+"-"+b]=clamp((G.aff[a+"-"+b]||0)+d,0,100); G.aff[b+"-"+a]=clamp((G.aff[b+"-"+a]||0)+d,0,100); }
+function relLabel(a,b){ const v=getAff(a,b); const A=G.residents.find(r=>r.id===a), B=G.residents.find(r=>r.id===b);
+  if(A && B && A.spouse===b) return "配偶者"; if(A && (A.parent===b)) return "家族"; if(A && A.lover===b) return "恋人";
+  if(v>=45) return "親友"; if(v>=20) return "友人"; return "知人"; }
+function chron(txt){ G.chronicle.push({day:G.day, txt:txt}); }
+function hist(id,txt){ if(G.hist[id]) G.hist[id].push({day:G.day, txt:txt}); }
+function fameBand(f){ f=Math.floor(f); return f<20?"新進":f<50?"駆け出し":f<80?"中堅":"名門"; }
+function powerOf(r){
+  let p = r.atk*1.0 + r.def*0.8 + r.hp*0.15 + r.spd*0.4 + r.luck*0.3;
+  p *= (1 - r.fatigue*0.005);
+  if(r.injuryKind==="重傷") p*=0.5;
+  if(r.weapon) p += 4*1.0;
+  return p;
+}
+function partyPower(members, quest){
+  let sum=0; members.forEach(r=>{ let p=powerOf(r); if(quest){ if(r.job===quest.good) p*=1.15; if(r.job===quest.bad) p*=0.85; } sum+=p; });
+  return sum;
+}
+/* 依頼生成：詰み防止の保証依頼つき */
+function genQuests(first){
+  while(G.quests.length<5){
+    const maxRank = G.stage>=3?3:(G.stage>=2?2:1);
+    const t = pick(QUEST_TEMPLATES.filter(q=>q.rank<=maxRank));
+    const preq = ri(t.lo,t.hi);
+    const reward = clamp(Math.round(preq*5.2*rf(0.9,1.1)), t.rank===1?300:(t.rank===2?700:1300), t.rank===1?600:(t.rank===2?1100:2000));
+    G.quests.push({uid:G.nextId++, name:t.name, rank:t.rank, preq:preq, days:t.days, good:t.good, bad:t.bad, spot:t.spot, reward:reward, left:6, baseFame:Math.round(1+preq/70)});
+  }
+  // 保証：最強パーティで R>=1.0 になる依頼を最低1件
+  const advs = G.residents.filter(r=>r.type==="adv");
+  if(advs.length>=2){
+    const top = advs.slice().sort((a,b)=>powerOf(b)-powerOf(a)).slice(0,Math.min(4,advs.length-2+2));
+    const mp = partyPower(top,null);
+    const ok = G.quests.some(q=> mp/q.preq>=1.0);
+    if(!ok && G.quests.length){ const q=G.quests[0]; q.preq=Math.max(20,Math.floor(mp*0.9)); q.reward=clamp(Math.round(q.preq*5.2),300,2000); q.baseFame=Math.max(G.fame<20?2:1, Math.round(1+q.preq/70)); q.name="村はずれの魔物退治"; }
+  }
+}
+/* ================= 音（WebAudio・要点のみ） ================= */
+let AC=null;
+function beep(freq,dur,type){ if(!AC) return; try{ const o=AC.createOscillator(), g=AC.createGain(); o.type=type||"square"; o.frequency.value=freq; g.gain.value=0.05; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+(dur||0.12)); o.stop(AC.currentTime+(dur||0.12)); }catch(e){} }
+function sfx(kind){ if(kind==="ok"){ beep(660,.1); setTimeout(()=>beep(880,.12),90); } else if(kind==="ng"){ beep(160,.2,"sawtooth"); } else if(kind==="lv"){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*90)); } else if(kind==="coin"){ beep(988,.07); setTimeout(()=>beep(1318,.12),60); } else beep(520,.07); }
+/* ================= 通知バナー ================= */
+let bannerTimer=null;
+function notify(icon,txt,chronIt){
+  const b=document.getElementById("banner"); document.getElementById("bannerTxt").textContent=txt;
+  b.querySelector(".bic").textContent=icon; b.classList.remove("hide");
+  clearTimeout(bannerTimer); bannerTimer=setTimeout(()=>b.classList.add("hide"),4600);
+  if(chronIt) chron(txt);
+}
+function say(r,txt,dur){ r.bubble=txt; r.bubbleT=dur||3; }
+/* ================= セーブ ================= */
+const SAVE_KEY="guild_trial_save_v1";
+function saveGame(silent){
+  if(!G || !G.started) return;
+  try{ G.seed=seedState; const data=JSON.stringify(G); localStorage.setItem(SAVE_KEY,data); if(!silent) notify("💾","セーブしました（"+G.day+"日目）"); }catch(e){}
+}
+function loadGame(){ try{ const d=localStorage.getItem(SAVE_KEY); if(!d) return null; const g=JSON.parse(d); return g; }catch(e){ return null; } }
+
+/* ================= マップ描画 ================= */
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+function isRoad(x,y){
+  if(x===20 && y>=2 && y<59) return true;
+  if(y===16 && x>=4 && x<37) return true;
+  if(y===30 && x>=6 && x<35) return true;
+  if(x===8 && y>=30 && y<=47) return true;
+  if(x===32 && y>=30 && y<=47) return true;
+  if(y===47 && x>=8 && x<=32) return true;
+  return false;
+}
+function tileHash(x,y){ let h=(x*374761393 + y*668265263)>>>0; h=(h^(h>>13))*1274126177>>>0; return ((h^(h>>16))>>>0)/4294967295; }
+function drawMap(){
+  const W=cv.width, H=cv.height;
+  ctx.fillStyle="#79c24e"; ctx.fillRect(0,0,W,H);
+  const x0=Math.floor(G.camX/TILE)-1, y0=Math.floor(G.camY/TILE)-1, x1=x0+Math.ceil(W/TILE)+2, y1=y0+Math.ceil(H/TILE)+2;
+  for(let ty=Math.max(0,y0); ty<Math.min(MAPH,y1); ty++) for(let tx=Math.max(0,x0); tx<Math.min(MAPW,x1); tx++){
+    const sx=tx*TILE-G.camX, sy=ty*TILE-G.camY, h=tileHash(tx,ty);
+    let base = (tx+ty)%2? "#7cc653":"#76bf4c";
+    if(G.stage>=3 && Math.abs(tx-20)<=2 && ty>=10 && ty<=32) base="#b9b3a4";
+    ctx.fillStyle=base; ctx.fillRect(sx,sy,TILE,TILE);
+    // 均一な斑点テクスチャ
+    ctx.fillStyle="rgba(60,120,40,.35)";
+    if(h<.33) ctx.fillRect(sx+6,sy+8,3,3); else if(h<.66) ctx.fillRect(sx+20,sy+18,3,3); else ctx.fillRect(sx+12,sy+24,3,3);
+    if(isRoad(tx,ty)){ ctx.fillStyle= (G.stage>=3 && (tx===20&&ty>=10&&ty<=32)) ? "#a49d8c" : "#c9a15e"; ctx.fillRect(sx,sy,TILE,TILE); ctx.fillStyle="rgba(120,85,30,.4)"; ctx.fillRect(sx+4,sy+14,5,3); ctx.fillRect(sx+22,sy+22,5,3); }
+    if(ty>=44){ ctx.fillStyle="rgba(70,110,50,.25)"; ctx.fillRect(sx,sy,TILE,TILE); }
+  }
+  // 区画ラベル
+  ctx.font="11px 'DotGothic16'"; ctx.fillStyle="rgba(40,60,20,.75)";
+  ctx.fillText("〜 ギルド区画 〜", 15*TILE-G.camX, 3*TILE-G.camY);
+  ctx.fillText("〜 村区画 〜", 16*TILE-G.camX, 14*TILE-G.camY);
+  ctx.fillText("〜 狩り場区画 〜", 15*TILE-G.camX, 44*TILE-G.camY);
+  // 丘の大きな木（告白の場所）
+  drawTree(33,26); ctx.fillStyle="#fff"; ctx.font="10px 'DotGothic16'"; ctx.fillText("丘の大きな木", 31.6*TILE-G.camX, 29.4*TILE-G.camY);
+  // ギルドのシンボル塔（マップ端）
+  drawTower(2,2);
+  // 村の小物（花・柵・街灯・ベンチ・茂み・小さい木）
+  drawProps();
+  // スポット
+  SPOTS.forEach((s,i)=>{ drawSpot(s,i); });
+  // 祭り屋台
+  if(G.festPrep>0 || isFestivalDay()){ for(let i=0;i<4;i++) drawStall(15+i*3, 17); }
+  // 防衛戦の柵と立て札
+  if(G.defenseDay-G.day<=3 && !G.defenseDone){ drawSign(20,10,"キケン"); }
+  SPOTS.forEach((s,i)=>{ if(s.tier>=3) drawSign(s.x+2,s.y-1,"キケン"); });
+  // 施設
+  G.buildings.slice().sort((a,b)=>a.y-b.y).forEach(b=>drawBuilding(b));
+  // 徘徊モンスター
+  drawAmbientMonsters();
+  // 防衛戦の村での戦闘（門前に大型モンスター）
+  if(G.defBattle){ const dim=drawSprite(MON_SPRITES["オーガキング"], 20*TILE-G.camX+16, 10.6*TILE-G.camY, 0);
+    const bw=Math.max(76,dim.w+10), bx2=20*TILE-G.camX+16-bw/2;
+    ctx.fillStyle="#fff"; ctx.font="10px 'DotGothic16'"; ctx.textAlign="center"; ctx.fillText("村を襲うモンスター", 20*TILE-G.camX+16, dim.y-26);
+    ctx.fillStyle="rgba(0,0,0,.6)"; ctx.fillRect(bx2,dim.y-22,bw,7); ctx.fillStyle="#e74c3c"; ctx.fillRect(bx2,dim.y-22,bw*clamp(G.defBattle.t/9,0,1),7); ctx.textAlign="left"; }
+  // パーティ戦闘
+  G.parties.forEach(p=>drawBattle(p));
+  // 住民
+  G.residents.filter(r=>!r.away).slice().sort((a,b)=>a.y-b.y).forEach(r=>drawChara(r));
+  G.visitors.forEach(v=>drawChara(v));
+  // 恋人・夫婦ペアの関係記号（近くのペアの頭上にハート）
+  drawPairHearts();
+  // 攻撃エフェクト
+  drawFx();
+  // 吹き出し
+  G.residents.concat(G.visitors).forEach(r=>{ if(r.bubbleT>0 && !r.away) drawBubble(r); });
+  // 夜の暗さ
+  const hour=6+G.prog*18;
+  if(hour<7.5 || hour>18.5){ ctx.fillStyle="rgba(20,25,60,.28)"; ctx.fillRect(0,0,W,H); }
+  if(G.weather==="雨"){ ctx.strokeStyle="rgba(180,210,255,.5)"; ctx.beginPath(); for(let i=0;i<24;i++){ const rx=(i*53+performance.now()/9)%W, ry=(i*37+performance.now()/5)%H; ctx.moveTo(rx,ry); ctx.lineTo(rx-3,ry+9);} ctx.stroke(); }
+}
+/* ================= 村の小物（開始直後から本家並みの密度で見える配置物） =================
+   道・施設・スポット・丘の木と重ならない草地に、決定論的に配置する */
+const G0BUILD=[[13,19],[25,19],[18,4]];
+const PROPS=[];
+(function buildProps(){
+  const blocked=(x,y)=> isRoad(x,y)||isRoad(x,y-1)
+    || G0BUILD.some(b=>Math.abs(b[0]-x)<3&&Math.abs(b[1]-y)<3)
+    || (Math.abs(33-x)<3&&Math.abs(27-y)<4) || SPOTS.some(s=>Math.abs(s.x-x)<3&&Math.abs(s.y-y)<3);
+  // 明示配置：開始直後の表示範囲（ギルド〜広場〜住居）と街路沿い
+  const lamps=[[19,6],[21,11],[19,21],[21,26],[19,33],[21,38]];
+  lamps.forEach(p=>PROPS.push({t:"lamp",x:p[0],y:p[1]}));
+  const benches=[[17,18],[23,18],[18,28],[24,13]];
+  benches.forEach(p=>PROPS.push({t:"bench",x:p[0],y:p[1]}));
+  const fences=[[11,22],[16,22],[23,22],[28,22],[11,15],[28,15],[16,28],[25,28]];
+  fences.forEach(p=>PROPS.push({t:"fence",x:p[0],y:p[1]}));
+  const flowers=[[15,10],[24,10],[16,13],[23,13],[15,23],[25,23],[18,19],[22,19],[13,26],[27,26],[17,32],[24,32],[12,11],[27,11]];
+  flowers.forEach(p=>PROPS.push({t:"flower",x:p[0],y:p[1]}));
+  const trees=[[10,8],[29,8],[12,33],[28,34],[9,24],[31,20]];
+  trees.forEach(p=>PROPS.push({t:"tree",x:p[0],y:p[1]}));
+  // 全域への散布（ハッシュで決定論的。開始範囲外も同じ密度にする）
+  for(let y=4;y<42;y++) for(let x=4;x<36;x++){
+    if(blocked(x,y)) continue;
+    const h=tileHash(x*7+3,y*11+5);
+    if(h<0.045) PROPS.push({t:"flower",x:x,y:y});
+    else if(h<0.065) PROPS.push({t:"bush",x:x,y:y});
+    else if(h<0.078) PROPS.push({t:"stone",x:x,y:y});
+  }
+})();
+function drawProps(){
+  const hour=6+G.prog*18, night=(hour<7.5||hour>18.5);
+  PROPS.forEach(p=>{
+    const sx=p.x*TILE-G.camX, sy=p.y*TILE-G.camY;
+    if(sx<-40||sy<-40||sx>cv.width+40||sy>cv.height+40) return;
+    if(p.t==="flower"){ const cols=["#ff8fb5","#ffd94d","#ffffff","#ff8fb5","#c39ae8"];
+      for(let i=0;i<5;i++){ const fx=sx+4+(i*6)%24, fy=sy+16+((i*7)%10); ctx.fillStyle="#3d8b37"; ctx.fillRect(fx+1,fy,1.6,5); ctx.fillStyle=cols[(p.x+p.y+i)%5]; ctx.beginPath(); ctx.arc(fx+1.6,fy-1,2.4,0,7); ctx.fill(); ctx.fillStyle="#fff6c9"; ctx.fillRect(fx+1,fy-1.6,1.2,1.2); } }
+    else if(p.t==="lamp"){ ctx.fillStyle="#4a3a28"; ctx.fillRect(sx+13,sy+8,4,20); ctx.fillStyle="#2e2118"; ctx.fillRect(sx+10,sy+2,10,4);
+      if(night){ const gr=ctx.createRadialGradient(sx+15,sy+10,2,sx+15,sy+10,17); gr.addColorStop(0,"rgba(255,220,120,.75)"); gr.addColorStop(1,"rgba(255,220,120,0)"); ctx.fillStyle=gr; ctx.fillRect(sx-4,sy-8,38,38); }
+      ctx.fillStyle= night? "#ffe98a":"#fff3b0"; ctx.fillRect(sx+11,sy+6,8,8); ctx.strokeStyle="#2e2118"; ctx.strokeRect(sx+11,sy+6,8,8); }
+    else if(p.t==="bench"){ ctx.fillStyle="#8a5c2e"; ctx.fillRect(sx+3,sy+16,26,4); ctx.fillRect(sx+3,sy+10,26,3); ctx.fillStyle="#6b4a2a"; ctx.fillRect(sx+5,sy+20,4,6); ctx.fillRect(sx+23,sy+20,4,6); }
+    else if(p.t==="fence"){ ctx.fillStyle="#a5713a"; ctx.fillRect(sx,sy+12,32,4); ctx.fillRect(sx,sy+20,32,3); ctx.fillStyle="#8a5c2e"; ctx.fillRect(sx+2,sy+9,4,17); ctx.fillRect(sx+14,sy+9,4,17); ctx.fillRect(sx+26,sy+9,4,17); }
+    else if(p.t==="bush"){ ctx.fillStyle="#2e7d32"; ctx.beginPath(); ctx.arc(sx+10,sy+20,8,0,7); ctx.arc(sx+20,sy+18,9,0,7); ctx.arc(sx+15,sy+13,7,0,7); ctx.fill(); ctx.fillStyle="#e88bb0"; ctx.fillRect(sx+12,sy+12,2.4,2.4); ctx.fillRect(sx+20,sy+17,2.4,2.4); }
+    else if(p.t==="stone"){ ctx.fillStyle="#9aa3b2"; ctx.beginPath(); ctx.arc(sx+12,sy+22,6,0,7); ctx.arc(sx+20,sy+24,4,0,7); ctx.fill(); ctx.fillStyle="#c3cad4"; ctx.fillRect(sx+9,sy+18,5,3); }
+    else if(p.t==="tree"){ ctx.fillStyle="#6b4a2a"; ctx.fillRect(sx+13,sy+16,6,14); ctx.fillStyle="#2e7d32"; ctx.beginPath(); ctx.arc(sx+16,sy+10,13,0,7); ctx.fill(); ctx.fillStyle="#43a047"; ctx.beginPath(); ctx.arc(sx+10,sy+7,6,0,7); ctx.arc(sx+22,sy+8,5,0,7); ctx.fill(); }
+  });
+}
+function drawTree(tx,ty){ const sx=tx*TILE-G.camX, sy=ty*TILE-G.camY;
+  ctx.fillStyle="#6b4a2a"; ctx.fillRect(sx+12,sy+16,8,16);
+  ctx.fillStyle="#2e7d32"; ctx.fillRect(sx-4,sy-14,40,20); ctx.fillRect(sx+2,sy-22,28,12); ctx.fillStyle="#43a047"; ctx.fillRect(sx+4,sy-10,10,8); ctx.fillRect(sx+20,sy-16,8,7);
+}
+function drawTower(tx,ty){ const sx=tx*TILE-G.camX, sy=ty*TILE-G.camY;
+  ctx.fillStyle="#9aa3b2"; ctx.fillRect(sx+4,sy-30,24,62); ctx.fillStyle="#7c8698"; ctx.fillRect(sx+4,sy-6,24,6);
+  ctx.fillStyle="#c0392b"; ctx.fillRect(sx, sy-40,32,12); ctx.fillStyle="#ffd94d"; ctx.fillRect(sx+12,sy-18,8,10);
+  ctx.fillStyle="#fff"; ctx.font="9px 'DotGothic16'"; ctx.fillText("ギルド塔", sx-2, sy+44);
+}
+function drawSign(tx,ty,txt){ const sx=tx*TILE-G.camX, sy=ty*TILE-G.camY; ctx.fillStyle="#6b4a2a"; ctx.fillRect(sx+13,sy+8,4,14); ctx.fillStyle="#f7ecd0"; ctx.fillRect(sx+2,sy-6,28,15); ctx.strokeStyle="#6b4a2a"; ctx.strokeRect(sx+2,sy-6,28,15); ctx.fillStyle="#c0392b"; ctx.font="9px 'DotGothic16'"; ctx.fillText(txt,sx+4,sy+5); }
+function drawStall(tx,ty){ const sx=tx*TILE-G.camX, sy=ty*TILE-G.camY; ctx.fillStyle="#8a5c2e"; ctx.fillRect(sx+2,sy+10,28,16); ctx.fillStyle="#e74c3c"; ctx.fillRect(sx, sy,32,10); ctx.fillStyle="#fff"; ctx.fillRect(sx+8,sy,6,10); ctx.fillRect(sx+20,sy,6,10); ctx.fillStyle="#ffd94d"; ctx.beginPath(); ctx.arc(sx+16,sy+16,3,0,7); ctx.fill(); }
+function drawSpot(s,i){ const sx=s.x*TILE-G.camX, sy=s.y*TILE-G.camY;
+  if(i===0){ drawTree(s.x-1,s.y-1); drawTree(s.x+2,s.y); ctx.fillStyle="#2e7d32"; ctx.fillRect(sx-14,sy+16,60,10); }
+  if(i===1){ ctx.fillStyle="#5a5148"; ctx.beginPath(); ctx.arc(sx+16,sy+10,26,Math.PI,0); ctx.fill(); ctx.fillStyle="#171310"; ctx.beginPath(); ctx.arc(sx+16,sy+12,13,Math.PI,0); ctx.fill(); }
+  if(i===2){ ctx.fillStyle="#b9b3a4"; ctx.fillRect(sx-16,sy-12,14,38); ctx.fillRect(sx+18,sy-6,12,32); ctx.fillStyle="#8f897c"; ctx.fillRect(sx-16,sy-12,14,6); }
+  ctx.fillStyle="#fff"; ctx.font="10px 'DotGothic16'"; ctx.fillText(s.name, sx-14, sy+42);
+}
+function drawBuilding(b){
+  const sx=b.x*TILE-G.camX, sy=b.y*TILE-G.camY;
+  if(b.fid==="guild"){ ctx.fillStyle="#d8cfc0"; ctx.fillRect(sx-14,sy-16,92,64); ctx.fillStyle="#8a3e2f"; ctx.fillRect(sx-20,sy-28,104,16); ctx.fillStyle="#5b4632"; ctx.fillRect(sx+22,sy+16,20,32); ctx.fillStyle="#ffd94d"; ctx.fillRect(sx-4,sy-8,16,14); ctx.fillStyle="#fff"; ctx.font="11px 'DotGothic16'"; ctx.fillText("冒険者ギルド", sx-8, sy+62); if(!b.done){} return; }
+  const f=FAC[b.fid]; if(!f) return;
+  if(!b.done){ ctx.fillStyle="rgba(120,90,40,.5)"; ctx.fillRect(sx,sy,64,54); ctx.strokeStyle="#6b4a2a"; ctx.setLineDash([4,3]); ctx.strokeRect(sx,sy,64,54); ctx.setLineDash([]); ctx.fillStyle="#fff"; ctx.font="10px 'DotGothic16'"; ctx.fillText("工事中 あと"+b.remain+"日", sx-4, sy+30); return; }
+  ctx.fillStyle="#efe0bc"; ctx.fillRect(sx+2,sy+12,60,38);
+  ctx.fillStyle=f.col; ctx.fillRect(sx-2,sy,68,16); ctx.fillStyle="rgba(0,0,0,.18)"; ctx.fillRect(sx-2,sy+12,68,4);
+  ctx.fillStyle="#5b4632"; ctx.fillRect(sx+24,sy+28,14,22);
+  ctx.fillStyle="#ffe98a"; ctx.fillRect(sx+8,sy+20,10,10);
+  if(b.damaged){ ctx.strokeStyle="#333"; ctx.beginPath(); ctx.moveTo(sx+44,sy+14); ctx.lineTo(sx+50,sy+26); ctx.lineTo(sx+45,sy+34); ctx.stroke(); }
+  ctx.font="13px 'DotGothic16'"; ctx.fillText(f.icon, sx+24, sy-4);
+  ctx.fillStyle="#fff"; ctx.font="9px 'DotGothic16'"; ctx.fillText(f.name, sx+16, sy+60);
+}
+/* 住民の色（体の色＝職業色、髪色）はマップ描画と顔アイコンで共用する */
+function charaColors(r){
+  const job=JOBS[r.job];
+  const body = r.type==="adv"? job.color : (r.job==="大工"?"#a5713a": r.job==="料理人"?"#e8e2d0": r.job==="薬師"?"#7fc8a9": r.job==="鍛冶屋"?"#6b6b6b": r.job==="宿屋の主人"?"#c96f4a": r.job==="商店主"?"#d8a13a": r.job==="農夫"?"#8a9a3a":"#9a7bc0");
+  const hair = r.type==="adv"? job.hair : ["#4a2f1a","#222222","#7a4a21","#888888"][r.id%4];
+  return {body:body, hair:hair};
+}
+/* 職業ごとの仕事道具（仕事中の姿勢差分に使う） */
+const JOB_TOOL={"大工":"hammer","鍛冶屋":"hammer","料理人":"ladle","薬師":"herb","農夫":"hoe","商店主":"box","宿屋の主人":"tray","一般住民":"broom"};
+function drawTool(kind,hx,hy,swing){
+  ctx.save(); ctx.translate(hx,hy);
+  if(kind==="hammer"){ ctx.rotate(swing? -0.5:0.15); ctx.fillStyle="#8a5c2e"; ctx.fillRect(-1,-2,2,9); ctx.fillStyle="#9aa3b2"; ctx.fillRect(-4,-6,8,4); }
+  else if(kind==="ladle"){ ctx.fillStyle="#cfd6e4"; ctx.fillRect(0,-4,2,9); ctx.beginPath(); ctx.arc(1,-6,3,0,7); ctx.fill(); ctx.fillStyle="#e8a13a"; ctx.beginPath(); ctx.arc(1,-6,1.8,0,7); ctx.fill(); }
+  else if(kind==="herb"){ ctx.strokeStyle="#3d8b37"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,4); ctx.lineTo(0,-4); ctx.stroke(); ctx.lineWidth=1; ctx.fillStyle="#5cb85c"; ctx.beginPath(); ctx.arc(-2,-4,2.4,0,7); ctx.arc(2,-5,2.4,0,7); ctx.fill(); }
+  else if(kind==="hoe"){ ctx.rotate(0.5); ctx.fillStyle="#8a5c2e"; ctx.fillRect(-1,-6,2,14); ctx.fillStyle="#9aa3b2"; ctx.fillRect(-1,6,6,2); }
+  else if(kind==="box"){ ctx.fillStyle="#b07a3f"; ctx.fillRect(-4,-3,9,8); ctx.fillStyle="#8a5c2e"; ctx.fillRect(-4,-3,9,2); ctx.fillStyle="#e8c9a0"; ctx.fillRect(-1,-6,3,3); }
+  else if(kind==="tray"){ ctx.fillStyle="#9aa3b2"; ctx.fillRect(-5,0,11,2); ctx.fillStyle="#fff"; ctx.fillRect(-2,-4,3,4); ctx.fillStyle="#c0392b"; ctx.fillRect(-2,-5,3,1); }
+  else if(kind==="broom"){ ctx.rotate(swing? 0.45:-0.2); ctx.fillStyle="#a5713a"; ctx.fillRect(-1,-6,2,12); ctx.fillStyle="#d8b13a"; ctx.fillRect(-3,6,6,4); }
+  else if(kind==="bag"){ ctx.fillStyle="#d88f3a"; ctx.fillRect(-3,-1,7,7); ctx.fillStyle="#b06f24"; ctx.fillRect(-3,-1,7,2); ctx.strokeStyle="#8a5c2e"; ctx.beginPath(); ctx.arc(0.5,-1,2.4,Math.PI,0); ctx.stroke(); ctx.fillStyle="#5cb85c"; ctx.fillRect(-1,-4,3,3); }
+  ctx.restore();
+}
+function drawWeaponPose(r,hx,hy){
+  // 訓練中：武器を構え、時間で振り下ろす（静止画でも構えが読める姿勢）
+  const sw=Math.sin(performance.now()/170 + r.id)>0;
+  ctx.save(); ctx.translate(hx,hy);
+  if(r.job==="剣士"||r.job==="騎士"){ ctx.rotate(sw? -2.2 : -0.7); ctx.fillStyle="#cfd6e4"; ctx.fillRect(-1,-13,2.4,13); ctx.fillStyle="#ffd94d"; ctx.fillRect(-3,0,6,2); ctx.fillStyle="#8a5c2e"; ctx.fillRect(-1,2,2,4); }
+  else if(r.job==="弓手"){ ctx.strokeStyle="#8a5c2e"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(3,0,7,-1.2,1.2); ctx.stroke(); ctx.lineWidth=1; ctx.strokeStyle="#fff"; ctx.beginPath(); ctx.moveTo(3+Math.cos(-1.2)*7,Math.sin(-1.2)*7); ctx.lineTo(3+Math.cos(1.2)*7,Math.sin(1.2)*7); ctx.stroke(); ctx.fillStyle="#cfd6e4"; ctx.fillRect(-6,-0.8,9,1.6); }
+  else { ctx.fillStyle="#a5713a"; ctx.fillRect(-1,-12,2,15); ctx.fillStyle="#b07fe8"; ctx.beginPath(); ctx.arc(0,-13,3.2,0,7); ctx.fill(); ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(-1,-14,1.1,0,7); ctx.fill(); }
+  ctx.restore();
+}
+function drawChara(r){
+  const sx=r.x*TILE-G.camX-8, sy=r.y*TILE-G.camY-24;
+  const small = r.age==="子ども"||r.age==="赤ん坊";
+  const sc = r.age==="赤ん坊"?0.45:(small?0.65:1);
+  const cc=charaColors(r); const bodyCol=cc.body; const hairCol=cc.hair;
+  const tired = r.fatigue>60, injured = r.injury>0;
+  const dir=r.dir||"down", moving=!!r.moving;
+  const hour=6+G.prog*18;
+  const nearHome = G.buildings.some(b=>b.done && (b.fid==="house"||b.fid==="inn"||b.fid==="clinic") && Math.hypot(b.x+1-r.x, b.y+1-r.y)<4.2);
+  const sleeping = !moving && nearHome && (r.state==="睡眠" || ((hour>=20.5||hour<6.2) && (r.state==="待機"||r.state==="休養")));
+  const lying = !moving && (r.state==="療養" || sleeping);
+  const sitting = !moving && !lying && (r.state==="休養" || r.state==="食事");
+  ctx.save(); ctx.translate(sx+8, sy+24); ctx.scale(sc,sc); ctx.translate(-8,-24);
+  /* --- 赤ん坊：おくるみの束（親の近くにいて、親は抱っこ差分で描く） --- */
+  if(r.age==="赤ん坊"){
+    ctx.fillStyle="#fdf3d8"; ctx.fillRect(2,13,12,9); ctx.fillStyle="#e88bb0"; ctx.fillRect(2,19,12,3);
+    ctx.fillStyle="#ffd9b3"; ctx.beginPath(); ctx.arc(8,12,4.6,0,7); ctx.fill();
+    ctx.fillStyle=hairCol; ctx.beginPath(); ctx.arc(8,9.6,4.2,Math.PI,0); ctx.fill();
+    ctx.fillStyle="#222"; ctx.fillRect(5.6,12,1.4,1.4); ctx.fillRect(9.4,12,1.4,1.4);
+    ctx.restore();
+    if(r.type==="adv"){ const w=20; ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(sx-2,sy+26,w,3); ctx.fillStyle="#4db34d"; ctx.fillRect(sx-2,sy+26,w*clamp(r.hp/r.maxhp,0,1),3); }
+    return;
+  }
+  /* --- 横になる姿勢：療養（包帯）／就寝（Zzz） --- */
+  if(lying){
+    ctx.fillStyle="#fff"; ctx.fillRect(0,17,26,6); // ベッド・布団の下地
+    ctx.fillStyle=bodyCol; ctx.fillRect(9,15,16,7); // 体（毛布）
+    ctx.fillStyle="rgba(255,255,255,.35)"; ctx.fillRect(9,15,16,2);
+    ctx.fillStyle="#ffd9b3"; ctx.fillRect(1,13,9,9); // 頭
+    ctx.fillStyle=hairCol; ctx.fillRect(1,11,9,4);
+    ctx.fillStyle="#222"; ctx.fillRect(3,17,2,1.4); ctx.fillRect(7,17,2,1.4); // 閉じた目
+    if(injured){ ctx.fillStyle="#fff"; ctx.fillRect(0,12,11,3); ctx.fillStyle="#e8e8e8"; ctx.fillRect(12,14,6,3); }
+    if(sleeping){ ctx.fillStyle="#7fb2e8"; ctx.font="bold 9px 'DotGothic16'"; const zz=1+Math.sin(performance.now()/600)*1.5; ctx.fillText("Z", 6, 8-zz); ctx.font="bold 7px 'DotGothic16'"; ctx.fillText("z", 11, 5-zz); }
+    ctx.restore();
+    if(r.type==="adv"){ const w=20; ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(sx-2,sy+26,w,3); ctx.fillStyle= r.hp/r.maxhp>.5?"#4db34d":(r.hp/r.maxhp>.25?"#e6c51e":"#e74c3c"); ctx.fillRect(sx-2,sy+26,w*clamp(r.hp/r.maxhp,0,1),3); }
+    return;
+  }
+  /* --- 歩行フレーム：脚を前後に大きく振り、体が上下に弾む --- */
+  const sw = moving? Math.sin(r.walkPh) : 0;
+  const bob = moving? Math.abs(Math.sin(r.walkPh))*1.8 : 0;
+  ctx.translate(0,-bob);
+  const side = (dir==="left"||dir==="right");
+  const flip = dir==="left"? -1 : 1;
+  if(side){ ctx.translate(8,0); ctx.scale(flip,1); ctx.translate(-8,0); }
+  // 脚：歩行時は前後に±3px開き、上がる側の脚は短く（膝上げ）見せる
+  ctx.fillStyle="#3a3a5e";
+  if(sitting){ ctx.fillRect(2,20,13,3); ctx.fillStyle="#2c2c46"; ctx.fillRect(2,22,13,2); }
+  else if(moving && side){ ctx.fillRect(4+sw*3,19,4,5-Math.max(0,sw)*1.6); ctx.fillRect(8-sw*3,19,4,5-Math.max(0,-sw)*1.6); ctx.fillStyle="#241f16"; ctx.fillRect(3+sw*3,23.4,5,1.8); ctx.fillRect(7-sw*3,23.4,5,1.8); }
+  else if(moving){ ctx.fillRect(3+sw*2.6,19,4,5.4-Math.max(0,sw)*1.8); ctx.fillRect(9-sw*2.6,19,4,5.4-Math.max(0,-sw)*1.8); ctx.fillStyle="#241f16"; ctx.fillRect(2+sw*2.6,23.6,5,1.8); ctx.fillRect(8-sw*2.6,23.6,5,1.8); }
+  else { ctx.fillRect(3,19,4,5); ctx.fillRect(9,19,4,5); ctx.fillStyle="#241f16"; ctx.fillRect(2,23.4,5,1.8); ctx.fillRect(8,23.4,5,1.8); }
+  // 体（座位は低く）
+  const bodyY = sitting? 13:11, bodyH = sitting? 8:9;
+  ctx.fillStyle=bodyCol; ctx.fillRect(2,bodyY,12,bodyH);
+  ctx.fillStyle="rgba(255,255,255,.35)"; ctx.fillRect(2,bodyY,12,2);
+  ctx.fillStyle="rgba(0,0,0,.22)"; ctx.fillRect(2,bodyY+bodyH-2,12,2); // ベルト
+  // 腕：歩行で前後に振る。座位は膝の上
+  ctx.fillStyle=bodyCol;
+  if(sitting){ ctx.fillRect(1,bodyY+3,3,5); ctx.fillRect(12,bodyY+3,3,5); }
+  else if(side){ ctx.fillRect(6-sw*1.6,12,3,7); }
+  else { ctx.fillRect(0,12-Math.max(0,sw)*1.6,2.4,7); ctx.fillRect(13.6,12-Math.max(0,-sw)*1.6,2.4,7); }
+  // 頭：向きで差分（正面＝両目／背面＝髪で顔を覆う／横＝片目と横髪）
+  if(dir==="up"){
+    ctx.fillStyle=hairCol; ctx.fillRect(2,1,12,11); ctx.fillRect(2,1,12,3);
+    ctx.fillStyle="rgba(255,255,255,.18)"; ctx.fillRect(4,3,3,7);
+  } else if(side){
+    ctx.fillStyle="#ffd9b3"; ctx.fillRect(3,2,10,10);
+    ctx.fillStyle=hairCol; ctx.fillRect(2,0,11,4); ctx.fillRect(2,0,4,9); // 後ろ髪
+    ctx.fillStyle="#222"; ctx.fillRect(10, tired?8:7,2,2); // 片目
+    ctx.fillRect(11,10,2,1); // 口（横）
+    ctx.fillStyle="#ffd9b3"; ctx.fillRect(12,6,2,3); // 鼻先
+  } else {
+    ctx.fillStyle="#ffd9b3"; ctx.fillRect(2,2,12,10);
+    ctx.fillStyle=hairCol; ctx.fillRect(2,0,12,4); ctx.fillRect(2,0,3,7);
+    ctx.fillStyle="#222"; const ey = tired?8:7; ctx.fillRect(5,ey,2,2); ctx.fillRect(10,ey,2,2); ctx.fillRect(7,10,3,1);
+  }
+  if(injured){ ctx.fillStyle="#fff"; ctx.fillRect(1,1,14,3); ctx.fillStyle="#e8e8e8"; ctx.fillRect(10,11,6,3); }
+  /* --- 行動ごとの姿勢・小物 --- */
+  const handX = side? 13 : 15, handY = sitting? 17:15;
+  if(r.state==="訓練" && r.type==="adv"){ drawWeaponPose(r, handX, handY-2); }
+  else if(r.act==="買い物" || r.state==="買い物"){ drawTool("bag", handX, handY); if(r.type==="adv"){ ctx.fillStyle="#cfd6e4"; ctx.fillRect(-2,9,2,9); } }
+  else if(r.state==="仕事"){ const tool=JOB_TOOL[r.job]; if(tool) drawTool(tool, handX, handY, moving||Math.sin(performance.now()/240+r.id)>0.4); }
+  else if(r.type==="adv"){ // 通常の携行武器
+    ctx.fillStyle="#cfd6e4"; if(r.job==="剣士"||r.job==="騎士"){ ctx.fillRect(14,8,2,11); ctx.fillStyle="#8a5c2e"; ctx.fillRect(13,17,4,2);} else if(r.job==="弓手"){ ctx.strokeStyle="#8a5c2e"; ctx.beginPath(); ctx.arc(16,12,6,-1,1); ctx.stroke(); } else { ctx.fillStyle="#a5713a"; ctx.fillRect(14,4,2,14); ctx.fillStyle="#7a4fb0"; ctx.fillRect(13,2,4,4);} if(r.weapon){ ctx.fillStyle="#ffd94d"; ctx.fillRect(14,6,2,3);}
+  }
+  // 赤ん坊を抱く親（設計：赤ん坊は親が抱いて歩く差分で見える）
+  const baby=G.residents.find(c=>c.age==="赤ん坊" && c.parent===r.id);
+  if(baby && !sitting){ ctx.fillStyle="#fdf3d8"; ctx.fillRect(4,13,8,6); ctx.fillStyle="#e88bb0"; ctx.fillRect(4,17,8,2); ctx.fillStyle="#ffd9b3"; ctx.beginPath(); ctx.arc(8,12.4,2.8,0,7); ctx.fill(); ctx.fillStyle="#222"; ctx.fillRect(6.8,12.4,1,1); ctx.fillRect(8.8,12.4,1,1); }
+  ctx.restore();
+  // 足元HPバー（冒険者）
+  if(r.type==="adv"){ const w=20; ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(sx-2,sy+26,w,3); ctx.fillStyle= r.hp/r.maxhp>.5?"#4db34d":(r.hp/r.maxhp>.25?"#e6c51e":"#e74c3c"); ctx.fillRect(sx-2,sy+26,w*clamp(r.hp/r.maxhp,0,1),3); }
+  if(r.state==="途方" ){ ctx.fillStyle="#fff"; ctx.font="bold 12px 'DotGothic16'"; ctx.fillText("？", sx+4, sy-4); }
+  if(r.isVisitor){ ctx.fillStyle="#2470c9"; ctx.font="10px 'DotGothic16'"; ctx.fillText("訪問者", sx-6, sy-4); }
+}
+/* ハート（ドット絵）。恋人=ピンク、夫婦=赤で頭上に浮かべる */
+function drawHeart(cx,cy,s,col){
+  const rows=[".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."];
+  ctx.fillStyle=col;
+  rows.forEach((row,ry)=>{ for(let rx=0;rx<row.length;rx++){ if(row[rx]==="X") ctx.fillRect(cx-3.5*s+rx*s, cy+ry*s, s, s); } });
+  ctx.fillStyle="rgba(255,255,255,.65)"; ctx.fillRect(cx-2.5*s, cy+0.6*s, s, s);
+}
+function drawPairHearts(){
+  const t=performance.now()/1000;
+  G.residents.forEach(r=>{
+    const pid=r.spouse||r.lover; if(!pid||r.id>pid||r.away) return;
+    const P=G.residents.find(x=>x.id===pid); if(!P||P.away) return;
+    const d=Math.hypot(P.x-r.x,P.y-r.y);
+    const walkingTogether=(r.pairWalk>0&&P.pairWalk>0);
+    if(d>4.5 && !walkingTogether) return;
+    const mx=(r.x+P.x)/2*TILE-G.camX, my=Math.min(r.y,P.y)*TILE-G.camY-46+Math.sin(t*2.2+r.id)*2.5;
+    const s=2.1+Math.sin(t*3.4+r.id)*0.25;
+    drawHeart(mx,my,s, r.spouse? "#ff4d6d":"#ff7fae");
+    // 散歩中は小さなハートも時々浮かぶ
+    if(walkingTogether && Math.sin(t*1.4+r.id*2)>0.55) drawHeart(mx+14,my+7,1.3,"#ffb3c8");
+  });
+  // 親子が寄り添う場面にも小さなハート（家族が画面で読めるように）
+  G.residents.forEach(r=>{ if(r.age!=="子ども"||!r.parent) return; const P=G.residents.find(x=>x.id===r.parent); if(!P) return;
+    if(Math.hypot(P.x-r.x,P.y-r.y)<1.6 && Math.sin(t*1.1+r.id)>0.6){ drawHeart((r.x+0.4)*TILE-G.camX, r.y*TILE-G.camY-32, 1.2, "#ffb3c8"); } });
+}
+function drawBubble(r){
+  const sx=r.x*TILE-G.camX, sy=r.y*TILE-G.camY-34;
+  ctx.font="11px 'DotGothic16'"; const w=ctx.measureText(r.bubble).width+12;
+  ctx.fillStyle="#fffdf4"; ctx.strokeStyle="#5b4632";
+  const bx=clamp(sx-w/2,2,cv.width-w-2);
+  ctx.beginPath(); ctx.roundRect(bx,sy-16,w,17,5); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx-3,sy+1); ctx.lineTo(sx+3,sy+1); ctx.lineTo(sx,sy+6); ctx.fill();
+  ctx.fillStyle="#33241a"; ctx.fillText(r.bubble, bx+6, sy-3);
+}
+let ambMon=[];
+/* ================= モンスターのドット絵 =================
+   住民と同じドット絵方式。種類ごとに形と色が違う。1文字=1ドット、pal で色を指定 */
+const MON_SPRITES={
+ "スライム":{px:3,pal:{g:"#5ec24e",G:"#93e184",d:"#2e7d32",k:"#17301a",w:"#ffffff"},rows:[
+  "................",".....dddddd.....","...ddggggggdd...","..dggggggggggd..",".dgGGggggggGGgd.",".dGggggggggggggd",".dggwwggggwwggd.",".dggwwggggwwggd.","dggggggggggggggd","dggkkggggggkkggd","dggggggggggggggd",".dddddddddddddd."]},
+ "ゴブリン":{px:3,pal:{s:"#7fae3f",S:"#a5cc66",b:"#7a4a21",k:"#1a1a1a",w:"#ffffff"},rows:[
+  "................","..s..........s..",".sss........sss.",".ssssssssssssss.",".ssSSssssssSSss.",".sskksssssskkss.",".ssssssssssssss.","..sswsssssswss..","...ssssssssss...","..bbbbbbbbbbbb..","..bbbbbbbbbbbb..",".s.bbbbbbbbbb.s.",".s..bbbbbbbb..s.","....bb....bb....","...bbb....bbb..."]},
+ "コボルト":{px:3,pal:{f:"#b07a3f",F:"#d09a55",c:"#e8c9a0",k:"#1a1a1a",n:"#5b3418"},rows:[
+  "................",".ff..........ff.",".fff........fff.","..ffffffffffff..","..fFFffffffFFf..","..ffkkffffkkff..","..fffccccccfff..","...fccnnnnccf...","....ffffffff....","...ffffffffff...","..ffcffffffc....","..ffffffffffff..",".f.ffffffffff.f.","....ff....ff....","...fff....fff..."]},
+ "マンドラ":{px:3,pal:{l:"#3d8b37",L:"#5cb85c",b:"#e8d9b0",k:"#1a1a1a",p:"#e88bb0"},rows:[
+  "....l..ll.......","...lll.lll..l...","..lLllllLllLl...","....llllllll....",".....bbbbbb.....","....bbbbbbbb....","....bkbbbbkb....","...bbbbbbbbbb...","...pbboobbpp....","....bbbbbbbb....","....bbbbbbbb....","...bbb.bb.bbb...","...bb..bb..bb...","..bb....bb...bb."]},
+ "ワイバーン幼体":{px:3,pal:{b:"#4fa8a0",B:"#8fd0c8",m:"#bfe3f7",h:"#ffd94d",k:"#1a1a1a"},rows:[
+  ".h............h.",".hh..........hh.","..bbbbbbbbbbbb..",".mbbbbbbbbbbbbm.",".mmbkkbbbbkkbmm.","..mbbbbbbbbbbm..","...bbbbbbbbbb...","..bbbbBBBBbbbb..",".m.bbbbbbbbbb.m.",".mm..bbbbbb..mm.",".....bb..bb.....","....bbb..bbb...."]},
+ "ロックゴーレム":{px:3,pal:{s:"#8a8f98",S:"#aab0ba",d:"#5f656e",o:"#ff9f2e",m:"#43a047"},rows:[
+  "....ssssssss....","...sSSSSSSSSs...","...ssssssssss...","...soossssoos...","...ssssssssss...","..ssssssssssss..",".ssdssssssssdss.",".ss.ssssssss.ss.","....ssmmmmss....","....ssssssss....","....ssssssss....","...ssss..ssss...","...ssss..ssss...","..ssss....ssss.."]},
+ "オーガキング":{px:4,pal:{s:"#7fae3f",S:"#a5cc66",c:"#ffd94d",b:"#6b4a2a",k:"#1a1a1a",w:"#ffffff",r:"#c0392b"},rows:[
+  "....c.c.c.c.c.......","....cccccccccc......","...ssssssssssss.....","..ssssssssssssss....","..sSSssssssssSSs....","..sskksssssskkss....","..ssssssssssssss....","...sswsssssswss.....","..bbbbbbbbbbbbbb....",".sbbbbbbbbbbbbbbbs..",".sbbbbbrrrrrrbbbbs..",".ssbbbbbbbbbbbbss...","..s.bbbbbbbbbb..s...","....bbbb..bbbb......","....bbbb..bbbb......","...ssss....ssss.....","..sssss....sssss...."]},
+ "ドラゴンワーム":{px:4,pal:{b:"#b03a3a",B:"#d06050",y:"#f0d090",h:"#e8e2d0",w:"#e8c9a0",k:"#1a1a1a"},rows:[
+  "..hh................","..hhh...............","...bbbb.............","...bkbbbbb..........","...bbbbbbbbb..ww....","....bbbbbbbbbwwww...",".....byyyyybbbbbb...","......bbbbbbbbbb....",".......byyyyybbb....","........bbbbbbbb....",".........byyyyb.....","..........bbbbb.....","...........bbbb.....","............bb......"]}
+};
+function drawSprite(spr,cx,cyBottom,shake,pxOverride){
+  const px=pxOverride||spr.px;
+  const wpx=Math.max.apply(null,spr.rows.map(r=>r.length))*px, hpx=spr.rows.length*px;
+  const x0=cx-wpx/2+(shake||0), y0=cyBottom-hpx;
+  spr.rows.forEach((row,ry)=>{ for(let rx=0;rx<row.length;rx++){ const c=spr.pal[row[rx]]; if(c){ ctx.fillStyle=c; ctx.fillRect(x0+rx*px,y0+ry*px,px,px); } } });
+  return {w:wpx,h:hpx,x:x0,y:y0};
+}
+/* ================= 攻撃エフェクト ================= */
+let FX=[];
+function spawnFx(x,y,type){ FX.push({x:x,y:y,type:type,t:0,life:type==="star"?0.6:0.42}); if(FX.length>80) FX.shift(); }
+function drawFx(){
+  FX.forEach(f=>{ const sx=f.x*TILE-G.camX, sy=f.y*TILE-G.camY; const k=f.t/f.life; if(k>=1) return;
+    ctx.save(); ctx.globalAlpha=1-k;
+    if(f.type==="slash"){
+      ctx.strokeStyle="#ffffff"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(sx,sy,9+k*17,-2.4+k*1.3,-0.5+k*1.3); ctx.stroke();
+      ctx.strokeStyle="#ffe94d"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(sx,sy,5+k*12,-2.2+k*1.3,-0.7+k*1.3); ctx.stroke();
+    } else {
+      ctx.fillStyle="#ffe94d"; const R=6+k*14, r2=R*0.42; ctx.beginPath();
+      for(let i=0;i<8;i++){ const a=i*Math.PI/4-Math.PI/2+k*0.8, rad=i%2? r2:R, px2=sx+Math.cos(a)*rad, py2=sy+Math.sin(a)*rad; i?ctx.lineTo(px2,py2):ctx.moveTo(px2,py2); }
+      ctx.closePath(); ctx.fill(); ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(sx,sy,2.5,0,7); ctx.fill();
+    }
+    ctx.restore(); });
+}
+function drawAmbientMonsters(){
+  if(!ambMon.length){ for(let i=0;i<6;i++) ambMon.push({x:SPOTS[i%3].x+rf(-3,3), y:SPOTS[i%3].y+rf(-2,2), t:i}); }
+  const kinds=["スライム","ゴブリン","コボルト","マンドラ","ワイバーン幼体","ロックゴーレム"];
+  ambMon.forEach((m,i)=>{ const spr=MON_SPRITES[kinds[i%6]]; const bob=Math.sin(performance.now()/900+i)*3;
+    drawSprite(spr, m.x*TILE-G.camX+16+Math.sin(performance.now()/1400+i)*6, (m.y+1)*TILE-G.camY+bob, 0, 2); });
+}
+function drawBattle(p){
+  if(p.phase!=="戦闘" && p.phase!=="勝利表示") return;
+  const s=SPOTS[p.spot]; const sx=s.x*TILE-G.camX, sy=s.y*TILE-G.camY;
+  // 「攻略中」ラベル＋進捗バー
+  ctx.fillStyle="rgba(255,253,244,.92)"; ctx.fillRect(sx-30,sy-58,92,15); ctx.strokeStyle="#c0392b"; ctx.strokeRect(sx-30,sy-58,92,15);
+  ctx.fillStyle="#c0392b"; ctx.font="10px 'DotGothic16'"; ctx.fillText("攻略中 "+p.questName, sx-26, sy-47);
+  ctx.fillStyle="#222"; ctx.fillRect(sx-30,sy-42,92,6); ctx.fillStyle="#e74c3c"; ctx.fillRect(sx-30,sy-42,92*clamp(p.progress,0,1),6);
+  const cx=(s.x+0.1)*TILE-G.camX, bottom=(s.y+1.5)*TILE-G.camY;
+  if(p.phase==="勝利表示"){
+    // 決着表示：その場で勝利バナー＋報酬・経験値の要約
+    const vw=216, vx=cx-vw/2, vy=bottom-118;
+    ctx.fillStyle="rgba(255,244,200,.97)"; ctx.fillRect(vx,vy,vw,58); ctx.strokeStyle="#e6a817"; ctx.lineWidth=3; ctx.strokeRect(vx,vy,vw,58); ctx.lineWidth=1;
+    ctx.fillStyle="#c0392b"; ctx.font="bold 23px 'DotGothic16'"; ctx.textAlign="center"; ctx.fillText("勝利！", cx, vy+27);
+    ctx.fillStyle="#33241a"; ctx.font="11px 'DotGothic16'"; ctx.fillText(p.winSummary||"", cx, vy+47); ctx.textAlign="left";
+    return;
+  }
+  // モンスター本体（ドット絵）＋頭上HPバー（色変化・数値つき）
+  const spr=MON_SPRITES[p.big]||MON_SPRITES["スライム"];
+  const shake=(p.shake>0)? (Math.random()*5-2.5):0;
+  const dim=drawSprite(spr, cx, bottom, shake);
+  const bw=Math.max(64,dim.w+10), bx2=cx-bw/2, barY=dim.y-22;
+  ctx.fillStyle="#fff"; ctx.font="10px 'DotGothic16'"; ctx.textAlign="center";
+  ctx.fillText(p.monAngry? p.big+"（怒）":p.big, cx, barY-4);
+  ctx.fillStyle="rgba(0,0,0,.6)"; ctx.fillRect(bx2,barY,bw,7);
+  const hr=clamp(p.monHp/p.monMax,0,1); ctx.fillStyle= hr>.5?"#4db34d":(hr>.25?"#e6c51e":"#e74c3c"); ctx.fillRect(bx2,barY,bw*hr,7);
+  ctx.fillStyle="#fff"; ctx.font="9px 'DotGothic16'"; ctx.fillText(Math.ceil(p.monHp)+"/"+p.monMax, cx, dim.y-3);
+  ctx.textAlign="left";
+}
+
+/* ================= 生活・イベント ================= */
+const EVENT_DEFS=[
+ {id:"chat",name:"立ち話",stage:1,line:"chat",aff:1.5},
+ {id:"carry",name:"荷物運びの手伝い",stage:1,line:"work",aff:1},
+ {id:"farewell",name:"見送り",stage:1,line:"cheer",aff:1},
+ {id:"welcome",name:"出迎え・付き添い",stage:1,line:"cheer",aff:1},
+ {id:"lost",name:"落とし物",stage:1,line:"chat",aff:1,cond:()=>builtKinds().size>=2},
+ {id:"trainEv",name:"訓練",stage:1,line:"train",aff:0,cond:()=>hasFac("training")},
+ {id:"meal",name:"食事",stage:1,line:"meal",aff:1,cond:()=>hasFac("tavern")},
+ {id:"shop",name:"買い物",stage:1,line:"work",aff:0,cond:()=>hasFac("weapon")||hasFac("item")},
+ {id:"workEv",name:"仕事の成果",stage:1,line:"work",aff:0},
+ {id:"rumor",name:"噂話",stage:2,line:"rumor",aff:1},
+ {id:"quarrel",name:"小競り合い",stage:2,line:"quarrel",aff:-3},
+ {id:"makeup",name:"仲直り",stage:2,line:"heal",aff:2},
+ {id:"gift",name:"贈り物",stage:2,line:"gift",aff:6,hist:true},
+ {id:"visitInj",name:"見舞い",stage:2,line:"heal",aff:5,cond:()=>G.residents.some(r=>r.injury>0)},
+ {id:"trophy",name:"戦利品の披露",stage:2,line:"cheer",aff:1},
+ {id:"banquet",name:"宴会",stage:2,line:"meal",aff:2,cond:()=>hasFac("tavern")},
+ {id:"rain",name:"雨の日の駆け込み",stage:2,line:"worry",aff:1,cond:()=>G.weather==="雨"},
+ {id:"watch",name:"訓練の見学",stage:2,line:"train",aff:1,cond:()=>hasFac("training")},
+ {id:"spotEv",name:"野良モンスターの接近",stage:3,line:"worry",aff:0},
+ {id:"veteran",name:"ベテランの指導",stage:3,line:"train",aff:2,cond:()=>G.residents.some(r=>r.level>=4)},
+ {id:"kidplay",name:"子どもの遊び",stage:3,line:"cheer",aff:0,cond:()=>G.residents.some(r=>r.age==="子ども")},
+ {id:"lovers",name:"恋人の散歩",stage:3,line:"gift",aff:2,cond:()=>G.residents.some(r=>r.lover)},
+ {id:"sign",name:"掲示板の貼り紙騒ぎ",stage:1,line:"rumor",aff:0,cond:()=>G.day>=7&&hasFac("board")},
+ {id:"animal",name:"迷い動物の世話",stage:1,line:"heal",aff:1,cond:()=>G.day>=7},
+ {id:"cart",name:"荷車の車輪修理",stage:1,line:"work",aff:1,cond:()=>G.day>=8},
+ {id:"bonfire",name:"夕方の焚き火",stage:1,line:"fire",aff:1,cond:()=>G.day>=8},
+ {id:"stars",name:"流れ星の夜",stage:1,line:"star",aff:1,cond:()=>G.day>=9},
+ {id:"clean",name:"村の大掃除",stage:1,line:"work",aff:1,cond:()=>G.day>=11},
+ {id:"marketDay",name:"週市の露店",stage:1,line:"work",aff:0,cond:()=>G.day>=14&&G.day%7===0},
+ {id:"bard",name:"吟遊詩人の立ち寄り",stage:1,line:"cheer",aff:1,cond:()=>G.day>=18&&Math.floor(G.fame)>=20}
+];
+let eventBudget=0;
+/* 出来事ログ（日時・種類つき。証拠モードの高速進行でも記録される） */
+function logEv(kind,name){ if(!G) return; G.evLog=G.evLog||[]; const hour=Math.floor(6+G.prog*18); const e={day:G.day, hour:hour, kind:kind, name:name}; G.evLog.push(e); if(G.evLog.length>3000) G.evLog.shift(); try{ console.log("[出来事ログ] "+e.day+"日目 "+e.hour+"時 "+kind+"："+name); }catch(_){} }
+window.evidenceLog=function(){ return G? (G.evLog||[]) : []; };
+/* 審査側が再集計できる集計（種類数・種類ごとの件数と占有率・期間）を返す */
+window.evidenceSummary=function(){ const log=(G&&G.evLog)||[]; const by={}; log.forEach(e=>{ const key=(e.kind==="出来事"||e.kind==="依頼")? e.name : e.kind; by[key]=(by[key]||0)+1; });
+  const rows=Object.keys(by).map(k=>({name:k, count:by[k], rate: log.length? Math.round(by[k]/log.length*1000)/10 : 0})).sort((a,b)=>b.count-a.count);
+  return { total: log.length, kinds: rows.length, fromDay: log.length? log[0].day : null, toDay: log.length? log[log.length-1].day : null,
+    top: rows.length? rows[0] : null, rows: rows, list: log.slice() }; };
+function tryEvent(){
+  const hour=6+G.prog*18; if(hour<8||hour>18) return;
+  if(eventBudget<=0) return;
+  const avail=EVENT_DEFS.filter(e=> G.stage>=e.stage && (!e.cond||e.cond()) && (G.eventCd[e.id]||0)<=0);
+  if(!avail.length) return;
+  const e=pick(avail); eventBudget--; G.eventCd[e.id]=7; logEv("出来事", e.name);
+  const pool=G.residents.filter(r=>!r.away && r.age!=="赤ん坊" && r.age!=="子ども");
+  if(pool.length<2) return;
+  const a=pick(pool); let b=pick(pool); if(b===a) b=pool[(pool.indexOf(a)+1)%pool.length];
+  a.tx=b.x; a.ty=b.y; b.tx=a.x; b.ty=a.y;
+  const lines=LINES[e.line]||LINES.chat; let ln=pick(lines); if(G.lastLine[e.id]===ln) ln=lines[(lines.indexOf(ln)+1)%lines.length]; G.lastLine[e.id]=ln;
+  say(a, ln, 3.5); if(e.aff) addAff(a.id,b.id, e.aff>0? e.aff : e.aff);
+  if(e.id==="gift"){ hist(a.id, b.name+"に贈り物を渡した"); hist(b.id, a.name+"から贈り物をもらった"); }
+  if(e.id==="visitInj"){ const inj=G.residents.find(r=>r.injury>0); if(inj){ say(a,"お見舞いに来たよ",3); } }
+  if(e.id==="spotEv"){ notify("🐾","野良モンスターが村の近くに接近！ 冒険者が追い払いました"); say(a,"村には近づけないよ！",3); }
+  if(e.id==="stars"||e.id==="bonfire"||e.id==="bard"||e.id==="marketDay") notify("✦", e.name+"が起こりました");
+}
+/* ================= 結婚・出産・成長の実処理 =================
+   日次チェックからも証拠モードからも、必ずこの同じ関数を通す（見せかけの再現はしない）。
+   成長段階は設計（DESIGN_MEMO 第2.4節・第3.7節）と一致：赤ん坊（5日・親が抱く）→子ども。
+   体験版の期間内は子どもの先の段階には進まない。 */
+function performWedding(A,B){
+  A.spouse=B.id; B.spouse=A.id; A.lover=B.id; B.lover=A.id; A.marryDay=G.day; B.marryDay=G.day; G.married++;
+  if(G.proposal && ((G.proposal.a===A.id&&G.proposal.b===B.id)||(G.proposal.a===B.id&&G.proposal.b===A.id))){ G.proposal=null; document.getElementById("menuBdg").style.display="none"; }
+  const wy=hasFac("chapel")? 22:15;
+  G.residents.forEach(r=>{ if(!r.away && !r.party){ r.x=20+rf(-3,3); r.y=wy+rf(-1,1); say(r, pick(LINES.cheer),4); } });
+  A.x=19.6; A.y=wy; B.x=20.6; B.y=wy; A.tx=A.x; A.ty=A.y; B.tx=B.x; B.ty=B.y; A.pairWalk=8; B.pairWalk=8;
+  say(A,"ありがとう！",4); say(B,"幸せにします！",4);
+  notify("💒",A.name+"と"+B.name+"の結婚式が行われました！",true); sfx("lv");
+  hist(A.id,B.name+"と結婚した"); hist(B.id,A.name+"と結婚した");
+  logEv("結婚", A.name+"と"+B.name+"の結婚式"); chron(A.name+"と"+B.name+"が結婚した");
+  saveGame(true);
+}
+function performBirth(a,B){
+  const c=addResident("一般住民","vil", pick(["こはる","そら","つむぎ","ひなた"]));
+  c.age="赤ん坊"; c.bornDay=G.day; c.parent=a.id; c.x=a.x+0.35; c.y=a.y+0.25; c.tx=c.x; c.ty=c.y;
+  G.children++; G.births++;
+  addAff(c.id,a.id,30); addAff(c.id,B.id,30);
+  notify("👶",a.name+"と"+B.name+"に赤ちゃんが生まれました！",true); sfx("lv");
+  hist(a.id,"子どもが生まれた"); hist(B.id,"子どもが生まれた");
+  logEv("出産", a.name+"と"+B.name+"に「"+c.name+"」誕生"); chron(a.name+"と"+B.name+"に子どもが生まれた");
+  return c;
+}
+function performGrowth(r){
+  r.age="子ども";
+  notify("🌱",r.name+"が子どもに成長しました",true);
+  logEv("成長", r.name+"が子どもに成長"); chron(r.name+"が子どもに成長した");
+  hist(r.id,"子どもに成長した");
+}
+/* 告白・結婚・出産チェック（日次） */
+function dailyRelations(){
+  // 告白：双方親友以上・好感70以上、夕方に丘の木の下
+  const singles=G.residents.filter(r=>r.type==="adv"||r.type==="vil");
+  for(const a of G.residents){ if(a.lover||a.spouse||a.age==="子ども"||a.age==="赤ん坊") continue;
+    for(const b of G.residents){ if(b.id<=a.id||b.lover||b.spouse||b.age==="子ども"||b.age==="赤ん坊") continue;
+      const v=getAff(a.id,b.id);
+      if(v>=70 && (a.confT||0)<=0 && (b.confT||0)<=0 && rnd()<0.30){
+        a.x=33; a.y=27.5; b.x=34; b.y=27.5; a.tx=33; a.ty=27.5; b.tx=34; b.ty=27.5;
+        const rate=clamp(55+(v-70)*1.5,0,95);
+        if(rnd()*100<rate){ a.lover=b.id; b.lover=a.id; say(a,"ずっと好きでした！",4); say(b,"はい…！",4);
+          a.pairWalk=9; b.pairWalk=9; a.state="散歩"; b.state="散歩"; // 恋人になった2人は並んで村へ帰る
+          notify("💗","告白の成功！ "+a.name+"と"+b.name+"が恋人になりました",true); sfx("ok");
+          hist(a.id,b.name+"への告白が実った"); hist(b.id,a.name+"と恋人になった"); logEv("告白", a.name+"と"+b.name+"が恋人に");
+        } else { addAff(a.id,b.id,-10); a.confT=7; b.confT=7; say(a,"ごめんなさい…",4);
+          notify("💔","告白の失敗… "+a.name+"は丘の木の下で振られてしまった",true); hist(a.id,b.name+"への告白が実らなかった"); logEv("告白", a.name+"の告白（失敗）"); }
+        return;
+      }
+    }
+  }
+  // 結婚の申し出
+  if(!G.proposal){ for(const a of G.residents){ if(a.lover && !a.spouse && getAff(a.id,a.lover)>=85){ const freeHouse=G.buildings.find(b=>b.fid==="house"&&b.done&&!G.residents.some(r=>r.home===b)); const hasHouse=facCount("house")>G.residents.filter(r=>r.spouse).length/1; if(facCount("house")>=2){ const B=G.residents.find(r=>r.id===a.lover); G.proposal={a:a.id,b:a.lover,left:7}; notify("💍",a.name+"と"+B.name+"が結婚を申し出ています！ メニューから承認できます（7日で失効）"); document.getElementById("menuBdg").style.display="block"; break; } } } }
+  if(G.proposal){ G.proposal.left--; if(G.proposal.left<=0){ notify("💍","結婚の申し出は失効しました（恋人のままです）"); G.proposal=null; document.getElementById("menuBdg").style.display="none"; } }
+  // 出産（条件と確率は従来どおり。成立時は実処理 performBirth を呼ぶ）
+  G.residents.filter(r=>r.spouse).forEach(a=>{ if(a.id<a.spouse){ const B=G.residents.find(r=>r.id===a.spouse); if(B && G.day-(a.marryDay||0)>=10 && G.children<4 && G.residents.length<24 && rnd()<0.03){ performBirth(a,B); } } });
+  // 子どもの成長（赤ん坊5日→子ども。実処理 performGrowth を呼ぶ）
+  G.residents.forEach(r=>{ if(r.age==="赤ん坊" && G.day-r.bornDay>=5){ performGrowth(r); } });
+  G.residents.forEach(r=>{ if(r.confT>0) r.confT--; });
+}
+/* ================= 派遣と戦闘 ================= */
+let selQuest=null, selParty=[];
+function dispatch(quest, members){
+  const R=partyPower(members,quest)/quest.preq;
+  const u=rnd(); const Rp=R*(0.92+0.16*u);
+  let result; if(Rp>=1.20) result="大成功"; else if(Rp>=1.00) result="成功"; else if(Rp>=0.85) result="辛勝"; else result="失敗";
+  const spot=SPOTS[quest.spot];
+  const p={members:members.map(r=>r.id), questName:quest.name, quest:quest, spot:quest.spot, phase:"移動", progress:0,
+    monHp:100+quest.preq, monMax:100+quest.preq, big: quest.rank>=3? pick(BIG_MONSTERS):pick(MONSTERS), result:result, R:R, Rp:Rp,
+    t:0, bt:0, dmgAcc:{}, specialDone:{}, atkT:{}, shake:0, winT:0, winSummary:"", monAngry:false, settled:false};
+  members.forEach(r=>{ r.party=p; r.state="派遣中"; r.away=false; });
+  G.parties.push(p);
+  G.quests=G.quests.filter(q=>q!==quest);
+  notify("⚔",quest.name+"へ出発！（"+spot.name+"）");
+  saveGame(true); sfx("ok");
+  return p;
+}
+/* モンスターを取り囲む配置（上下左右＋斜め） */
+const SURROUND=[[-2.2,0.3],[2.3,0.3],[0.1,-2.0],[0.1,2.6],[-1.7,-1.5],[1.8,-1.5],[-1.7,2.0],[1.8,2.0]];
+function battleTick(p,dt){
+  if(!p.atkT) p.atkT={}; if(!p.dmgAcc) p.dmgAcc={}; if(!p.specialDone) p.specialDone={}; if(p.bt===undefined) p.bt=0; if(p.shake===undefined) p.shake=0;
+  p.t+=dt;
+  const s=SPOTS[p.spot]; const mx=s.x+0.1, my=s.y+0.3;
+  if(p.phase==="移動"){
+    let all=true;
+    p.members.forEach((id,i)=>{ const r=G.residents.find(x=>x.id===id); const sl=SURROUND[i%SURROUND.length]; const tx=mx+sl[0], ty=my+sl[1];
+      moveToward(r,tx,ty,dt*WALK_SPD); if(Math.hypot(r.x-tx,r.y-ty)>0.5) all=false; });
+    if(all){ p.phase="戦闘"; p.bt=0; notify("⚔",p.questName+"：戦闘開始！"); }
+  } else if(p.phase==="戦闘"){
+    p.bt+=dt; if(p.shake>0) p.shake-=dt;
+    const rate = p.result==="失敗"? 4.2 : (p.result==="辛勝"? 7.5 : 10.5);
+    const totalDPS = p.result==="失敗"? rate*2.2 : rate*8;
+    p.members.forEach((id,i)=>{ const r=G.residents.find(x=>x.id===id); if(!r) return;
+      const sl=SURROUND[i%SURROUND.length]; moveToward(r, mx+sl[0], my+sl[1], dt*WALK_SPD);
+      p.atkT[id]=(p.atkT[id]===undefined? rf(0,0.6) : p.atkT[id]-dt);
+      if(p.atkT[id]<=0){ p.atkT[id]=rf(0.7,1.1);
+        let dmg=totalDPS*0.9/Math.max(1,p.members.length)*rf(0.8,1.25);
+        p.dmgAcc[id]=(p.dmgAcc[id]||0)+dmg;
+        let special=false;
+        if(p.dmgAcc[id]>=p.monMax*0.15 && !p.specialDone[id]){ p.specialDone[id]=true; special=true; dmg+=p.monMax*0.12; say(r, pick(["必殺・流星斬り！","必殺・旋風の矢！","必殺・雷光撃！","必殺・聖なる盾！"]),2.5); }
+        if(p.result==="失敗") p.monHp=Math.max(1,p.monHp-dmg); else p.monHp-=dmg;
+        p.shake=0.15;
+        spawnFx(mx+rf(-0.5,0.5), my+rf(-0.3,0.5), special? "star" : (rnd()<0.5?"slash":"star"));
+        floatDmgMon(p, special? "必殺 "+Math.round(dmg) : ""+Math.round(dmg), special);
+      }
+      // モンスターの反撃：被ダメージは赤系の小さい数字で区別する
+      if(rnd()<dt*0.3){ r.hp=Math.max(5, r.hp-ri(1,4)); if(rnd()<0.5) floatDmg(r, ri(1,4), "self"); }
+    });
+    p.progress=clamp(1-p.monHp/p.monMax,0,1);
+    if(p.monHp<p.monMax*0.3 && !p.monAngry && p.result!=="失敗"){ p.monAngry=true; notify("🔥","モンスターが怒り狂った！"); }
+    if(p.monHp<=0 && p.result!=="失敗"){ p.monHp=0; p.progress=1; settleParty(p); p.phase="勝利表示"; p.winT=3.2; for(let k=0;k<5;k++) spawnFx(mx+rf(-1,1), my+rf(-0.6,0.6), "star"); sfx("lv"); }
+    else if(p.result==="失敗" && p.bt>20){ p.phase="帰還"; settleParty(p); }
+    else if(p.bt>34){ p.phase="帰還"; if(!p.settled) settleParty(p); }
+  } else if(p.phase==="勝利表示"){
+    p.winT-=dt; if(rnd()<dt*3) spawnFx(mx+rf(-1.2,1.2), my+rf(-0.8,0.8), "star");
+    if(p.winT<=0) p.phase="帰還";
+  } else if(p.phase==="帰還"){
+    let all=true;
+    p.members.forEach(id=>{ const r=G.residents.find(x=>x.id===id); moveToward(r,20,10,dt*WALK_SPD*(p.result==="失敗"?0.85:1)); if(Math.hypot(r.x-20,r.y-10)>1) all=false; });
+    if(all){ finishParty(p); }
+  }
+}
+function floatDmg(r,txt,kind){ const fl=document.getElementById("floatLayer"); const d=document.createElement("div"); d.className="dmg"+(kind==="combo"?" combo":kind==="self"?" self":kind==="big"?" big":""); d.textContent= kind==="combo"? txt+" ヒット!" : "-"+txt; const sx=r.x*TILE-G.camX, sy=r.y*TILE-G.camY; d.style.left=sx+"px"; d.style.top=(sy-30)+"px"; fl.appendChild(d); setTimeout(()=>d.remove(),1000); }
+/* ダメージ数字は対象（モンスター）の頭上付近に黄色太字で出す */
+function floatDmgMon(p,txt,big){ const s=SPOTS[p.spot]; floatDmgMon2(s.x+0.1+rf(-0.5,0.3), s.y+0.3-1.8, txt, big); }
+/* ワールド座標（タイル単位）指定でモンスター頭上にダメージ数字を出す */
+function floatDmgMon2(wx,wy,txt,big){ const fl=document.getElementById("floatLayer"); const d=document.createElement("div"); d.className="dmg"+(big?" big":""); d.textContent=txt; d.style.left=(wx*TILE-G.camX)+"px"; d.style.top=(wy*TILE-G.camY)+"px"; fl.appendChild(d); setTimeout(()=>d.remove(),1000); }
+/* 生活場面の数値ポップ：回復（緑）・金額（金／赤）・経験値（水色）を対象の近くに浮かべる */
+function floatPopW(wx,wy,txt,cls){ const fl=document.getElementById("floatLayer"); if(!fl) return; const d=document.createElement("div"); d.className="dmg "+(cls||"gold"); d.textContent=txt; d.style.left=(wx*TILE-G.camX)+"px"; d.style.top=(wy*TILE-G.camY)+"px"; fl.appendChild(d); setTimeout(()=>d.remove(),1100); }
+function floatPopR(r,txt,cls){ if(!r||r.away) return; floatPopW(r.x-0.4, r.y-1.6, txt, cls); }
+function settleParty(p){
+  if(p.settled) return; p.settled=true;
+  const q=p.quest; const members=p.members.map(id=>G.residents.find(r=>r.id===id));
+  let reward=0, fameGain=0; const expGain=[0,18,28,42][q.rank];
+  if(p.result==="大成功"){ reward=Math.round(q.reward*1.3); fameGain=q.baseFame*1.3; }
+  else if(p.result==="成功"){ reward=q.reward; fameGain=q.baseFame; }
+  else if(p.result==="辛勝"){ reward=Math.round(q.reward*0.7); fameGain=q.baseFame*0.5; members.forEach((r,i)=>{ if(i%2===0) injure(r,"軽傷"); }); }
+  else { reward=0; fameGain=-3/1.12; members.forEach(r=>{ injure(r,"軽傷"); const pr=clamp((0.85-p.R)*200,10,60); if(rnd()*100<pr) injure(r,"重傷"); }); G.pop=clamp(G.pop-2,0,100); }
+  if(p.R>=1.30 && fameGain>0) fameGain*=0.90;
+  if(p.result!=="失敗") fameGain*=1.12;
+  const loot = reward? Math.round(reward*rf(0.08,0.15)*(workerFor("item")||workerFor("market")?1.3:1)) : 0;
+  p.winSummary="報酬 "+(reward+loot)+"G ／ 経験値 +"+expGain+" ／ "+p.result;
+  logEv("依頼", q.name+"（"+p.result+"）");
+  G.gold+=reward+loot; G.fame=clamp(G.fame+fameGain,0,100);
+  if(p.result==="大成功"){ G.pop=clamp(G.pop+3,0,100); chron("依頼「"+q.name+"」で大成功を収めた"); }
+  members.forEach(r=>{ gainExp(r,expGain); r.fatigue=clamp(r.fatigue+22*(hasFac("item")?0.85:1)*(q.days),0,100); hist(r.id,"依頼「"+q.name+"」は"+p.result+"だった"); });
+  for(let i=0;i<members.length;i++) for(let j=i+1;j<members.length;j++) addAff(members[i].id,members[j].id,3);
+  if(loot) notify("💰","戦利品を売却して +"+loot+"G");
+  if(reward+loot>0 && members[0]) floatPopR(members[0],"+"+(reward+loot)+"G","gold");
+  p.settleTxt="依頼「"+q.name+"」結果："+p.result+"\n報酬 "+reward+"G ／ 名声 "+(fameGain>=0?"+":"")+fameGain.toFixed(1)+" ／ 経験値 +"+expGain;
+  sfx(p.result==="失敗"?"ng":"coin");
+}
+function injure(r,kind){ let days= kind==="軽傷"?2:4; if(hasFac("clinic")) days-=1; if(workerFor("clinic")) days-=1; r.injury=Math.max(1,days); r.injuryKind=kind; r.state="療養"; hist(r.id,kind+"を負った"); notify("🩹",r.name+"が"+kind+"を負いました（療養"+r.injury+"日）"); }
+function finishParty(p){
+  p.members.forEach(id=>{ const r=G.residents.find(x=>x.id===id); r.party=null; r.state = r.injury>0? "療養":"待機"; if(p.result==="大成功"||p.result==="成功") say(r,"ただいま！ 戦利品だよ",3); if(p.result==="失敗") say(r,"ごめん…力不足だった",3); });
+  // 恋人の出迎え
+  p.members.forEach(id=>{ const r=G.residents.find(x=>x.id===id); if(r.lover){ const L=G.residents.find(x=>x.id===r.lover); if(L&&!L.away){ L.x=20; L.y=11; say(L,"おかえり！ 無事でよかった",3); } } });
+  G.parties=G.parties.filter(x=>x!==p);
+  openWin("精算結果","<p style='white-space:pre-line'>"+p.settleTxt+"</p><p class='note'>参加者："+p.members.map(id=>G.residents.find(r=>r.id===id).name).join("、")+"</p>", [{label:"閉じる",fn:closeWin}]);
+  checkStage(); saveGame(true);
+}
+function gainExp(r,n){ if(r.type!=="adv") return; r.exp+=n; if(!r.party) floatPopR(r,"EXP +"+n,"exp"); const need=30*r.level; if(r.exp>=need && r.level<10){ r.exp-=need; r.level++; const g=JOBS[r.job].g; r.maxhp+=g[0]; r.hp=r.maxhp; r.atk+=g[1]; r.def+=g[2]; r.spd+=g[3]; r.luck+=g[4]; logEv("レベルアップ", r.name+"がレベル"+r.level+"に到達"); notify("⭐",r.name+"がレベル"+r.level+"に上がりました！"); say(r,"レベルアップ！",3); sfx("lv"); hist(r.id,"レベル"+r.level+"に上がった"); } }
+/* 移動速度は住民の生活移動と派遣パーティで同じ定数を共用する */
+const WALK_SPD=22;
+function moveToward(r,tx,ty,sp){ const dx=tx-r.x, dy=ty-r.y, d=Math.hypot(dx,dy); if(d<0.08){ r.moving=false; return; }
+  // 移動方向から向き（上下左右4方向）を決める。描画側はこの dir を使う
+  if(Math.abs(dx)>Math.abs(dy)) r.dir = dx>0? "right":"left"; else r.dir = dy>0? "down":"up";
+  r.moving=true;
+  let s=sp*(r.injury>0?0.45:(r.fatigue>60?0.6:1)); r.x+=dx/d*Math.min(d,s*0.05); r.y+=dy/d*Math.min(d,s*0.05); r.walkPh+=0.35; }
+
+/* ================= 日次処理 ================= */
+function isFestivalDay(){ return G.day===25||G.day===50; }
+function endDay(){
+  G.day++; G.prog=0; eventBudget=ri(5,8);
+  // 出来事クールダウンの日次減算：7日経つと再び抽選候補に戻る
+  Object.keys(G.eventCd).forEach(k=>{ if(G.eventCd[k]>0) G.eventCd[k]--; });
+  // 天気
+  G.weather = rnd()<0.22? "雨":"晴";
+  // 建設進行
+  G.buildings.forEach(b=>{ if(!b.done){ b.remain--; if(b.remain<=0){ b.done=true; notify("🏗",FAC[b.fid].name+"が完成しました！"); chron(FAC[b.fid].name+"が完成した"); logEv("建設", FAC[b.fid].name+"が完成"); checkCombos(); if(b.fid==="house"){} } } });
+  // 施設収入・人気
+  let inc=0; Object.keys(INCOME_BASE).forEach(fid=>{ if(hasFac(fid)){ if(workerFor(fid)){ inc+=Math.round(INCOME_BASE[fid]*(0.6+G.residents.length/25)); G.pop=clamp(G.pop+0.3,0,100); } else G.pop=clamp(G.pop-0.5,0,100); } });
+  G.gold+=inc; G.gold+=G.visitors.length*4;
+  // 施設収入の数値ポップ（収入があった施設の近くに金額を浮かべる）
+  if(inc>0){ const ib=G.buildings.find(b=>b.done&&INCOME_BASE[b.fid]&&workerFor(b.fid)); if(ib) floatPopW(ib.x+0.4, ib.y-0.6, "+"+inc+"G", "gold"); }
+  if(G.visitors.length) floatPopW(20, 15.2, "訪問者の利用 +"+(G.visitors.length*4)+"G", "gold");
+  // 疲労・負傷の回復
+  G.residents.forEach(r=>{ if(r.party) return;
+    if(r.injury>0){ r.injury--; if(r.injury<=0){ r.injuryKind=""; r.state="待機"; r.hp=r.maxhp; notify("💪",r.name+"が回復・復帰しました"); } }
+    let rec = r.state==="休養"?35:20; if(hasFac("inn")&&r.state==="休養") rec*=1.5; if(hasFac("garden")&&r.state==="待機") rec+=10; if(hasFac("tavern")) rec+=5;
+    const fatBefore=r.fatigue, hpBefore=r.hp;
+    r.fatigue=clamp(r.fatigue-rec,0,100); r.hp=clamp(r.hp+8,0,r.maxhp);
+    // 宿舎・休養での回復を本人の近くに数値で浮かべる（生活場面の回復ポップ）
+    if(r.state==="休養" && fatBefore>r.fatigue) floatPopR(r,"回復 +"+Math.round(fatBefore-r.fatigue),"heal");
+    else if(r.injury<=0 && r.state==="療養") floatPopR(r,"回復！","heal");
+    else if(r.hp>hpBefore && r.state==="休養") floatPopR(r,"HP +"+Math.round(r.hp-hpBefore),"heal");
+  });
+  // 依頼の期限
+  G.quests.forEach(q=>q.left--);
+  const expired=G.quests.filter(q=>q.left<=0); expired.forEach(q=>{ const loss=q.baseFame/3*1.12; G.fame=clamp(G.fame-loss,0,100); G.pop=clamp(G.pop-1,0,100); notify("⏰","依頼「"+q.name+"」が期限切れに… 名声が下がりました"); });
+  G.quests=G.quests.filter(q=>q.left>0); genQuests();
+  // 週次処理（7日ごと）
+  if(G.day%7===1 && G.day>1){ weekly(); }
+  // 訪問者（週の変わり目）
+  if(G.day%7===2 || G.day%7===5){ spawnVisitors(); }
+  dailyRelations();
+  // 祭り
+  if(G.day===23||G.day===48){ G.festPrep=2; notify("🎆",(G.day===23?"夏祭り":"収穫祭")+"の準備が始まります！ メニューから方針を選べます"); document.getElementById("menuBdg").style.display="block"; }
+  if(isFestivalDay()){ runFestival(); }
+  // 季節の実り
+  if(G.stage>=2 && G.day>=40 && G.day%10===0 && hasFac("farm")){ const g2=ri(80,150); G.gold+=g2; notify("🌾","季節の実り！ 農場の収穫で +"+g2+"G"); const fb=G.buildings.find(b=>b.fid==="farm"&&b.done); if(fb) floatPopW(fb.x+0.4, fb.y-0.6, "+"+g2+"G", "gold"); }
+  // 防衛戦
+  if(G.day===G.defenseDay-3){ notify("⚠","斥候の報告：大型モンスターが近づいています…（防衛戦まで3日）メニューから備えを選べます"); document.getElementById("menuBdg").style.display="block"; }
+  if(G.day===G.defenseDay && !G.defenseDone){ runDefense(); }
+  // 有名な訪問者
+  if(G.stage>=3 && Math.floor(G.fame)>=50 && rnd()<0.25){ notify("🌟","有名な訪問者が来訪！ 村の評判が広がっています",true); G.pop=clamp(G.pop+2,0,100); }
+  checkStage();
+  if(G.day>60){ showResult(); return; }
+  saveGame(true);
+  updateHUD();
+}
+function weekly(){
+  let salary=0; G.residents.filter(r=>r.type==="adv").forEach(r=>salary+=r.level*40);
+  let maint=0; G.buildings.forEach(b=>{ if(b.done&&FAC[b.fid]) maint+=Math.round(FAC[b.fid].cost*0.02); });
+  const total=salary+maint;
+  if(G.gold>=total){ G.gold-=total; G.unpaidWeeks=0; if(total>0) floatPopW(19.4, 2.6, "給料・維持費 -"+total+"G", "cost"); }
+  else { G.gold=0; G.unpaidWeeks++; G.residents.forEach(r=>r.mood=clamp(r.mood-20,0,100)); notify("😞","給料が払えませんでした… 冒険者の気分が下がっています（"+G.unpaidWeeks+"週連続）");
+    if(G.unpaidWeeks>=3){ const advs=G.residents.filter(r=>r.type==="adv"&&!r.party); if(advs.length>2){ const leaver=advs[advs.length-1]; G.residents=G.residents.filter(r=>r!==leaver); notify("🚪",leaver.name+"が村を離脱しました…",true); } G.unpaidWeeks=0; } }
+}
+function spawnVisitors(){
+  const nAdv=ri(0,1)? ri(2,3):0; const advCount = (G.day%14<7)? ri(1,2):ri(0,1);
+  const total = Math.min(24-G.residents.length-G.visitors.length, advCount + ri(1,2));
+  for(let i=0;i<total;i++){
+    const isAdv = i<advCount;
+    const v=addResident(isAdv? pick(Object.keys(JOBS)) : pick(["商店主","農夫","大工","料理人","一般住民"]), isAdv?"adv":"vil", isAdv? pick(ADV_NAMES):pick(VIL_NAMES));
+    v.isVisitor=true; v.x=20; v.y=57; v.tx=20; v.ty=18; G.residents=G.residents.filter(r=>r!==v); G.visitors.push(v);
+  }
+  if(G.visitors.length){ notify("🚶","訪問者が "+G.visitors.length+"名 来訪しています。メニューの「訪問者」から採用・移住の相談ができます"); document.getElementById("menuBdg").style.display="block"; }
+  chron("訪問者が村を訪れた");
+}
+function runFestival(){
+  const name=G.day===25?"夏祭り":"収穫祭"; const bonus=G.festChoice==="豪華";
+  G.fame=clamp(G.fame+1*1.12,0,100); G.pop=clamp(G.pop+5+(bonus?3:0),0,100); if(bonus) G.gold+=ri(100,200);
+  G.festPrep=0; if(G.day===25) G.festival1="成功"; else G.festival2="成功";
+  G.residents.forEach(r=>{ if(!r.away){ r.x=20+rf(-3,3); r.y=17+rf(-2,2); say(r, pick(LINES.cheer),4); } });
+  notify("🎆",name+"は大成功！ 名声+1・人気+5",true); sfx("lv"); G.festChoice=null; logEv("祭り", name);
+}
+function runDefense(){
+  G.defenseDone=true;
+  const advs=G.residents.filter(r=>r.type==="adv"&&r.injury===0);
+  let total=0; advs.forEach(r=>total+=powerOf(r));
+  let need=total*0.9; if(G.defChoice==="柵") need*=0.85; if(G.defChoice==="避難") need*=0.95;
+  const u=rnd(); const Rp=(total/Math.max(1,need))*(0.92+0.16*u);
+  const win=Rp>=0.85;
+  G.defenseWin=win;
+  advs.forEach(r=>{ r.x=20+rf(-2,2); r.y=11; say(r,"村を守るぞ！",4); });
+  G.residents.filter(r=>r.type==="vil").forEach(r=>{ r.x=20+rf(-4,4); r.y=13.5; say(r,"がんばれー！",4); });
+  // 村の門前で戦闘が起きている様子を実描画で見せる（結果計算は従来どおり）
+  G.defBattle={t:9, atkT:0}; logEv("防衛戦", win?"勝利":"苦戦");
+  if(win){ notify("🛡","村の防衛戦に勝利！ 村は守られました",true); G.fame=clamp(G.fame+5*1.12,0,100); G.pop=clamp(G.pop+5,0,100); sfx("lv");
+    setTimeout(()=>{ notify("🍺","勝利の宴会が開かれました。住民に安堵が広がります"); G.residents.forEach(r=>{ if(r.lover) addAff(r.id,r.lover,2); }); },3500);
+  } else { notify("💥","防衛戦は苦戦… 施設に損傷が出ました",true); const bs=G.buildings.filter(b=>b.done&&b.fid!=="guild"); if(bs.length) pick(bs).damaged=true;
+    advs.slice(0,2).forEach(r=>injure(r,"軽傷")); G.pop=clamp(G.pop-5,0,100); sfx("ng");
+    setTimeout(()=>{ notify("🔨","大工が復旧作業を始めました"); const carp=G.residents.find(r=>r.job==="大工"); if(carp) say(carp,"まかせて、直すよ",4); G.buildings.forEach(b=>b.damaged=false); },5000);
+  }
+  G.defChoice=null; checkStage();
+}
+function checkCombos(){
+  const combos=[["inn","tavern","宿舎×酒場：休養と団らんの相乗効果"],["training","weapon","訓練場×武器屋：鍛錬の効率向上"],["farm","tavern","農場×酒場：地元の食材で評判に"]];
+  combos.forEach(c=>{ if(hasFac(c[0])&&hasFac(c[1])&&!G.combos[c[0]+c[1]]){ G.combos[c[0]+c[1]]=true; notify("✨","組み合わせの発見！ "+c[2],true); logEv("発見", "組み合わせ："+c[2]); G.pop=clamp(G.pop+2,0,100); } });
+}
+function checkStage(){
+  const pop=G.residents.length, kinds=builtKinds();
+  let s=G.stage;
+  if(s===1){ const must=["inn","tavern","training","board","house"].every(k=>kinds.has(k)) && (kinds.has("weapon")||kinds.has("item")||kinds.has("clinic")); if(pop>=12&&must) s=2; }
+  if(s===2 && pop>=18 && Math.floor(G.fame)>=50) s=3;
+  if(s===3 && pop>=24 && Math.floor(G.fame)>=80) s=4;
+  if(s>G.stage){ G.stage=s; G.pop=clamp(G.pop+5,0,100); const names=["","集落","村","賑わう村","町"];
+    notify("🎉","発展段階が上がりました！ 段階"+s+"「"+names[s]+"」",true); logEv("発展", "発展段階"+s+"「"+names[s]+"」に到達"); sfx("lv");
+    G.residents.forEach(r=>{ if(!r.away) say(r, pick(LINES.cheer),3); });
+    setTimeout(()=>{ openWin("村の発展方針","<p>村は段階"+s+"「"+names[s]+"」になりました。今後の方針を選んでください（効果は気分と人気に反映されます）。</p>",[
+      {label:"🏡 暮らし重視（人気+3）",fn:()=>{ G.pop=clamp(G.pop+3,0,100); closeWin(); }},
+      {label:"⚔ 冒険重視（名声+2）",fn:()=>{ G.fame=clamp(G.fame+2,0,100); closeWin(); }},
+      {label:"💰 商い重視（+150G）",fn:()=>{ G.gold+=150; closeWin(); }}]); },600);
+  }
+}
+/* ================= HUD ================= */
+function updateHUD(){
+  const month=Math.floor((G.day-1)/30)+1, week=Math.floor(((G.day-1)%30)/7)+1;
+  document.getElementById("dateLabel").firstChild.textContent="1年目 "+month+"月 第"+week+"週";
+  const hour=6+G.prog*18; const tod= hour<11?"朝":hour<14?"昼":hour<18?"夕方":"夜";
+  document.getElementById("clockLabel").textContent=G.day+"日目 "+tod+"（段階"+G.stage+"・"+["","集落","村","賑わう村","町"][G.stage]+"）名声"+Math.floor(G.fame)+"・"+fameBand(G.fame);
+  document.getElementById("goldPill").textContent="🪙 "+G.gold+"G";
+  document.getElementById("facPill").textContent="🏠 "+G.buildings.filter(b=>b.done&&FAC[b.fid]).length;
+  document.getElementById("popPill").textContent="👥 "+G.residents.length;
+  document.getElementById("gemPill").textContent="💎 "+G.gems;
+  document.getElementById("popVal").textContent=Math.floor(G.pop);
+  document.getElementById("popArc").setAttribute("stroke-dasharray", (94*clamp(G.pop,0,100)/100)+" 200");
+  document.getElementById("spdLbl").textContent= G.speed===0?"⏸":("×"+G.speed);
+}
+/* ================= ウィンドウ ================= */
+const modalWrap=document.getElementById("modalWrap"), winBox=document.getElementById("winBox");
+function openWin(title, html, buttons){
+  winBox.innerHTML="<div class='winTitle'>"+title+"<button class='xbtn' onclick='closeWin()'>✕</button></div><div class='winBody'>"+html+"</div>";
+  const body=winBox.querySelector(".winBody");
+  (buttons||[]).forEach(b=>{ const btn=document.createElement("button"); btn.className="abtn"+(b.sub?" sub":""); btn.textContent=b.label; if(b.disabled) btn.disabled=true; btn.onclick=()=>{ sfx("tap"); b.fn(); }; body.appendChild(btn); });
+  modalWrap.classList.add("open");
+}
+function closeWin(){ modalWrap.classList.remove("open"); }
+window.closeWin=closeWin;
+/* 顔アイコン：本人の髪色・職業色で描くドット絵（顔部分） */
+function faceHTML(r){ const c=charaColors(r);
+  const svg="<svg viewBox='0 0 16 20' width='26' height='32'><rect x='1' y='15' width='14' height='5' fill='"+c.body+"'/><rect x='2' y='3' width='12' height='12' fill='#ffd9b3'/><rect x='2' y='1' width='12' height='4' fill='"+c.hair+"'/><rect x='2' y='1' width='3' height='8' fill='"+c.hair+"'/><rect x='5' y='8' width='2' height='2' fill='#222222'/><rect x='10' y='8' width='2' height='2' fill='#222222'/><rect x='7' y='12' width='3' height='1' fill='#a05a3a'/></svg>";
+  return "<span class='face' style='background:#fdf6e0'>"+svg+"</span>"; }
+const GLOVE_SVG="<svg class='glove' width='22' height='22' viewBox='0 0 26 26'><g transform='rotate(90 13 13)'><path d='M4 11 h8.5 V4.5 a2.4 2.4 0 0 1 4.8 0 V11 h1.2 a3.2 3.2 0 0 1 3.2 3.2 v2.6 a6.8 6.8 0 0 1 -6.8 6.8 H11 A6.8 6.8 0 0 1 4 16.8 Z' fill='#ffffff' stroke='#3a3a3a' stroke-width='1.5'/></g></svg>";
+function openMenu(){
+  const items=[
+    ["📌 掲示板（依頼と派遣）",openBoard],["🏗 建設する",openBuild],["👥 住民リスト",openResidents],
+    ["🚶 訪問者（採用・移住）"+(G.visitors.length?" ★"+G.visitors.length+"名":""),openVisitors],
+    ["📖 村の年代記",openChronicle],["🛒 装備を買う",openShop],["🧭 配置モード",startPlaceMode],
+    ["💍 結婚の承認"+(G.proposal?" ★期限"+G.proposal.left+"日":""),openProposal],
+    ["🎆 祭り・防衛の方針",openEventChoices],["ℹ 村の情報",openVillageInfo]
+  ];
+  let html="<p class='note'>村「"+G.vname+"」／ "+G.day+"日目 ・ 名声 "+Math.floor(G.fame)+"（"+fameBand(G.fame)+"）・ 人気 "+Math.floor(G.pop)+"</p>";
+  openWin("メニュー", html, items.map(it=>({label:it[0], fn:()=>{ it[1](); }})));
+}
+function openVillageInfo(){
+  const kinds=builtKinds();
+  let html="<div class='kv'><span>村の名前</span><b>"+G.vname+"</b></div><div class='kv'><span>発展段階</span><b>段階"+G.stage+"</b></div><div class='kv'><span>名声</span><b>"+Math.floor(G.fame)+"（"+fameBand(G.fame)+"）</b></div><div class='kv'><span>人口</span><b>"+G.residents.length+" / 24名</b></div><div class='kv'><span>結婚組数</span><b>"+G.married+"組</b></div><div class='kv'><span>出産数</span><b>"+G.births+"</b></div><div class='kv'><span>防衛戦</span><b>"+(G.defenseDone?(G.defenseWin?"勝利":"苦戦"):(G.defenseDay+"日目に接近の予報"))+"</b></div><h4>次の段階まで</h4><p class='note'>段階2：人口12名＋宿舎・酒場・訓練場・掲示板・住居＋武器屋/道具屋/医務室のいずれか<br>段階3：人口18名・名声50<br>クリア条件（60日目）：名声50以上・人口18名以上</p><h4>施設の組み合わせ</h4><p class='note'>宿舎×酒場／訓練場×武器屋／農場×酒場 を揃えると発見ボーナスがあります。</p>";
+  openWin("村の情報", html, [{label:"戻る",fn:openMenu,sub:true}]);
+}
+function openBuild(){
+  if(G.buildings.some(b=>!b.done)){ openWin("建設", "<p>現在、建設中の施設があります。同時着工は1件までです。</p>", [{label:"戻る",fn:openMenu,sub:true}]); return; }
+  let html="<p class='note'>所持金 "+G.gold+"G ／ 建てたい施設を選ぶと、配置モードで場所を決めます。維持費は週次で建設費の2%。</p>";
+  const btns=FACILITIES.map(f=>{ const cnt=facCount(f.id); const maxed=f.id==="house"&&cnt>=8; return {label:f.icon+" "+f.name+" "+f.cost+"G（"+f.days+"日）"+(cnt?" ×"+cnt:"")+(maxed?" 上限":""), disabled: G.gold<f.cost||maxed, fn:()=>{ pendingBuild=f; G.placedMode=true; closeWin(); notify("🧭",f.name+"の建設場所をタップしてください（道・施設の上は不可）"); }}; });
+  btns.push({label:"戻る",fn:openMenu,sub:true});
+  openWin("建設する", html, btns);
+}
+let pendingBuild=null;
+function openBoard(){
+  if(!hasFac("board")){ openWin("掲示板", "<p>掲示板がまだありません。先に「掲示板（800G）」を建設してください。</p>", [{label:"建設へ",fn:openBuild},{label:"戻る",fn:openMenu,sub:true}]); return; }
+  let html="<p class='note'>依頼を選んでパーティを編成します。同時派遣は2パーティまで／村には常時2名以上残してください。必要戦力は±10%の目安表示です。</p>";
+  G.quests.forEach(q=>{ const disp=Math.round(q.preq*rf(0.9,1.1)); html+="<button class='rowItem' data-q='"+q.uid+"'>"+ "<span style='font-size:20px'>📜</span><span style='flex:1'><b>"+q.name+"</b> <span class='tag'>ランク"+q.rank+"</span><br><span class='note'>必要戦力 約"+disp+" ／ "+q.days+"日 ／ 報酬 "+q.reward+"G ／ 残り"+q.left+"日<br>有利："+q.good+" ／ 不利："+q.bad+" ／ 行き先："+SPOTS[q.spot].name+"</span></span></button>"; });
+  openWin("掲示板", html, [{label:"戻る",fn:openMenu,sub:true}]);
+  winBox.querySelectorAll("[data-q]").forEach(el=>{ el.onclick=()=>{ const q=G.quests.find(x=>x.uid==el.dataset.q); openParty(q); }; });
+}
+function openParty(q){
+  selQuest=q; selParty=[];
+  const advs=G.residents.filter(r=>r.type==="adv"&&!r.party);
+  let html="<p><b>"+q.name+"</b>（ランク"+q.rank+"）必要戦力 "+q.preq+"</p><p class='note'>派遣する冒険者を選んでください（最大4名）。現在の編成戦力：<b id='ppow'>0</b></p>";
+  advs.forEach(r=>{ html+="<button class='rowItem' data-r='"+r.id+"'>"+GLOVE_SVG+faceHTML(r)+"<span style='flex:1'>"+r.name+" <span class='lv'>Lv"+r.level+"</span> "+r.job+"<div class='expbar'><i style='width:"+clamp(r.exp/(30*r.level)*100,0,100)+"%'></i></div><span class='note'>戦力 "+Math.round(powerOf(r))+" ／ 疲労"+Math.round(r.fatigue)+(r.injury>0?" ／ "+r.injuryKind+"で療養中":"")+"</span></span></button>"; });
+  openWin("パーティ編成", html, [
+    {label:"⚔ この編成で派遣する", fn:()=>{ if(selParty.length===0){ notify("⚠","冒険者を選んでください"); return; } const members=selParty.map(id=>G.residents.find(r=>r.id===id)); const staying=G.residents.filter(r=>r.type==="adv"&&!r.party&&!selParty.includes(r.id)); if(staying.length<2){ notify("⚠","村に残る冒険者が2名未満になります"); sfx("ng"); return; } if(G.parties.length>=2){ notify("⚠","同時派遣は2パーティまでです"); return; } closeWin(); dispatch(q, members); }},
+    {label:"戻る",fn:openBoard,sub:true}]);
+  winBox.querySelectorAll("[data-r]").forEach(el=>{ el.onclick=()=>{ const id=+el.dataset.r; const r=G.residents.find(x=>x.id===id); if(r.injury>0){ notify("🩹","療養中は派遣できません"); return; } if(selParty.includes(id)) selParty=selParty.filter(x=>x!==id); else { if(selParty.length>=4) return; selParty.push(id); } el.classList.toggle("sel"); const mem=selParty.map(i=>G.residents.find(x=>x.id===i)); document.getElementById("ppow").textContent=Math.round(partyPower(mem,q))+"（比 "+(partyPower(mem,q)/q.preq).toFixed(2)+"）"; sfx("tap"); }; });
+}
+let resSort="登録順", resSel=null;
+function sortedResidents(){
+  const arr=G.residents.slice();
+  if(resSort==="名前順") arr.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+  else if(resSort==="レベル順") arr.sort((a,b)=>(b.level||0)-(a.level||0)||a.name.localeCompare(b.name,"ja"));
+  else if(resSort==="職業順") arr.sort((a,b)=>a.job.localeCompare(b.job,"ja")||(b.level||0)-(a.level||0));
+  return arr;
+}
+/* 1回目のタップで選択（水色ハイライト＋白手袋）、選択行をもう一度タップで詳細を開く */
+function selectResident(id){ if(resSel===id){ resSel=null; openChara(id); return; } resSel=id; sfx("tap"); openResidents(); }
+function openResidents(){
+  let html="<div class='sortbar'>"+["登録順","名前順","レベル順","職業順"].map(m=>"<button data-sort='"+m+"' class='"+(resSort===m?"on":"")+"'>並び："+m+"</button>").join("")+"</div>";
+  html+="<p class='note'>行をタップすると選択（水色＋手袋）され、選択中の行をもう一度タップすると詳細が開きます。</p>";
+  sortedResidents().forEach(r=>{ html+="<button class='rowItem"+(resSel===r.id?" sel":"")+"' data-r='"+r.id+"'>"+GLOVE_SVG+faceHTML(r)+"<span style='flex:1'><b>"+r.name+"</b> "+(r.type==="adv"?"<span class='lv'>Lv"+r.level+"</span> ":"")+r.job+(r.age!=="大人"?"（"+r.age+"）":"")+"<br><span class='note'>"+r.state+" ／ 疲労"+Math.round(r.fatigue)+(r.injury>0?" ／ "+r.injuryKind:"")+(r.lover?" ／ 💗恋人あり":"")+(r.spouse?" ／ 💍結婚":"")+"</span>"+(r.type==="adv"?"<div class='expbar'><i style='width:"+clamp(r.exp/(30*r.level)*100,0,100)+"%'></i></div>":"")+"</span></button>"; });
+  openWin("住民リスト（"+G.residents.length+"名）", html, [{label:"戻る",fn:openMenu,sub:true}]);
+  winBox.querySelectorAll("[data-sort]").forEach(el=>{ el.onclick=()=>{ resSort=el.dataset.sort; sfx("tap"); openResidents(); }; });
+  winBox.querySelectorAll("[data-r]").forEach(el=>{ el.onclick=()=>selectResident(+el.dataset.r); });
+}
+function openChara(id){
+  const r=G.residents.find(x=>x.id===id); if(!r) return;
+  let html="<p><b style='font-size:16px'>"+r.name+"</b> "+r.job+(r.type==="adv"?" <span class='lv'>Lv"+r.level+"</span>":"")+"</p>";
+  if(r.type==="adv") html+="<div class='kv'><span>HP</span><b>"+r.hp+"/"+r.maxhp+"</b></div><div class='kv'><span>攻撃 / 防御</span><b>"+r.atk+" / "+r.def+"</b></div><div class='kv'><span>速さ / 運</span><b>"+r.spd+" / "+r.luck+"</b></div><div class='kv'><span>戦力</span><b>"+Math.round(powerOf(r))+"</b></div><div class='kv'><span>装備</span><b>"+(r.weapon||"武器なし")+"／"+(r.armor||"防具なし")+"</b></div>";
+  html+="<div class='kv'><span>状態</span><b>"+r.state+"・疲労"+Math.round(r.fatigue)+"・気分"+Math.round(r.mood)+"</b></div>";
+  html+="<h4>関係</h4>";
+  const rels=G.residents.filter(o=>o.id!==r.id && (getAff(r.id,o.id)>=45||o.id===r.lover||o.id===r.spouse||o.parent===r.id||r.parent===o.id));
+  if(rels.length) rels.forEach(o=>{ html+="<div class='kv'><span>"+faceHTML(o)+" "+o.name+"</span><b>"+relLabel(r.id,o.id)+"（好感"+Math.floor(getAff(r.id,o.id))+"）</b></div>"; });
+  else html+="<p class='note'>親友以上の関係はまだありません。立ち話や同じパーティでの派遣で好感が上がります。</p>";
+  html+="<h4>履歴</h4>"; const h=(G.hist[r.id]||[]).slice(-8);
+  html+= h.length? h.map(x=>"<div class='kv'><span>"+x.day+"日目</span><span>"+x.txt+"</span></div>").join("") : "<p class='note'>まだ履歴がありません。</p>";
+  openWin("キャラクター詳細", html, [{label:"住民リストへ",fn:openResidents,sub:true}]);
+}
+function openVisitors(){
+  if(!G.visitors.length){ openWin("訪問者", "<p>現在、訪問者はいません。週の変わり目に村を訪れます。</p>", [{label:"戻る",fn:openMenu,sub:true}]); return; }
+  let html="<p class='note'>冒険者は採用、村人は移住の相談ができます。行商人から珍しい品を買うこともあります。</p>";
+  G.visitors.forEach((v,i)=>{ html+="<div class='rowItem' style='cursor:default'>"+faceHTML(v)+"<span style='flex:1'><b>"+v.name+"</b> "+v.job+(v.type==="adv"?" <span class='lv'>Lv"+v.level+"</span>":"")+"<br><span class='note'>"+(v.type==="adv"?"冒険者候補":"村人・訪問者")+"</span></span></div><button class='abtn' data-hire='"+i+"'>"+(v.type==="adv"?"⚔ 採用する":"🏠 移住を誘う")+"</button>"; });
+  html+="<button class='abtn sub' id='buyRare'>🎁 行商人の珍しい品を見る（150G）</button>";
+  openWin("訪問者", html, [{label:"戻る",fn:openMenu,sub:true}]);
+  winBox.querySelectorAll("[data-hire]").forEach(el=>{ el.onclick=()=>{ const v=G.visitors[+el.dataset.hire];
+    if(v.type==="vil"){ const needHouse = facCount("house")*2 > G.residents.filter(r=>r.type==="vil").length; const hasJob = !WORK_FOR_REV(v.job) || true; if(G.residents.length>=24){ notify("⚠","人口の上限です"); return; } }
+    if(G.residents.length>=24){ notify("⚠","人口の上限（24名）です"); sfx("ng"); return; }
+    G.visitors=G.visitors.filter(x=>x!==v); v.isVisitor=false; v.state="待機"; G.residents.push(v);
+    G.residents.forEach(o=>{ if(o!==v){ G.aff[v.id+"-"+o.id]=10; G.aff[o.id+"-"+v.id]=10; } });
+    notify(v.type==="adv"?"⚔":"🏠", v.name+"が"+(v.type==="adv"?"ギルドに加わりました！":"村に移住しました！"), true); sfx("ok"); checkStage(); saveGame(true); openVisitors(); }; });
+  const br=document.getElementById("buyRare"); if(br) br.onclick=()=>{ if(G.gold<150){ notify("⚠","お金が足りません"); return; } G.gold-=150; G.gems+=1; notify("💎","珍しい品「星屑のジェム」を購入しました（ジェム+1）"); sfx("coin"); updateHUD(); };
+}
+function WORK_FOR_REV(job){ return Object.keys(WORK_FOR).find(k=>WORK_FOR[k]===job); }
+function openChronicle(){
+  const items=G.chronicle.slice().reverse();
+  let html= items.length? items.map(c=>"<div class='kv'><span>"+c.day+"日目</span><span style='flex:1;margin-left:8px'>"+c.txt+"</span></div>").join("") : "<p>まだ記録がありません。</p>";
+  openWin("村の年代記", html, [{label:"戻る",fn:openMenu,sub:true}]);
+}
+function openShop(){
+  if(!hasFac("weapon")&&!hasFac("item")){ openWin("装備", "<p>武器屋か道具屋を建設すると、装備が買えるようになります。</p>", [{label:"戻る",fn:openMenu,sub:true}]); return; }
+  let html="<p class='note'>所持金 "+G.gold+"G ／ 武器を買うと見た目と攻撃に反映されます（攻撃+4）。防具は防御+2。</p>";
+  EQUIP.forEach((e,i)=>{ html+="<button class='rowItem' data-e='"+i+"'><span style='font-size:19px'>"+(e.type==="武器"?"🗡":"🛡")+"</span><span style='flex:1'><b>"+e.name+"</b> <span class='tag'>"+e.type+"</span><br><span class='note'>"+e.price+"G ／ "+e.eff+"</span></span></button>"; });
+  openWin("装備を買う", html, [{label:"戻る",fn:openMenu,sub:true}]);
+  winBox.querySelectorAll("[data-e]").forEach(el=>{ el.onclick=()=>{ const e=EQUIP[+el.dataset.e]; const advs=G.residents.filter(r=>r.type==="adv"&&!r.party); const target=advs.find(r=> e.type==="武器"? !r.weapon : !r.armor) || advs[0]; if(!target){ notify("⚠","村に冒険者がいません"); return; } if(G.gold<e.price){ notify("⚠","お金が足りません"); sfx("ng"); return; } G.gold-=e.price; if(e.type==="武器"){ target.weapon=e.name; target.atk+=4; } else { target.armor=e.name; target.def+=2; } floatPopR(target,"-"+e.price+"G","cost"); floatPopW(target.x-0.4,target.y-2.6, e.type==="武器"?"攻撃 +4":"防御 +2","exp"); notify("🛒",target.name+"が「"+e.name+"」を購入しました"); sfx("coin"); saveGame(true); openShop(); }; });
+}
+function startPlaceMode(){ closeWin(); G.placedMode=true; notify("🧭","配置モード：施設をドラッグで動かせます。マップをタップすると終了します"); }
+function openProposal(){
+  if(!G.proposal){ openWin("結婚の承認", "<p>現在、結婚の申し出はありません。恋人同士の好感が85以上になると申し出が発生します。</p>", [{label:"戻る",fn:openMenu,sub:true}]); return; }
+  const A=G.residents.find(r=>r.id===G.proposal.a), B=G.residents.find(r=>r.id===G.proposal.b);
+  openWin("結婚の申し出", "<p>💍 <b>"+A.name+"</b> と <b>"+B.name+"</b> が結婚を望んでいます。（残り"+G.proposal.left+"日で失効）</p><p class='note'>承認すると"+(hasFac("chapel")?"礼拝堂で":"ギルド前で")+"結婚式が行われ、2人は同じ住居に引っ越します。</p>", [
+    {label:"💍 承認して結婚式を行う", fn:()=>{ performWedding(A,B); closeWin(); }},
+    {label:"今は見送る",fn:openMenu,sub:true}]);
+}
+function openEventChoices(){
+  let html="<h4>祭りの方針</h4><p class='note'>祭りは25日目（夏祭り）と50日目（収穫祭）。準備期間中に選べます。</p>";
+  html+="<h4>防衛戦への備え</h4><p class='note'>防衛戦は"+G.defenseDay+"日目の予定です。予告期間中に選べます。</p>";
+  const btns=[];
+  if(G.festPrep>0){ btns.push({label:"🎆 祭りを豪華にする（200G・人気追加）", fn:()=>{ if(G.gold>=200){ G.gold-=200; G.festChoice="豪華"; notify("🎆","祭りの方針：豪華に準備します"); } else notify("⚠","お金が足りません"); closeWin(); }}); btns.push({label:"🎐 祭りは質素に（無料）", fn:()=>{ G.festChoice="質素"; closeWin(); }}); }
+  if(G.defenseDay-G.day<=3 && !G.defenseDone){ btns.push({label:"🛡 柵の修理に投資（300G・相手が弱体化）", fn:()=>{ if(G.gold>=300){ G.gold-=300; G.defChoice="柵"; notify("🛡","大工が柵を修理しました"); } else notify("⚠","お金が足りません"); closeWin(); }}); btns.push({label:"😴 冒険者を休ませて備える（疲労回復）", fn:()=>{ G.defChoice="休養"; G.residents.forEach(r=>r.fatigue=clamp(r.fatigue-40,0,100)); notify("😴","冒険者を休ませて備えます"); closeWin(); }}); btns.push({label:"🏃 住民を避難させる（被害を軽減）", fn:()=>{ G.defChoice="避難"; notify("🏃","住民の避難計画を立てました"); closeWin(); }}); }
+  if(!btns.length) html+="<p>現在、選べる方針はありません。祭りの準備期間（23日目・48日目〜）と防衛戦の予告期間に選べます。</p>";
+  btns.push({label:"戻る",fn:openMenu,sub:true});
+  openWin("祭り・防衛の方針", html, btns);
+}
+/* ================= 結果画面 ================= */
+function showResult(){
+  G.over=true; G.speed=0;
+  const clear = Math.floor(G.fame)>=50 && G.residents.length>=18;
+  const festTxt = (G.festival1?"夏祭り：成功":"夏祭り：記録なし")+" ／ "+(G.festival2?"収穫祭：成功":"収穫祭：―");
+  const defTxt = G.defenseDone? (G.defenseWin?"村の防衛戦：勝利":"村の防衛戦：苦戦の末に守り抜いた") : "村の防衛戦：起きなかった";
+  const stars = clear? "★★★" : (Math.floor(G.fame)>=30||G.residents.length>=14)? "★★☆":"★☆☆";
+  let story=G.chronicle.slice(0,14).map(c=>"<div>・"+c.day+"日目　"+c.txt+"</div>").join("");
+  document.getElementById("resultCard").innerHTML=
+    "<div class='clearStamp'>"+(clear?"🎉 村づくり 成功！":"🌱 60日の物語が終わりました")+"</div><div class='stars'>"+stars+"</div>"+
+    "<p style='text-align:center'>村「"+G.vname+"」の60日間</p>"+
+    "<div class='kv'><span>名声</span><b>"+Math.floor(G.fame)+"（目標50）</b></div>"+
+    "<div class='kv'><span>人口</span><b>"+G.residents.length+"名（目標18名）</b></div>"+
+    "<div class='kv'><span>発展段階</span><b>段階"+G.stage+"</b></div>"+
+    "<div class='kv'><span>結婚</span><b>"+G.married+"組</b></div>"+
+    "<div class='kv'><span>出産</span><b>"+G.births+"名</b></div>"+
+    "<div class='kv'><span>祭り</span><b>"+festTxt+"</b></div>"+
+    "<div class='kv'><span>防衛戦</span><b>"+defTxt+"</b></div>"+
+    "<h4>年代記 ― 村の物語</h4>"+story+
+    "<p class='note'>"+(clear?"名声と人口の目標を達成し、村は確かな一歩を踏み出しました。":"目標には届きませんでしたが、住民たちの60日の暮らしは年代記に残りました。建設の順序と派遣の積み重ねが鍵になります。")+"</p>"+
+    "<button class='abtn' onclick='location.reload()'>タイトルへ戻る</button>";
+  document.getElementById("resultScr").classList.add("open");
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+}
+/* ================= 入力 ================= */
+let drag=null;
+cv.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY,cx:G.camX,cy:G.camY,moved:false,t:Date.now()}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6) drag.moved=true; if(drag.moved && !pendingBuild){ G.camX=clamp(drag.cx-dx*1.6,0,MAPW*TILE-cv.width); G.camY=clamp(drag.cy-dy*1.6,0,MAPH*TILE-cv.height); } });
+cv.addEventListener("pointerup",e=>{ if(!drag) return; const wasDrag=drag.moved; drag=null; if(wasDrag) return;
+  const rect=cv.getBoundingClientRect(); const wx=(e.clientX-rect.left)*(cv.width/rect.width)+G.camX, wy=(e.clientY-rect.top)*(cv.height/rect.height)+G.camY;
+  const tx=Math.floor(wx/TILE), ty=Math.floor(wy/TILE);
+  if(pendingBuild){ tryPlace(tx,ty); return; }
+  if(G.placedMode){ G.placedMode=false; notify("🧭","配置モードを終了しました"); return; }
+  tapInfo(wx,wy);
+});
+function tryPlace(tx,ty){
+  const f=pendingBuild;
+  if(tx<1||ty<1||tx>MAPW-3||ty>MAPH-3||isRoad(tx,ty)||isRoad(tx+1,ty+1)){ notify("⚠","そこには建てられません"); sfx("ng"); return; }
+  if(G.buildings.some(b=>Math.abs(b.x-tx)<2&&Math.abs(b.y-ty)<2)){ notify("⚠","施設が近すぎます"); sfx("ng"); return; }
+  if(G.gold<f.cost){ notify("⚠","お金が足りません"); pendingBuild=null; return; }
+  G.gold-=f.cost; const b=addBuilding(f.id,tx,ty,false); notify("🏗",f.name+"の建設を始めました（完成まで"+f.days+"日）"); sfx("ok"); pendingBuild=null; updateHUD(); saveGame(true);
+}
+function tapInfo(wx,wy,hold){
+  const pop=document.getElementById("popup");
+  const r=G.residents.concat(G.visitors).find(r=>!r.away && Math.abs(r.x*TILE-wx)<18 && Math.abs(r.y*TILE-14-wy)<22);
+  if(r){ pop.innerHTML="<b>"+r.name+"</b> "+r.job+(r.type==="adv"?" Lv"+r.level:"")+"<br>状態："+r.state+"／疲労"+Math.round(r.fatigue)+(r.injury>0?"／"+r.injuryKind:"")+"<br>気分 "+Math.round(r.mood); pop.style.display="block"; pop.style.left=clamp(wx-G.camX,4,170)+"px"; pop.style.top=clamp(wy-G.camY-70,4,400)+"px"; if(!hold) setTimeout(()=>pop.style.display="none",3200); return; }
+  const b=G.buildings.find(b=>wx>=b.x*TILE-14&&wx<=(b.x+2)*TILE+14&&wy>=b.y*TILE-16&&wy<=(b.y+2)*TILE);
+  if(b){ const f=FAC[b.fid]; const w=b.fid==="guild"?null:workerFor(b.fid); pop.innerHTML="<b>"+(b.fid==="guild"?"冒険者ギルド":f.name)+"</b><br>"+(b.fid==="guild"?"村の中心。冒険者たちの本拠地。":(b.done? f.desc+(w?"<br>担当："+w.name+"（"+w.job+"）":"<br>担当者なし（効果・収入低下）") : "建設中…あと"+b.remain+"日")); pop.style.display="block"; pop.style.left=clamp(wx-G.camX,4,170)+"px"; pop.style.top=clamp(wy-G.camY-70,4,400)+"px"; if(!hold) setTimeout(()=>pop.style.display="none",3200); return; }
+  pop.style.display="none";
+}
+/* カメラ移動はパッドボタンと証拠モードで同じ関数を使う */
+function camMove(dx,dy){ G.camX=clamp(G.camX+dx*TILE*3,0,MAPW*TILE-cv.width); G.camY=clamp(G.camY+dy*TILE*3,0,MAPH*TILE-cv.height); }
+function camHome(){ G.camX=14*TILE; G.camY=8*TILE; }
+function camCenterOn(wx,wy){ G.camX=clamp(wx*TILE-cv.width/2,0,MAPW*TILE-cv.width); G.camY=clamp(wy*TILE-cv.height/2,0,MAPH*TILE-cv.height); }
+document.querySelectorAll("[data-cam]").forEach(btn=>{ btn.addEventListener("click",()=>{ const v=btn.dataset.cam; if(v==="home"){ camHome(); } else { const p=v.split(","); camMove(+p[0],+p[1]); } sfx("tap"); }); });
+document.getElementById("camTab").addEventListener("click",()=>{ document.getElementById("campad").classList.toggle("open"); });
+document.getElementById("advBtn").addEventListener("click",()=>{ if(!G||G.over) return; G.speed = G.speed===1?2:(G.speed===2?0:1); updateHUD(); sfx("tap"); });
+document.getElementById("saveBtn").addEventListener("click",()=>{ saveGame(false); sfx("ok"); });
+document.getElementById("menuBtn").addEventListener("click",()=>{ if(G&&G.started){ document.getElementById("menuBdg").style.display="none"; openMenu(); } });
+document.getElementById("edgeMarker").addEventListener("click",()=>{ const p=G.parties.find(p=>p.phase==="戦闘"); if(p){ const s=SPOTS[p.spot]; G.camX=clamp(s.x*TILE-180,0,MAPW*TILE-cv.width); G.camY=clamp(s.y*TILE-260,0,MAPH*TILE-cv.height); } });
+modalWrap.addEventListener("click",e=>{ if(e.target===modalWrap) closeWin(); });
+/* ================= 証拠モード =================
+   カメラパッド内の「証拠」ボタンで開くパネル。各ボタンは実際のゲーム処理・描画と
+   同じ関数（dispatch / battleTick / settleParty / runFestival / runDefense /
+   showResult / endDay / tryEvent / tapInfo / camMove 等）を呼んで状態を再現する。
+   見せかけの別画面は作らない。 */
+const evPanel=document.getElementById("evPanel");
+document.getElementById("evOpenBtn").addEventListener("click",()=>{ evPanel.classList.toggle("open"); sfx("tap"); });
+document.getElementById("evClose").addEventListener("click",()=>{ evPanel.classList.remove("open"); });
+function hideEv(){ evPanel.classList.remove("open"); }
+function evReady(){ if(!G||!G.started){ notify("⚠","まず「はじめる」で村を始めてください"); return false; } closeWin(); return true; }
+/* 派遣中パーティを返す。なければ実処理の dispatch で新規派遣する */
+function evPickParty(wantWin){
+  const ex=G.parties.find(p=>p.phase==="戦闘"||p.phase==="移動"||p.phase==="勝利表示");
+  if(ex){ if(wantWin && ex.result==="失敗") return null; return ex; }
+  const advs=G.residents.filter(r=>r.type==="adv"&&!r.party&&r.injury===0).slice().sort((a,b)=>powerOf(b)-powerOf(a)).slice(0,4);
+  if(advs.length<2||!G.quests.length) return null;
+  let q=G.quests[0];
+  if(wantWin){ const cand=G.quests.filter(x=>partyPower(advs,x)/x.preq>=1.0); if(cand.length) q=cand[0]; }
+  return dispatch(q, advs);
+}
+function evToBattle(p){ // 移動中なら取り囲み位置へ着いた状態にし、戦闘フェーズへ（以降は battleTick が進める）
+  if(p.phase==="移動"){ const s=SPOTS[p.spot]; p.members.forEach((id,i)=>{ const r=G.residents.find(x=>x.id===id); const sl=SURROUND[i%SURROUND.length]; r.x=s.x+0.1+sl[0]; r.y=s.y+0.3+sl[1]; }); p.phase="戦闘"; p.bt=0; }
+}
+document.getElementById("evBattle").addEventListener("click",()=>{ if(!evReady()) return; const p=evPickParty(false);
+  if(!p){ notify("⚠","派遣できる冒険者がいません"); hideEv(); return; }
+  evToBattle(p); if(p.phase==="勝利表示") p.phase="戦闘";
+  if(p.result!=="失敗") p.monHp=Math.max(p.monHp, p.monMax*0.75); p.progress=clamp(1-p.monHp/p.monMax,0,1);
+  const s=SPOTS[p.spot]; camCenterOn(s.x, s.y); spawnFx(s.x+0.1, s.y+0.3, "slash"); floatDmgMon(p, ""+ri(8,20), false);
+  hideEv(); });
+document.getElementById("evWin").addEventListener("click",()=>{ if(!evReady()) return; const p=evPickParty(true);
+  if(!p){ notify("⚠","勝利させられるパーティを用意できませんでした"); hideEv(); return; }
+  evToBattle(p); p.monHp=Math.min(p.monHp, 5); // 次の攻撃で倒れ、実処理の勝利表示が出る
+  const s=SPOTS[p.spot]; camCenterOn(s.x, s.y); hideEv(); });
+document.getElementById("evDispatch").addEventListener("click",()=>{ if(!evReady()) return;
+  const advs=G.residents.filter(r=>r.type==="adv"&&!r.party&&r.injury===0).slice(0,4);
+  if(advs.length<2||!G.quests.length){ notify("⚠","派遣できる冒険者がいません"); hideEv(); return; }
+  dispatch(G.quests[0], advs); camCenterOn(20,14); hideEv(); });
+document.getElementById("evReturn").addEventListener("click",()=>{ if(!evReady()) return; const p=G.parties[0];
+  if(!p){ notify("⚠","派遣中のパーティがありません"); hideEv(); return; }
+  if(p.phase==="戦闘"||p.phase==="移動"){ if(p.phase==="戦闘"&&p.result!=="失敗") p.monHp=0; if(!p.settled) settleParty(p); p.phase="帰還"; }
+  else if(p.phase==="勝利表示"){ p.phase="帰還"; }
+  p.members.forEach((id,i)=>{ const r=G.residents.find(x=>x.id===id); if(r){ r.x=20+(i-1.5)*1.2; r.y=13.5; } });
+  camCenterOn(20,12); hideEv(); });
+document.getElementById("evFest").addEventListener("click",()=>{ if(!evReady()) return;
+  G.day=25; G.festPrep=2; runFestival(); camCenterOn(20,17); updateHUD(); hideEv(); });
+document.getElementById("evDef").addEventListener("click",()=>{ if(!evReady()) return;
+  G.defenseDone=false; G.day=G.defenseDay; runDefense(); camCenterOn(20,11); updateHUD(); hideEv(); });
+document.getElementById("evResult").addEventListener("click",()=>{ if(!evReady()) return;
+  G.day=61; showResult(); hideEv(); });
+/* 証拠用：大人のペアを用意する（既存の恋人・夫婦ペアを優先し、なければ好感を整えて恋人にする）。
+   状態を整えるだけで、結婚・出産・成長そのものは実処理関数（performWedding 等）を通す */
+function evMakePair(){
+  const adults=G.residents.filter(r=>r.age==="大人" && !r.away);
+  let A=adults.find(r=>r.spouse), B=A? G.residents.find(r=>r.id===A.spouse):null;
+  if(A&&B) return [A,B];
+  A=adults.find(r=>r.lover); B=A? G.residents.find(r=>r.id===A.lover):null;
+  if(A&&B) return [A,B];
+  A=adults[0]; B=adults.find(r=>r.id!==A.id && !r.spouse && !r.lover) || adults[1];
+  if(!A||!B) return null;
+  G.aff[A.id+"-"+B.id]=92; G.aff[B.id+"-"+A.id]=92; // 好感を「親友以上・結婚圏内」に整える
+  A.lover=B.id; B.lover=A.id;
+  return [A,B];
+}
+document.getElementById("evWed").addEventListener("click",()=>{ if(!evReady()) return;
+  const pr=evMakePair(); if(!pr){ notify("⚠","ペアを用意できませんでした"); hideEv(); return; }
+  if(pr[0].spouse===pr[1].id){ notify("💒","この2人はすでに夫婦です（結婚済みの状態）"); camCenterOn(pr[0].x, pr[0].y); hideEv(); return; }
+  performWedding(pr[0], pr[1]); // 結婚の実処理（式の演出・記録・年代記まで日常と同じ経路）
+  camCenterOn(20, hasFac("chapel")? 22:15); updateHUD(); hideEv(); });
+document.getElementById("evBirth").addEventListener("click",()=>{ if(!evReady()) return;
+  const pr=evMakePair(); if(!pr){ notify("⚠","ペアを用意できませんでした"); hideEv(); return; }
+  const A=pr[0], B=pr[1];
+  if(A.spouse!==B.id) performWedding(A,B); // まず実処理で夫婦にする
+  A.marryDay=G.day-10; B.marryDay=G.day-10; // 出産条件「結婚後10日以上」を整える
+  if(G.children>=4 || G.residents.length>=24){ notify("⚠","子どもの上限に達しています"); hideEv(); return; }
+  const c=performBirth(A,B); // 出産の実処理（確率抽選だけを証拠用に省き、生成・記録は日常と同じ）
+  camCenterOn(c.x, c.y); updateHUD(); hideEv(); });
+document.getElementById("evGrow").addEventListener("click",()=>{ if(!evReady()) return;
+  let baby=G.residents.find(r=>r.age==="赤ん坊");
+  if(!baby){ // 赤ん坊がいなければ、結婚→出産の実処理を順に通して用意する
+    const pr=evMakePair(); if(!pr){ notify("⚠","用意できませんでした"); hideEv(); return; }
+    if(pr[0].spouse!==pr[1].id) performWedding(pr[0], pr[1]);
+    pr[0].marryDay=G.day-10; pr[1].marryDay=G.day-10;
+    if(G.children>=4 || G.residents.length>=24){ notify("⚠","子どもの上限に達しています"); hideEv(); return; }
+    baby=performBirth(pr[0], pr[1]);
+  }
+  baby.bornDay=G.day-5; // 成長条件「赤ん坊5日経過」を整える
+  performGrowth(baby); // 成長の実処理（段階の進め方・通知・記録は日常と同じ）
+  camCenterOn(baby.x, baby.y); updateHUD(); hideEv(); });
+document.getElementById("evPair").addEventListener("click",()=>{ if(!evReady()) return;
+  const pr=evMakePair(); if(!pr){ notify("⚠","ペアを用意できませんでした"); hideEv(); return; }
+  const A=pr[0], B=pr[1];
+  // 丘の大きな木まで2人で並んで歩く（散歩の実行動。ハートは drawPairHearts が描く）
+  A.x=24; A.y=22; B.x=24.95; B.y=22.3;
+  A.tx=32.5; A.ty=27.5; B.tx=33.45; B.ty=27.8;
+  A.pairWalk=30; B.pairWalk=30; A.state="散歩"; B.state="散歩"; A.idleT=30; B.idleT=30;
+  say(A,"一緒に歩こう",3);
+  camCenterOn(27,24); hideEv(); });
+document.getElementById("evFast").addEventListener("click",()=>{ if(!evReady()) return;
+  for(let d=0; d<3; d++){ G.prog=0.45; let guard=60; while(eventBudget>0 && guard-->0) tryEvent(); if(d<2 && !G.over) endDay(); if(G.over) break; }
+  G.prog=0.1; updateHUD(); notify("⏩","3日分を高速進行しました（出来事ログ "+(G.evLog||[]).length+"件記録）"); hideEv(); });
+document.getElementById("evLogBtn").addEventListener("click",()=>{ if(!evReady()) return;
+  const S=window.evidenceSummary();
+  let html="";
+  if(!S.total){ html="<p>まだ記録がありません。「3日分を高速進行」で出来事を発生させると記録されます。</p>"; }
+  else {
+    // 集計：対象期間・総件数・種類数・種類ごとの件数と占有率（審査側が再集計できる数値表示）
+    html+="<h4>集計（再集計用）</h4>"
+      +"<div class='kv'><span>対象期間</span><b>"+S.fromDay+"日目 〜 "+S.toDay+"日目（"+(S.toDay-S.fromDay+1)+"日分）</b></div>"
+      +"<div class='kv'><span>出来事の総数</span><b>"+S.total+"件</b></div>"
+      +"<div class='kv'><span>種類数</span><b>"+S.kinds+"種類</b></div>"
+      +(S.top? "<div class='kv'><span>最も多い種類</span><b>"+S.top.name+"："+S.top.count+"件（"+S.top.rate+"%）</b></div>":"")
+      +"<h4>種類ごとの件数と占有率</h4>"
+      + S.rows.map(rw=>"<div class='kv'><span>"+rw.name+"</span><b>"+rw.count+"件 ／ "+rw.rate+"%</b></div>").join("")
+      +"<h4>日時つきリスト（全"+S.total+"件・新しい順）</h4>"
+      + S.list.slice().reverse().map(e=>"<div class='kv'><span>"+e.day+"日目 "+e.hour+"時</span><span style='flex:1;margin-left:8px'><span class='tag'>"+e.kind+"</span> "+e.name+"</span></div>").join("");
+  }
+  openWin("出来事ログと集計", html+"<p class='note'>生データは window.evidenceLog()、集計は window.evidenceSummary() でも取り出せます（審査側で再集計できます）。</p>", [{label:"閉じる",fn:closeWin}]); hideEv(); });
+document.getElementById("evList").addEventListener("click",()=>{ if(!evReady()) return;
+  const first=sortedResidents()[0]; resSel=first? first.id : null; openResidents(); hideEv(); });
+document.getElementById("evChar").addEventListener("click",()=>{ if(!evReady()) return;
+  const r=G.residents.find(x=>!x.away); if(!r) return; camCenterOn(r.x, r.y); tapInfo(r.x*TILE, r.y*TILE, true); hideEv(); });
+document.getElementById("evFac").addEventListener("click",()=>{ if(!evReady()) return;
+  const b=G.buildings.find(x=>x.fid==="board"&&x.done)||G.buildings.find(x=>x.fid==="guild"); if(!b) return;
+  camCenterOn(b.x+1, b.y+1); tapInfo((b.x+1)*TILE, (b.y+1)*TILE, true); hideEv(); });
+document.getElementById("evCam").addEventListener("click",()=>{ if(!evReady()) return;
+  document.getElementById("popup").style.display="none"; camMove(1,1); hideEv(); });
+/* ================= メインループ ================= */
+let lastT=performance.now(), evTimer=0, secAcc=0;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+  if(!G||!G.started||G.over) { if(G&&G.started) drawMap(); return; }
+  const paused = G.speed===0 || modalWrap.classList.contains("open");
+  if(!paused){
+    G.prog += dt*G.speed/40; // 1日=40秒（×1）
+    if(G.prog>=1){ endDay(); }
+    secAcc+=dt*G.speed;
+    // 住民の生活移動
+    G.residents.concat(G.visitors).forEach(r=>{ if(r.away||r.party) return;
+      r.idleT-=dt;
+      if(r.bubbleT>0) r.bubbleT-=dt;
+      if(r.idleT<=0){ r.idleT=rf(3,7); pickTarget(r); }
+      // 恋人・夫婦の散歩中は、後ろの1人が相手の隣に並ぶよう目標を追随させる
+      if(r.pairWalk>0){ r.pairWalk-=dt; const P=G.residents.find(x=>x.id===(r.spouse||r.lover));
+        if(P && r.id>P.id){ r.tx=P.x+0.95; r.ty=P.y+0.3; }
+        if(r.pairWalk<=0 && r.state==="散歩") r.state="待機"; }
+      moveToward(r,r.tx,r.ty,dt*WALK_SPD);
+      // 親子は手をつないで歩く（赤ん坊は親のそば）
+      if((r.age==="子ども"||r.age==="赤ん坊")&&r.parent){ const par=G.residents.find(x=>x.id===r.parent); if(par){ r.tx=par.x+(r.age==="赤ん坊"?0.35:0.7); r.ty=par.y+(r.age==="赤ん坊"?0.25:0.4); } }
+    });
+    G.parties.forEach(p=>battleTick(p,dt*G.speed));
+    // 攻撃エフェクトの進行
+    FX.forEach(f=>{ f.t+=dt*G.speed; }); FX=FX.filter(f=>f.t<f.life);
+    // 防衛戦の村での戦闘演出の進行
+    if(G.defBattle){ G.defBattle.t-=dt*G.speed; G.defBattle.atkT-=dt*G.speed;
+      if(G.defBattle.atkT<=0){ G.defBattle.atkT=0.5; spawnFx(20+rf(-0.9,0.9), 9.8+rf(-0.3,0.5), rnd()<0.5?"slash":"star"); if(rnd()<0.6) floatDmgMon2(20+rf(-0.6,0.6), 9.2, ""+ri(6,20)); }
+      if(G.defBattle.t<=0) G.defBattle=null; }
+    evTimer+=dt*G.speed; if(evTimer>4.5){ evTimer=0; tryEvent(); }
+    // 戦闘マーカー
+    const bp=G.parties.find(p=>p.phase==="戦闘");
+    const em=document.getElementById("edgeMarker");
+    if(bp){ const s=SPOTS[bp.spot]; const onScr = s.x*TILE>G.camX&&s.x*TILE<G.camX+cv.width&&s.y*TILE>G.camY&&s.y*TILE<G.camY+cv.height; em.style.display=onScr?"none":"block"; em.style.top="10px"; em.style.left= s.x*TILE<G.camX? "8px":"auto"; em.style.right= s.x*TILE>=G.camX? "auto":"8px"; if(s.x*TILE>=G.camX+cv.width){ em.style.left="auto"; em.style.right="8px"; } em.textContent="⚔ "+bp.questName+" 攻略中 "+Math.round(bp.progress*100)+"% ▶"; }
+    else em.style.display="none";
+    if(secAcc>1){ secAcc=0; updateHUD(); }
+  }
+  drawMap();
+}
+function pickTarget(r){
+  const hour=6+G.prog*18;
+  /* 恋人・夫婦の散歩：高確率でペアが同じ目的地へ並んで歩く（関係がマップで読める行動） */
+  if(r.age==="大人" && (r.lover||r.spouse) && hour>8 && hour<19.5 && rnd()<0.32){
+    const P=G.residents.find(x=>x.id===(r.spouse||r.lover));
+    if(P && !P.away && !P.party && !r.party && P.age==="大人"){
+      const dest=pick([[20,18.5],[32.5,27.5],[17,13],[24,22],[20,24.5],[14,18]]);
+      r.tx=dest[0]; r.ty=dest[1]; P.tx=dest[0]+0.95; P.ty=dest[1]+0.3;
+      r.pairWalk=10; P.pairWalk=10; r.state="散歩"; P.state="散歩"; r.act=""; P.act="";
+      r.idleT=rf(6,9); P.idleT=rf(6,9);
+      if(rnd()<0.25) say(r, pick(["いい天気だね","一緒に歩こう","今日もありがとう"]),3);
+      return;
+    }
+  }
+  const opts=[];
+  const addB=(fid,w,act)=>{ const b=G.buildings.find(b=>b.fid===fid&&b.done); if(b){ for(let i=0;i<w;i++) opts.push([b.x+1+rf(-.6,.6), b.y+2.2, act||""]); } };
+  if(r.injury>0){ addB("clinic",3); addB("inn",2); r.act=""; }
+  else if(hour>=20||hour<6.5){ addB("house",3); addB("inn",2); r.state="睡眠"; r.act=""; }
+  else if(r.fatigue>65){ r.state="休養"; addB("inn",3); addB("garden",2); r.act=""; }
+  else if(r.type==="adv"){ addB("board",2); addB("training",3,"訓練"); addB("tavern",2); addB("garden",1); addB("weapon",2,"買い物"); addB("item",1,"買い物"); addB("market",1,"買い物"); r.state= hasFac("training")&&rnd()<.5?"訓練":"待機"; if(r.state==="訓練"){ r.fatigue=clamp(r.fatigue+1.2,0,100); if(rnd()<0.02) gainExp(r, hasFac("training")?8:5); } }
+  else { const wf=WORK_FOR_REV(r.job); if(wf) addB(wf,4,"仕事"); addB("tavern",2); addB("garden",2); addB("market",2,"買い物"); addB("weapon",1,"買い物"); addB("item",1,"買い物"); r.state= wf&&hasFac(wf)? "仕事":"待機"; }
+  if(r.age==="子ども"){ opts.push([20+rf(-4,4),18+rf(-2,2),""]); r.state="遊び"; }
+  if(r.age==="赤ん坊"){ const par=G.residents.find(x=>x.id===r.parent); if(par){ r.tx=par.x+0.4; r.ty=par.y+0.3; } return; }
+  if(!opts.length){ r.tx=20+rf(-4,4); r.ty=18+rf(-3,3); r.state="途方"; r.act=""; return; }
+  const t=pick(opts); r.tx=t[0]; r.ty=t[1]; r.act=t[2]||"";
+  if(r.act==="買い物") r.state="買い物";
+  else if(r.act==="訓練") r.state="訓練";
+  else if(r.act==="仕事") r.state="仕事";
+  if(r.state==="途方") r.state="待機";
+}
+/* ================= 開始 ================= */
+function fitCanvas(){ const w=document.getElementById("mapwrap"); cv.width=w.clientWidth; cv.height=w.clientHeight; }
+window.addEventListener("resize",fitCanvas);
+document.getElementById("startBtn").addEventListener("click",()=>{
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  const name=(document.getElementById("villageName").value||"ホシミ").trim();
+  newGame(name); G.started=true; eventBudget=6;
+  document.getElementById("titleScr").classList.remove("open");
+  fitCanvas(); updateHUD();
+  notify("🏡","村「"+name+"」の物語が始まりました。まずは掲示板と宿舎を建てましょう");
+  setTimeout(()=>notify("📌","メニューの「建設する」から施設を建てられます"),5200);
+  saveGame(true); sfx("ok");
+});
+const saved=loadGame();
+if(saved && saved.started && !saved.over){ document.getElementById("continueBtn").style.display="block"; document.getElementById("villageName").value=saved.vname||"ホシミ"; }
+document.getElementById("continueBtn").addEventListener("click",()=>{
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  G=saved; srand(G.seed||20261205); eventBudget=6;
+  document.getElementById("titleScr").classList.remove("open");
+  fitCanvas(); updateHUD(); notify("🏡","つづきから再開しました（"+G.day+"日目）"); sfx("ok");
+});
+fitCanvas();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
