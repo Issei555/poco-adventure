@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>試作品 冒険者ギルド 見本</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: #17100b;
+        font-family: "M PLUS Rounded 1c", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        overflow: hidden;
+      }
+      .viewport {
+        width: 100vw; height: 100vh; height: 100dvh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(120% 120% at 50% 30%, #2b1d12 0%, #17100b 62%, #0d0906 100%);
+        padding: 10px;
+      }
+      /* 844×390 の実寸ステージ。JSで等比スケーリングして画面に収める */
+      .stage-scaler { position: relative; flex: none; }
+      .stage {
+        position: absolute; left: 0; top: 0;
+        width: 844px; height: 390px;
+        transform-origin: top left;
+        overflow: hidden;
+        border-radius: 10px;
+        box-shadow: 0 18px 50px rgba(0,0,0,.65), 0 0 0 3px #4a3220, 0 0 0 5px #21150c;
+        background: #3a2a1a;
+      }
+      .scene { display: block; width: 844px; height: 390px; }
+
+      /* ---------- HUD（画面内の情報。木札風） ---------- */
+      .hud {
+        position: absolute; top: 8px; z-index: 5;
+        display: flex; align-items: center; gap: 7px;
+        min-height: 26px; padding: 3px 11px;
+        color: #ffeecb; font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+        background: linear-gradient(180deg, rgba(84,56,30,.94), rgba(56,36,19,.94));
+        border: 1.5px solid #8a6136; border-radius: 7px;
+        box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,225,170,.35);
+        text-shadow: 0 1px 2px rgba(0,0,0,.6);
+        white-space: nowrap;
+      }
+      .hud.left { left: 10px; }
+      .hud.right { right: 10px; }
+      .hud .dot { width: 7px; height: 7px; border-radius: 50%; background: #ffd76a; box-shadow: 0 0 6px #ffd76a; flex: none; }
+      .hud .sep { opacity: .45; font-weight: 500; }
+
+      /* ---------- 職業ラベル（各キャラクターの足元） ---------- */
+      .char-label {
+        position: absolute; top: 359px; z-index: 6;
+        width: 96px; margin-left: -48px;
+        text-align: center;
+      }
+      .char-label .plaque {
+        display: block; padding: 3px 0 4px;
+        color: #fff6e0; font-size: 16px; font-weight: 800; letter-spacing: .14em; text-indent: .14em;
+        background: linear-gradient(180deg, #6b4a2a 0%, #4e3319 55%, #3c2712 100%);
+        border: 1.5px solid #a97e46; border-radius: 8px;
+        box-shadow: 0 3px 7px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,230,180,.4), inset 0 -2px 0 rgba(0,0,0,.35);
+        text-shadow: 0 1px 3px rgba(0,0,0,.75);
+      }
+      .char-label .gem {
+        display: block; width: 9px; height: 9px; margin: 0 auto -5px; position: relative; z-index: 1;
+        transform: rotate(45deg); border: 1.5px solid rgba(255,255,255,.75); border-radius: 2px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.5);
+      }
+
+      .rotate-hint {
+        display: none; margin-top: 12px; color: #e8d5ae; font-size: 13px; font-weight: 700; text-align: center;
+      }
+      @media (orientation: portrait) and (max-width: 700px) {
+        .rotate-hint { display: block; }
+      }
+
+      /* ---------- キャラクター歩行アニメーション（4フレーム相当） ---------- */
+      .bob { animation: bob .62s ease-in-out infinite; }
+      .bob.d1 { animation-delay: -.16s; } .bob.d2 { animation-delay: -.31s; } .bob.d3 { animation-delay: -.47s; }
+      @keyframes bob {
+        0%, 100% { transform: translateY(0); }
+        25% { transform: translateY(-3.5px); }
+        50% { transform: translateY(0); }
+        75% { transform: translateY(-3.5px); }
+      }
+      .leg, .arm-swing, .weapon-swing { transform-box: fill-box; }
+      .leg-l { transform-origin: 50% 4%; animation: stepL .62s ease-in-out infinite; }
+      .leg-r { transform-origin: 50% 4%; animation: stepR .62s ease-in-out infinite; }
+      .leg-l.d1, .leg-r.d1 { animation-delay: -.16s; } .leg-l.d2, .leg-r.d2 { animation-delay: -.31s; } .leg-l.d3, .leg-r.d3 { animation-delay: -.47s; }
+      @keyframes stepL {
+        0%, 100% { transform: rotate(13deg) translateY(0); }
+        25% { transform: rotate(0deg) translateY(-2.5px); }
+        50% { transform: rotate(-13deg) translateY(0); }
+        75% { transform: rotate(0deg) translateY(-.5px); }
+      }
+      @keyframes stepR {
+        0%, 100% { transform: rotate(-13deg) translateY(0); }
+        25% { transform: rotate(0deg) translateY(-.5px); }
+        50% { transform: rotate(13deg) translateY(0); }
+        75% { transform: rotate(0deg) translateY(-2.5px); }
+      }
+      .arm-swing { transform-origin: 50% 8%; animation: armSwing .62s ease-in-out infinite; }
+      .arm-swing.rev { animation-name: armSwingR; }
+      .arm-swing.d1 { animation-delay: -.16s; } .arm-swing.d2 { animation-delay: -.31s; } .arm-swing.d3 { animation-delay: -.47s; }
+      @keyframes armSwing {
+        0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); }
+      }
+      @keyframes armSwingR {
+        0%, 100% { transform: rotate(9deg); } 50% { transform: rotate(-9deg); }
+      }
+      .shadow-pulse { transform-box: fill-box; transform-origin: 50% 50%; animation: shadowPulse .62s ease-in-out infinite; }
+      .shadow-pulse.d1 { animation-delay: -.16s; } .shadow-pulse.d2 { animation-delay: -.31s; } .shadow-pulse.d3 { animation-delay: -.47s; }
+      @keyframes shadowPulse {
+        0%, 50%, 100% { transform: scaleX(1); opacity: .30; }
+        25%, 75% { transform: scaleX(.88); opacity: .24; }
+      }
+      /* 環境の小さな動き */
+      .flame { transform-box: fill-box; transform-origin: 50% 90%; animation: flame 1.1s ease-in-out infinite alternate; }
+      @keyframes flame { from { transform: scaleY(1) rotate(-2deg); } to { transform: scaleY(1.14) rotate(2.5deg); } }
+      .orb-glow { animation: orbGlow 1.8s ease-in-out infinite alternate; }
+      @keyframes orbGlow { from { opacity: .45; } to { opacity: .95; } }
+      .paper { transform-box: fill-box; transform-origin: 50% 0%; animation: paper 3.4s ease-in-out infinite alternate; }
+      @keyframes paper { from { transform: rotate(-.7deg); } to { transform: rotate(.9deg); } }
+      .light-ray { animation: ray 5s ease-in-out infinite alternate; }
+      @keyframes ray { from { opacity: .10; } to { opacity: .17; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bob, .leg-l, .leg-r, .arm-swing, .shadow-pulse, .flame, .orb-glow, .paper, .light-ray { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="viewport">
+      <div class="stage-scaler" id="scaler">
+        <div class="stage" id="stage" role="img" aria-label="冒険者ギルドの室内見本。依頼掲示板のあるギルドハウスに、剣士・騎士・弓手・術師の4人が歩行アニメーションで並んでいる。">
+          <svg class="scene" viewBox="0 0 844 390" width="844" height="390" aria-hidden="true">
+            <defs>
+              <!-- 階調グラデーション（影・中間・ハイライトの3段以上） -->
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8a6844"/><stop offset=".45" stop-color="#75552f"/><stop offset="1" stop-color="#5d4123"/>
+              </linearGradient>
+              <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7d5a33"/><stop offset=".5" stop-color="#966f3e"/><stop offset="1" stop-color="#a97e46"/>
+              </linearGradient>
+              <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#6e4c27"/><stop offset=".55" stop-color="#54381a"/><stop offset="1" stop-color="#3e2810"/>
+              </linearGradient>
+              <linearGradient id="woodMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#a97e46"/><stop offset=".5" stop-color="#8a6136"/><stop offset="1" stop-color="#6e4c27"/>
+              </linearGradient>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#bfe6ff"/><stop offset=".6" stop-color="#8ec9ef"/><stop offset="1" stop-color="#6fb0dd"/>
+              </linearGradient>
+              <linearGradient id="rugGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#9c3434"/><stop offset=".55" stop-color="#822626"/><stop offset="1" stop-color="#671c1c"/>
+              </linearGradient>
+              <linearGradient id="parchGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fdf3d3"/><stop offset=".6" stop-color="#f3e2ac"/><stop offset="1" stop-color="#e3cb8b"/>
+              </linearGradient>
+              <linearGradient id="corkGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b0824f"/><stop offset=".55" stop-color="#9a6f3e"/><stop offset="1" stop-color="#7d5a33"/>
+              </linearGradient>
+              <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe9c9"/><stop offset=".55" stop-color="#f8cf9f"/><stop offset="1" stop-color="#eda96f"/>
+              </linearGradient>
+              <linearGradient id="hairBrown" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#a06a35"/><stop offset=".55" stop-color="#7d4f22"/><stop offset="1" stop-color="#5d3a16"/>
+              </linearGradient>
+              <linearGradient id="hairBlond" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#f2cd6e"/><stop offset="1" stop-color="#d9a83e"/>
+              </linearGradient>
+              <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#6ea8ff"/><stop offset=".5" stop-color="#2f5aa8"/><stop offset="1" stop-color="#1d3c74"/>
+              </linearGradient>
+              <linearGradient id="silverGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f4f7fb"/><stop offset=".45" stop-color="#c3cedd"/><stop offset=".78" stop-color="#8d9bb0"/><stop offset="1" stop-color="#67748c"/>
+              </linearGradient>
+              <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7bc47f"/><stop offset=".5" stop-color="#2f7d4a"/><stop offset="1" stop-color="#1c4d2c"/>
+              </linearGradient>
+              <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#c4b5fd"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#471a8f"/>
+              </linearGradient>
+              <linearGradient id="bladeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#eef3f9"/><stop offset=".5" stop-color="#b9c6d6"/><stop offset="1" stop-color="#7e8fa6"/>
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#eebd54"/><stop offset="1" stop-color="#b9822e"/>
+              </linearGradient>
+              <linearGradient id="leatherGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#b0824f"/><stop offset=".55" stop-color="#8a5f30"/><stop offset="1" stop-color="#63431f"/>
+              </linearGradient>
+              <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e0574f"/><stop offset=".55" stop-color="#b23227"/><stop offset="1" stop-color="#7e1d16"/>
+              </linearGradient>
+              <linearGradient id="pantsGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#5b6b84"/><stop offset=".55" stop-color="#3d4a61"/><stop offset="1" stop-color="#29334a"/>
+              </linearGradient>
+              <radialGradient id="orbGrad" cx=".38" cy=".32" r=".85">
+                <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#a5f3fc"/><stop offset=".75" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/>
+              </radialGradient>
+              <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#ffd76a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- ================= 背景：ギルドハウス室内 ================= -->
+            <!-- 壁（木板） -->
+            <rect x="0" y="0" width="844" height="240" fill="url(#wallGrad)"/>
+            <g stroke="#4a3319" stroke-width="2" opacity=".45">
+              <line x1="0" y1="42" x2="844" y2="42"/><line x1="0" y1="86" x2="844" y2="86"/>
+              <line x1="0" y1="130" x2="844" y2="130"/><line x1="0" y1="174" x2="844" y2="174"/>
+            </g>
+            <g stroke="#9c7748" stroke-width="1" opacity=".5">
+              <line x1="0" y1="45" x2="844" y2="45"/><line x1="0" y1="89" x2="844" y2="89"/>
+              <line x1="0" y1="133" x2="844" y2="133"/><line x1="0" y1="177" x2="844" y2="177"/>
+            </g>
+            <!-- 柱・梁 -->
+            <g>
+              <rect x="196" y="0" width="20" height="240" fill="url(#woodDark)" stroke="#2e1d0c" stroke-width="2"/>
+              <rect x="199" y="0" width="5" height="240" fill="#8a6136" opacity=".7"/>
+              <rect x="628" y="0" width="20" height="240" fill="url(#woodDark)" stroke="#2e1d0c" stroke-width="2"/>
+              <rect x="631" y="0" width="5" height="240" fill="#8a6136" opacity=".7"/>
+              <rect x="0" y="0" width="844" height="14" fill="url(#woodDark)"/>
+              <rect x="0" y="228" width="844" height="14" fill="url(#woodDark)" stroke="#2e1d0c" stroke-width="1.5"/>
+            </g>
+
+            <!-- 窓（左） -->
+            <g>
+              <path d="M52 148 L52 62 Q52 26 88 26 Q124 26 124 62 L124 148 Z" fill="url(#skyGrad)" stroke="#3e2810" stroke-width="7"/>
+              <path d="M52 148 L52 62 Q52 26 88 26 Q124 26 124 62 L124 148 Z" fill="none" stroke="#8a6136" stroke-width="2"/>
+              <line x1="88" y1="28" x2="88" y2="148" stroke="#54381a" stroke-width="5"/>
+              <line x1="54" y1="94" x2="122" y2="94" stroke="#54381a" stroke-width="5"/>
+              <circle cx="70" cy="52" r="9" fill="#fff7d6" opacity=".9"/>
+              <ellipse cx="102" cy="66" rx="13" ry="5" fill="#ffffff" opacity=".65"/>
+              <ellipse cx="70" cy="118" rx="11" ry="4.5" fill="#ffffff" opacity=".5"/>
+              <path d="M60 44 Q88 20 116 44" fill="none" stroke="#ffffff" stroke-width="3" opacity=".55" stroke-linecap="round"/>
+              <rect x="44" y="146" width="88" height="9" rx="3" fill="url(#woodMid)" stroke="#2e1d0c" stroke-width="2"/>
+            </g>
+            <!-- 窓（右） -->
+            <g>
+              <path d="M720 148 L720 62 Q720 26 756 26 Q792 26 792 62 L792 148 Z" fill="url(#skyGrad)" stroke="#3e2810" stroke-width="7"/>
+              <path d="M720 148 L720 62 Q720 26 756 26 Q792 26 792 62 L792 148 Z" fill="none" stroke="#8a6136" stroke-width="2"/>
+              <line x1="756" y1="28" x2="756" y2="148" stroke="#54381a" stroke-width="5"/>
+              <line x1="722" y1="94" x2="790" y2="94" stroke="#54381a" stroke-width="5"/>
+              <circle cx="772" cy="50" r="8" fill="#fff7d6" opacity=".9"/>
+              <ellipse cx="738" cy="70" rx="12" ry="5" fill="#ffffff" opacity=".6"/>
+              <path d="M728 44 Q756 20 784 44" fill="none" stroke="#ffffff" stroke-width="3" opacity=".55" stroke-linecap="round"/>
+              <rect x="712" y="146" width="88" height="9" rx="3" fill="url(#woodMid)" stroke="#2e1d0c" stroke-width="2"/>
+            </g>
+            <!-- 窓からの光 -->
+            <polygon class="light-ray" points="58,150 118,150 210,300 130,300" fill="#ffe9a8"/>
+            <polygon class="light-ray" points="726,150 786,150 716,300 636,300" fill="#ffe9a8"/>
+
+            <!-- ランタン -->
+            <g>
+              <line x1="300" y1="14" x2="300" y2="34" stroke="#2e1d0c" stroke-width="3"/>
+              <circle cx="300" cy="52" r="26" fill="url(#lampGlow)"/>
+              <path d="M290 34 L310 34 L314 48 L311 62 L289 62 L286 48 Z" fill="#54381a" stroke="#2e1d0c" stroke-width="2"/>
+              <ellipse class="flame" cx="300" cy="52" rx="6" ry="9" fill="#ffca55"/>
+              <ellipse cx="300" cy="55" rx="3" ry="5" fill="#fff3c4"/>
+            </g>
+            <g>
+              <line x1="544" y1="14" x2="544" y2="34" stroke="#2e1d0c" stroke-width="3"/>
+              <circle cx="544" cy="52" r="26" fill="url(#lampGlow)"/>
+              <path d="M534 34 L554 34 L558 48 L555 62 L533 62 L530 48 Z" fill="#54381a" stroke="#2e1d0c" stroke-width="2"/>
+              <ellipse class="flame" cx="544" cy="52" rx="6" ry="9" fill="#ffca55"/>
+              <ellipse cx="544" cy="55" rx="3" ry="5" fill="#fff3c4"/>
+            </g>
+
+            <!-- ギルドの旗（掲示板の両脇） -->
+            <g>
+              <rect x="238" y="16" width="5" height="86" fill="#3e2810"/>
+              <path d="M243 18 L282 26 L243 40 Z" fill="url(#blueGrad)" stroke="#16294d" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M250 25 L262 27.5 L250 33 Z" fill="#ffd76a" opacity=".9"/>
+            </g>
+            <g>
+              <rect x="601" y="16" width="5" height="86" fill="#3e2810"/>
+              <path d="M601 18 L562 26 L601 40 Z" fill="url(#redGrad)" stroke="#4d130d" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M594 25 L582 27.5 L594 33 Z" fill="#ffd76a" opacity=".9"/>
+            </g>
+
+            <!-- ================= 施設：依頼掲示板 ================= -->
+            <g>
+              <ellipse cx="422" cy="196" rx="118" ry="8" fill="#000000" opacity=".18"/>
+              <!-- 脚 -->
+              <rect x="330" y="168" width="12" height="30" fill="url(#woodDark)" stroke="#2e1d0c" stroke-width="1.5"/>
+              <rect x="502" y="168" width="12" height="30" fill="url(#woodDark)" stroke="#2e1d0c" stroke-width="1.5"/>
+              <!-- 枠 -->
+              <rect x="316" y="30" width="212" height="146" rx="8" fill="url(#woodDark)" stroke="#241606" stroke-width="3"/>
+              <rect x="322" y="36" width="200" height="134" rx="5" fill="none" stroke="#a97e46" stroke-width="2" opacity=".8"/>
+              <!-- コルク面 -->
+              <rect x="330" y="52" width="184" height="110" rx="4" fill="url(#corkGrad)" stroke="#54381a" stroke-width="2"/>
+              <g fill="#6e4c27" opacity=".35">
+                <circle cx="352" cy="70" r="2.4"/><circle cx="486" cy="66" r="2"/><circle cx="404" cy="146" r="2.4"/>
+                <circle cx="470" cy="128" r="1.8"/><circle cx="356" cy="128" r="1.8"/><circle cx="440" cy="84" r="1.8"/>
+              </g>
+              <!-- 看板 -->
+              <g>
+                <rect x="356" y="22" width="132" height="27" rx="6" fill="url(#woodMid)" stroke="#2e1d0c" stroke-width="2.5"/>
+                <circle cx="366" cy="35.5" r="2.6" fill="#2e1d0c"/><circle cx="478" cy="35.5" r="2.6" fill="#2e1d0c"/>
+                <text x="422" y="41" text-anchor="middle" font-size="15" font-weight="800" fill="#fff3d0" letter-spacing="3" style="text-shadow:none">依頼掲示板</text>
+              </g>
+              <!-- 依頼票 -->
+              <g class="paper">
+                <g transform="rotate(-4 362 84)">
+                  <rect x="340" y="62" width="44" height="46" rx="2" fill="url(#parchGrad)" stroke="#a68a4e" stroke-width="1.5"/>
+                  <line x1="347" y1="76" x2="377" y2="76" stroke="#8a6f3e" stroke-width="2"/>
+                  <line x1="347" y1="84" x2="377" y2="84" stroke="#b39a5e" stroke-width="1.6"/>
+                  <line x1="347" y1="91" x2="368" y2="91" stroke="#b39a5e" stroke-width="1.6"/>
+                  <line x1="347" y1="98" x2="373" y2="98" stroke="#b39a5e" stroke-width="1.6"/>
+                </g>
+                <circle cx="362" cy="64" r="4" fill="url(#redGrad)" stroke="#5d130c" stroke-width="1.2"/><circle cx="360.5" cy="62.5" r="1.4" fill="#ffb3ab"/>
+              </g>
+              <g class="paper" style="animation-delay:-1.2s">
+                <g transform="rotate(3 422 88)">
+                  <rect x="396" y="60" width="52" height="54" rx="2" fill="url(#parchGrad)" stroke="#a68a4e" stroke-width="1.5"/>
+                  <rect x="403" y="67" width="38" height="9" rx="2" fill="#b23227" opacity=".85"/>
+                  <line x1="403" y1="84" x2="441" y2="84" stroke="#8a6f3e" stroke-width="2"/>
+                  <line x1="403" y1="92" x2="441" y2="92" stroke="#b39a5e" stroke-width="1.6"/>
+                  <line x1="403" y1="99" x2="430" y2="99" stroke="#b39a5e" stroke-width="1.6"/>
+                  <circle cx="434" cy="107" r="5.5" fill="none" stroke="#b23227" stroke-width="1.6" opacity=".8"/>
+                </g>
+                <circle cx="422" cy="62" r="4" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.2"/><circle cx="420.5" cy="60.5" r="1.4" fill="#fff3c4"/>
+              </g>
+              <g class="paper" style="animation-delay:-2.3s">
+                <g transform="rotate(-2 482 84)">
+                  <rect x="460" y="62" width="44" height="46" rx="2" fill="url(#parchGrad)" stroke="#a68a4e" stroke-width="1.5"/>
+                  <line x1="467" y1="76" x2="497" y2="76" stroke="#8a6f3e" stroke-width="2"/>
+                  <line x1="467" y1="84" x2="497" y2="84" stroke="#b39a5e" stroke-width="1.6"/>
+                  <line x1="467" y1="91" x2="488" y2="91" stroke="#b39a5e" stroke-width="1.6"/>
+                </g>
+                <circle cx="482" cy="64" r="4" fill="url(#blueGrad)" stroke="#16294d" stroke-width="1.2"/><circle cx="480.5" cy="62.5" r="1.4" fill="#cfe4ff"/>
+              </g>
+              <g class="paper" style="animation-delay:-.6s">
+                <g transform="rotate(2.5 376 134)">
+                  <rect x="352" y="114" width="48" height="40" rx="2" fill="url(#parchGrad)" stroke="#a68a4e" stroke-width="1.5"/>
+                  <line x1="359" y1="126" x2="393" y2="126" stroke="#8a6f3e" stroke-width="2"/>
+                  <line x1="359" y1="134" x2="393" y2="134" stroke="#b39a5e" stroke-width="1.6"/>
+                  <line x1="359" y1="141" x2="382" y2="141" stroke="#b39a5e" stroke-width="1.6"/>
+                </g>
+                <circle cx="376" cy="116" r="3.6" fill="url(#greenGrad)" stroke="#12351d" stroke-width="1.2"/>
+              </g>
+              <g class="paper" style="animation-delay:-1.8s">
+                <g transform="rotate(-3 468 134)">
+                  <rect x="444" y="114" width="48" height="40" rx="2" fill="url(#parchGrad)" stroke="#a68a4e" stroke-width="1.5"/>
+                  <line x1="451" y1="126" x2="485" y2="126" stroke="#8a6f3e" stroke-width="2"/>
+                  <line x1="451" y1="134" x2="485" y2="134" stroke="#b39a5e" stroke-width="1.6"/>
+                  <line x1="451" y1="141" x2="474" y2="141" stroke="#b39a5e" stroke-width="1.6"/>
+                </g>
+                <circle cx="468" cy="116" r="3.6" fill="url(#purpleGrad)" stroke="#2c1060" stroke-width="1.2"/>
+              </g>
+            </g>
+
+            <!-- 床（木の板・遠近） -->
+            <rect x="0" y="240" width="844" height="150" fill="url(#floorGrad)"/>
+            <g stroke="#5d4123" stroke-width="2" opacity=".5">
+              <line x1="0" y1="272" x2="844" y2="272"/><line x1="0" y1="308" x2="844" y2="308"/><line x1="0" y1="350" x2="844" y2="350"/>
+              <line x1="120" y1="240" x2="60" y2="390"/><line x1="300" y1="240" x2="272" y2="390"/>
+              <line x1="470" y1="240" x2="486" y2="390"/><line x1="640" y1="240" x2="700" y2="390"/><line x1="770" y1="240" x2="838" y2="390"/>
+            </g>
+            <g stroke="#c49a5e" stroke-width="1" opacity=".55">
+              <line x1="0" y1="275" x2="844" y2="275"/><line x1="0" y1="311" x2="844" y2="311"/>
+            </g>
+            <g fill="#5d4123" opacity=".28">
+              <ellipse cx="180" cy="292" rx="9" ry="3"/><ellipse cx="668" cy="330" rx="10" ry="3.4"/><ellipse cx="420" cy="262" rx="7" ry="2.4"/>
+            </g>
+            <!-- 中央の敷物 -->
+            <g>
+              <polygon points="306,262 538,262 640,386 204,386" fill="url(#rugGrad)" stroke="#4d130d" stroke-width="2.5"/>
+              <polygon points="322,272 522,272 612,376 232,376" fill="none" stroke="#eebd54" stroke-width="2.5" opacity=".85"/>
+              <polygon points="338,282 506,282 584,366 260,366" fill="none" stroke="#eebd54" stroke-width="1.4" opacity=".5"/>
+              <path d="M422 292 L448 322 L422 352 L396 322 Z" fill="#eebd54" opacity=".5"/>
+              <circle cx="422" cy="322" r="7" fill="#ffd76a" opacity=".65"/>
+            </g>
+
+            <!-- 小物：樽と木箱 -->
+            <g>
+              <path d="M18 300 L58 300 L62 348 Q63 358 52 358 L24 358 Q13 358 14 348 Z" fill="url(#woodMid)" stroke="#2e1d0c" stroke-width="2.5"/>
+              <path d="M15 316 L61 316 M14 340 L62 340" stroke="#3a3f46" stroke-width="4" fill="none"/>
+              <ellipse cx="38" cy="300" rx="20" ry="5" fill="#c49a5e" stroke="#2e1d0c" stroke-width="2"/>
+              <line x1="26" y1="306" x2="24" y2="352" stroke="#54381a" stroke-width="1.6" opacity=".6"/>
+              <line x1="50" y1="306" x2="52" y2="352" stroke="#54381a" stroke-width="1.6" opacity=".6"/>
+            </g>
+            <g>
+              <rect x="782" y="316" width="48" height="42" rx="3" fill="url(#woodMid)" stroke="#2e1d0c" stroke-width="2.5"/>
+              <line x1="782" y1="337" x2="830" y2="337" stroke="#54381a" stroke-width="2.5"/>
+              <line x1="806" y1="316" x2="806" y2="358" stroke="#54381a" stroke-width="2.5"/>
+              <path d="M790 324 L822 350 M822 324 L790 350" stroke="#54381a" stroke-width="1.6" opacity=".55"/>
+            </g>
+
+            <!-- ================= キャラクター ================= -->
+            <!-- ===== 剣士（青＋剣と小盾） ===== -->
+            <g transform="translate(138,198)">
+              <ellipse class="shadow-pulse" cx="0" cy="152" rx="47" ry="9" fill="#1c0f04"/>
+              <g class="bob">
+                <!-- 脚 -->
+                <g class="leg leg-l">
+                  <path d="M-19 88 L-5 88 L-4 124 L-19 124 Z" fill="url(#pantsGrad)" stroke="#1d2436" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-21 122 L-2 122 L0 138 Q0 142 -5 142 L-17 142 Q-21 142 -21 137 Z" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-19 126 L-4 126" stroke="#d9b078" stroke-width="2" opacity=".7"/>
+                </g>
+                <g class="leg leg-r">
+                  <path d="M5 88 L19 88 L20 124 L5 124 Z" fill="url(#pantsGrad)" stroke="#1d2436" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M3 122 L21 122 L22 138 Q22 142 17 142 L6 142 Q2 142 2 137 Z" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M6 126 L19 126" stroke="#d9b078" stroke-width="2" opacity=".7"/>
+                </g>
+                <!-- 右腕＋剣 -->
+                <g class="arm-swing rev">
+                  <path d="M26 58 Q42 62 44 76 L38 96 Q36 101 31 99 L24 96 Q20 94 21 88 L22 66 Q22 57 26 58 Z" fill="url(#blueGrad)" stroke="#16294d" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="33" cy="98" r="6.5" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.6"/>
+                  <g transform="rotate(24 36 92)">
+                    <rect x="33" y="86" width="6" height="14" rx="2.5" fill="#5d3a16" stroke="#33200e" stroke-width="1.5"/>
+                    <rect x="25" y="82" width="22" height="6" rx="3" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.5"/>
+                    <path d="M33 82 L39 82 L37.5 30 Q36 20 36 12 Q35.5 20 34.5 30 Z" fill="url(#bladeGrad)" stroke="#4d5c70" stroke-width="1.6" stroke-linejoin="round"/>
+                    <line x1="36" y1="76" x2="36" y2="30" stroke="#ffffff" stroke-width="1.4" opacity=".7"/>
+                  </g>
+                </g>
+                <!-- 体 -->
+                <path d="M-26 52 Q0 44 26 52 L30 92 Q30 99 22 99 L-22 99 Q-30 99 -30 92 Z" fill="url(#blueGrad)" stroke="#16294d" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M-24 56 Q-4 50 8 52 L4 96 L-22 96 Q-27 96 -27 90 Z" fill="#ffffff" opacity=".14"/>
+                <path d="M-13 48 L0 60 L13 48 L9 42 L0 49 L-9 42 Z" fill="#eef3f9" stroke="#9fb2c9" stroke-width="1.6" stroke-linejoin="round"/>
+                <rect x="-30" y="82" width="60" height="10" rx="3" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2"/>
+                <rect x="-6" y="82.5" width="12" height="9" rx="2" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.5"/>
+                <path d="M-18 62 L14 88" stroke="#16294d" stroke-width="4" opacity=".35" stroke-linecap="round"/>
+                <!-- 左腕＋小盾 -->
+                <g class="arm-swing">
+                  <path d="M-26 58 Q-40 62 -41 74 L-37 92 Q-36 97 -31 95 L-24 92 Q-21 91 -21 86 L-22 66 Q-22 57 -26 58 Z" fill="url(#blueGrad)" stroke="#16294d" stroke-width="2" stroke-linejoin="round"/>
+                  <g transform="translate(-38,86)">
+                    <circle r="19" fill="url(#silverGrad)" stroke="#4d5c70" stroke-width="2.4"/>
+                    <circle r="13.5" fill="url(#blueGrad)" stroke="#16294d" stroke-width="1.8"/>
+                    <path d="M0 -9 L2.8 0 L0 9 L-2.8 0 Z" fill="#ffd76a"/>
+                    <path d="M-12 -8 A15 15 0 0 1 4 -13" fill="none" stroke="#ffffff" stroke-width="3" opacity=".65" stroke-linecap="round"/>
+                  </g>
+                </g>
+                <!-- 頭 -->
+                <circle cx="-26" cy="27" r="5" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.5"/>
+                <circle cx="26" cy="27" r="5" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.5"/>
+                <ellipse cx="0" cy="28" rx="25" ry="24" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="2.2"/>
+                <path d="M-25 24 Q-27 2 -12 -3 L-13 -10 L-4 -4 L1 -13 L6 -5 L15 -10 L14 -2 Q26 3 24 22 Q18 10 8 9 Q-2 13 -12 10 Q-21 12 -25 24 Z" fill="url(#hairBrown)" stroke="#3c2410" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M-14 2 Q-6 -4 4 -3" fill="none" stroke="#d9a05e" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+                <path d="M-16 24 Q-11 21.5 -6 24" fill="none" stroke="#4a2c10" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M6 24 Q11 21.5 16 24" fill="none" stroke="#4a2c10" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="-10.5" cy="30" rx="3" ry="4.4" fill="#2b1c10"/><ellipse cx="10.5" cy="30" rx="3" ry="4.4" fill="#2b1c10"/>
+                <circle cx="-9.4" cy="28.4" r="1.3" fill="#ffffff"/><circle cx="11.6" cy="28.4" r="1.3" fill="#ffffff"/>
+                <path d="M0 32 Q1.5 35 0 37" fill="none" stroke="#c07f45" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M-5 43 Q0 46.5 5 43" fill="none" stroke="#8a4a2a" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="-17" cy="39" rx="4.6" ry="2.8" fill="#f49a8a" opacity=".55"/><ellipse cx="17" cy="39" rx="4.6" ry="2.8" fill="#f49a8a" opacity=".55"/>
+                <!-- スカーフ -->
+                <path d="M-15 48 Q0 55 15 48 L11 58 Q0 62 -11 58 Z" fill="#7dd3e8" stroke="#2b6a80" stroke-width="1.8" stroke-linejoin="round"/>
+              </g>
+            </g>
+
+            <!-- ===== 騎士（銀＋大盾と兜） ===== -->
+            <g transform="translate(328,198)">
+              <ellipse class="shadow-pulse d1" cx="0" cy="152" rx="52" ry="9.5" fill="#1c0f04"/>
+              <g class="bob d1">
+                <!-- マント -->
+                <path d="M24 50 Q44 56 42 92 L38 128 Q30 134 24 128 L20 66 Z" fill="url(#redGrad)" stroke="#4d130d" stroke-width="2" stroke-linejoin="round"/>
+                <!-- 脚（鎧） -->
+                <g class="leg leg-l d1">
+                  <path d="M-20 88 L-5 88 L-4 122 L-20 122 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="-12" cy="106" r="5" fill="#aeb9c9" stroke="#3d4759" stroke-width="1.6"/>
+                  <path d="M-22 120 L-2 120 L0 138 Q0 142 -5 142 L-18 142 Q-22 142 -22 137 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-18 126 L-6 126" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+                </g>
+                <g class="leg leg-r d1">
+                  <path d="M5 88 L20 88 L21 122 L5 122 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="13" cy="106" r="5" fill="#aeb9c9" stroke="#3d4759" stroke-width="1.6"/>
+                  <path d="M3 120 L22 120 L23 138 Q23 142 18 142 L7 142 Q3 142 3 137 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M7 126 L19 126" stroke="#ffffff" stroke-width="2" opacity=".8"/>
+                </g>
+                <!-- 右腕＋剣 -->
+                <g class="arm-swing rev d1">
+                  <path d="M28 56 Q44 60 45 74 L41 94 Q40 100 34 98 L27 95 Q23 93 24 87 L25 64 Q25 55 28 56 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="36" cy="97" r="6.5" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="1.8"/>
+                  <g transform="rotate(38 39 92)">
+                    <rect x="36" y="84" width="6" height="12" rx="2.5" fill="#5d3a16" stroke="#33200e" stroke-width="1.5"/>
+                    <rect x="29" y="80" width="20" height="6" rx="3" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.5"/>
+                    <path d="M36.5 80 L42 80 L40.5 34 Q39.5 24 39 16 Q38.5 24 37.5 34 Z" fill="url(#bladeGrad)" stroke="#4d5c70" stroke-width="1.6" stroke-linejoin="round"/>
+                  </g>
+                </g>
+                <!-- 体（胸当て） -->
+                <path d="M-29 50 Q0 42 29 50 L33 92 Q33 100 24 100 L-24 100 Q-33 100 -33 92 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M-26 54 Q-8 48 4 50 L0 98 L-22 98 Q-29 98 -29 90 Z" fill="#ffffff" opacity=".28"/>
+                <line x1="0" y1="52" x2="0" y2="98" stroke="#67748c" stroke-width="2.4" opacity=".7"/>
+                <path d="M-29 66 Q0 72 29 66" fill="none" stroke="#67748c" stroke-width="2" opacity=".6"/>
+                <rect x="-33" y="84" width="66" height="9" rx="3" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2"/>
+                <rect x="-6" y="84.5" width="12" height="8.5" rx="2" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.5"/>
+                <circle cx="0" cy="74" r="5" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.5"/>
+                <!-- 左腕＋大盾 -->
+                <g class="arm-swing d1">
+                  <path d="M-28 56 Q-42 60 -42 72 L-39 90 Q-38 95 -33 93 L-26 90 Q-23 89 -23 84 L-24 64 Q-24 55 -28 56 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2" stroke-linejoin="round"/>
+                  <g transform="translate(-40,84)">
+                    <path d="M-17 -34 L17 -34 L17 12 Q17 30 0 40 Q-17 30 -17 12 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="M-12 -29 L12 -29 L12 11 Q12 25 0 33 Q-12 25 -12 11 Z" fill="url(#blueGrad)" stroke="#16294d" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M-3.5 -22 L3.5 -22 L3.5 -6 L13 -6 L13 1 L3.5 1 L3.5 22 L-3.5 22 L-3.5 1 L-13 1 L-13 -6 L-3.5 -6 Z" fill="#eef3f9" opacity=".92"/>
+                    <path d="M-14 -30 A30 30 0 0 1 -2 -33" fill="none" stroke="#ffffff" stroke-width="3.4" opacity=".7" stroke-linecap="round"/>
+                    <circle cx="-12" cy="-28" r="1.8" fill="#3d4759"/><circle cx="12" cy="-28" r="1.8" fill="#3d4759"/><circle cx="0" cy="34" r="1.8" fill="#3d4759"/>
+                  </g>
+                </g>
+                <!-- 頭＋兜 -->
+                <circle cx="-25" cy="28" r="4.6" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="1.6"/>
+                <circle cx="25" cy="28" r="4.6" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="1.6"/>
+                <ellipse cx="0" cy="29" rx="24" ry="23" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="2.2"/>
+                <path d="M-24 26 Q-26 -2 0 -4 Q26 -2 24 26 L16 26 Q17 8 10 4 L6 16 L-6 16 L-10 4 Q-17 8 -16 26 Z" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M-18 6 Q-8 -2 4 -1" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75" stroke-linecap="round"/>
+                <path d="M4 -6 Q10 -22 24 -24 Q16 -14 14 -4 Q8 -1 4 -6 Z" fill="url(#redGrad)" stroke="#4d130d" stroke-width="1.8" stroke-linejoin="round"/>
+                <rect x="-3" y="12" width="6" height="15" rx="2.5" fill="url(#silverGrad)" stroke="#3d4759" stroke-width="1.6"/>
+                <path d="M-15 31 Q-10.5 28.5 -6 31" fill="none" stroke="#4a2c10" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M6 31 Q10.5 28.5 15 31" fill="none" stroke="#4a2c10" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="-10" cy="36" rx="2.9" ry="4.2" fill="#2b1c10"/><ellipse cx="10" cy="36" rx="2.9" ry="4.2" fill="#2b1c10"/>
+                <circle cx="-8.9" cy="34.4" r="1.2" fill="#ffffff"/><circle cx="11.1" cy="34.4" r="1.2" fill="#ffffff"/>
+                <path d="M-4.5 47 Q0 50 4.5 47" fill="none" stroke="#8a4a2a" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="-16" cy="43" rx="4.2" ry="2.5" fill="#f49a8a" opacity=".5"/><ellipse cx="16" cy="43" rx="4.2" ry="2.5" fill="#f49a8a" opacity=".5"/>
+              </g>
+            </g>
+
+            <!-- ===== 弓手（緑＋弓とフード） ===== -->
+            <g transform="translate(518,198)">
+              <ellipse class="shadow-pulse d2" cx="0" cy="152" rx="47" ry="9" fill="#1c0f04"/>
+              <g class="bob d2">
+                <!-- 矢筒（背中） -->
+                <g transform="rotate(18 30 52)">
+                  <rect x="24" y="34" width="13" height="34" rx="5" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2"/>
+                  <line x1="27" y1="36" x2="25" y2="18" stroke="#8a5f30" stroke-width="2.6"/>
+                  <path d="M25 18 L21 8 L29 10 L28 20 Z" fill="url(#bladeGrad)" stroke="#4d5c70" stroke-width="1.2" stroke-linejoin="round"/>
+                  <line x1="33" y1="36" x2="34" y2="16" stroke="#8a5f30" stroke-width="2.6"/>
+                  <path d="M34 16 L31 6 L38 8 L37 18 Z" fill="url(#bladeGrad)" stroke="#4d5c70" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M23 12 L18 16 L24 19 Z" fill="#e0574f"/><path d="M36 10 L31 14 L37 17 Z" fill="#e0574f"/>
+                </g>
+                <!-- マント -->
+                <path d="M-24 52 Q-38 78 -32 122 L-18 126 L-16 62 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2" stroke-linejoin="round" opacity=".95"/>
+                <!-- 脚 -->
+                <g class="leg leg-l d2">
+                  <path d="M-18 88 L-5 88 L-4 124 L-18 124 Z" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-20 122 L-2 122 L0 138 Q0 142 -5 142 L-16 142 Q-20 142 -20 137 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M-17 128 L-5 128" stroke="#a5dba8" stroke-width="2" opacity=".7"/>
+                </g>
+                <g class="leg leg-r d2">
+                  <path d="M5 88 L18 88 L19 124 L5 124 Z" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M3 122 L20 122 L21 138 Q21 142 16 142 L6 142 Q2 142 2 137 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M6 128 L17 128" stroke="#a5dba8" stroke-width="2" opacity=".7"/>
+                </g>
+                <!-- 右腕 -->
+                <g class="arm-swing rev d2">
+                  <path d="M25 58 Q39 62 40 75 L36 94 Q35 99 30 97 L23 94 Q20 93 20 87 L21 66 Q21 57 25 58 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="32" cy="96" r="6.3" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.6"/>
+                  <rect x="24" y="86" width="13" height="9" rx="3" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="1.6" transform="rotate(18 30 90)"/>
+                </g>
+                <!-- 体 -->
+                <path d="M-25 52 Q0 44 25 52 L28 92 Q28 99 20 99 L-20 99 Q-28 99 -28 92 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M-14 50 L14 50 L18 96 L-18 96 Z" fill="url(#leatherGrad)" opacity=".92"/>
+                <path d="M-14 50 L14 50 L15.5 62 L-15.5 62 Z" fill="#d9b078" opacity=".55"/>
+                <line x1="0" y1="62" x2="0" y2="96" stroke="#4a3012" stroke-width="2" opacity=".6"/>
+                <path d="M-16 68 L16 68 M-17 78 L17 78" stroke="#4a3012" stroke-width="1.6" opacity=".45"/>
+                <rect x="-28" y="82" width="56" height="10" rx="3" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="2"/>
+                <rect x="-5.5" y="82.5" width="11" height="9" rx="2" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.5"/>
+                <path d="M14 92 L26 92 L24 104 L13 102 Z" fill="url(#leatherGrad)" stroke="#33200e" stroke-width="1.7" stroke-linejoin="round"/>
+                <!-- 左腕＋弓 -->
+                <g class="arm-swing d2">
+                  <path d="M-25 58 Q-38 62 -39 74 L-36 90 Q-35 95 -30 93 L-23 90 Q-20 89 -20 84 L-21 66 Q-21 57 -25 58 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="-33" cy="92" r="6.3" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.6"/>
+                  <g>
+                    <path d="M-46 34 Q-62 78 -44 128" fill="none" stroke="#7d4f22" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M-46 34 Q-62 78 -44 128" fill="none" stroke="#c99a5b" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+                    <line x1="-46" y1="34" x2="-44" y2="128" stroke="#f3e2ac" stroke-width="1.8"/>
+                  </g>
+                </g>
+                <!-- 頭＋フード -->
+                <circle cx="-24" cy="28" r="4.8" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.5"/>
+                <circle cx="24" cy="28" r="4.8" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.5"/>
+                <ellipse cx="0" cy="29" rx="24" ry="23" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="2.2"/>
+                <path d="M-9 12 Q-4 22 -6 30 L-11 16 Z" fill="url(#hairBlond)" stroke="#a87c28" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M10 12 Q14 20 12 28 L7 15 Z" fill="url(#hairBlond)" stroke="#a87c28" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M-27 30 Q-30 -6 0 -10 Q30 -6 27 30 Q22 12 12 9 Q0 5 -12 9 Q-22 12 -27 30 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M0 -10 Q14 -16 22 -26 Q24 -12 16 -5 Q7 -8 0 -10 Z" fill="url(#greenGrad)" stroke="#12351d" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M-20 4 Q-10 -4 2 -4" fill="none" stroke="#a5dba8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+                <circle cx="0" cy="6" r="4" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.4"/>
+                <path d="M-15 27 Q-10.5 24.5 -6 27" fill="none" stroke="#3c5a1e" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M6 27 Q10.5 24.5 15 27" fill="none" stroke="#3c5a1e" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="-10" cy="33" rx="3" ry="4.4" fill="#22331a"/><ellipse cx="10" cy="33" rx="3" ry="4.4" fill="#22331a"/>
+                <circle cx="-8.9" cy="31.4" r="1.3" fill="#ffffff"/><circle cx="11.1" cy="31.4" r="1.3" fill="#ffffff"/>
+                <path d="M0 35 Q1.5 38 0 40" fill="none" stroke="#c07f45" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M-4.5 45.5 Q0 48.5 4.5 45.5" fill="none" stroke="#8a4a2a" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="-16.5" cy="41" rx="4.4" ry="2.6" fill="#f49a8a" opacity=".55"/><ellipse cx="16.5" cy="41" rx="4.4" ry="2.6" fill="#f49a8a" opacity=".55"/>
+              </g>
+            </g>
+
+            <!-- ===== 術師（紫＋杖ととんがり帽子） ===== -->
+            <g transform="translate(706,198)">
+              <ellipse class="shadow-pulse d3" cx="0" cy="152" rx="47" ry="9" fill="#1c0f04"/>
+              <g class="bob d3">
+                <!-- 脚（ローブの裾から） -->
+                <g class="leg leg-l d3">
+                  <path d="M-13 118 L-2 120 L-1 136 Q-1 141 -6 141 L-13 141 Q-17 141 -16.5 136 Z" fill="#3c2410" stroke="#241606" stroke-width="1.8" stroke-linejoin="round"/>
+                </g>
+                <g class="leg leg-r d3">
+                  <path d="M3 120 L14 118 L16.5 136 Q17 141 12 141 L6 141 Q1 141 1.5 136 Z" fill="#3c2410" stroke="#241606" stroke-width="1.8" stroke-linejoin="round"/>
+                </g>
+                <!-- 右腕＋杖 -->
+                <g class="arm-swing rev d3">
+                  <path d="M24 58 Q38 60 40 72 L38 88 Q37 93 32 91 L24 88 Q21 87 21 81 L21 64 Q21 57 24 58 Z" fill="url(#purpleGrad)" stroke="#2c1060" stroke-width="2" stroke-linejoin="round"/>
+                  <circle cx="33" cy="90" r="6.3" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.6"/>
+                  <g>
+                    <line x1="40" y1="140" x2="44" y2="26" stroke="#7d4f22" stroke-width="5.5" stroke-linecap="round"/>
+                    <line x1="41.5" y1="136" x2="44.5" y2="34" stroke="#c99a5b" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+                    <path d="M44 26 Q36 14 40 4 Q48 -4 54 4 Q58 14 50 24 Q47 28 44 26 Z" fill="none" stroke="url(#goldGrad)" stroke-width="3.4" stroke-linejoin="round"/>
+                    <circle class="orb-glow" cx="46" cy="12" r="16" fill="#7dd3fc" opacity=".5"/>
+                    <circle cx="46" cy="12" r="10.5" fill="url(#orbGrad)" stroke="#1d4ed8" stroke-width="2"/>
+                    <circle cx="42.5" cy="8" r="3.4" fill="#ffffff" opacity=".95"/>
+                    <path d="M62 22 L64 27 L69 29 L64 31 L62 36 L60 31 L55 29 L60 27 Z" fill="#ffe9a8"/>
+                    <path d="M28 2 L29.5 6 L34 7.5 L29.5 9 L28 13 L26.5 9 L22 7.5 L26.5 6 Z" fill="#ffe9a8" opacity=".9"/>
+                  </g>
+                </g>
+                <!-- 体（ローブ） -->
+                <path d="M-24 50 Q0 43 24 50 L34 122 Q34 129 26 129 L-26 129 Q-34 129 -34 122 Z" fill="url(#purpleGrad)" stroke="#2c1060" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M-22 54 Q-6 48 6 50 L12 126 L-24 126 Q-30 126 -30 119 Z" fill="#ffffff" opacity=".13"/>
+                <path d="M-11 47 L0 62 L11 47 L7 41 L0 50 L-7 41 Z" fill="#e9e2ff" stroke="#9a86d8" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M-34 112 Q0 120 34 112" fill="none" stroke="#ffd76a" stroke-width="3" opacity=".85"/>
+                <path d="M-30 103 Q0 110 30 103" fill="none" stroke="#2c1060" stroke-width="1.6" opacity=".4"/>
+                <rect x="-25" y="80" width="50" height="9" rx="3" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.7"/>
+                <circle cx="0" cy="84.5" r="5" fill="#38bdf8" stroke="#1d4ed8" stroke-width="1.6"/>
+                <circle cx="-1.6" cy="82.8" r="1.6" fill="#ffffff"/>
+                <path d="M-16 66 L-14.6 69.4 L-11 70 L-13.8 72.4 L-12.8 76 L-16 74 L-19.2 76 L-18.2 72.4 L-21 70 L-17.4 69.4 Z" fill="#ffd76a" opacity=".9"/>
+                <path d="M16 94 L17 96.8 L20 97.8 L17.6 99.8 L18.4 103 L16 101.2 L13.6 103 L14.4 99.8 L12 97.8 L15 96.8 Z" fill="#ffd76a" opacity=".75"/>
+                <!-- 左腕＋魔導書 -->
+                <g class="arm-swing d3">
+                  <path d="M-24 58 Q-37 61 -38 73 L-35 89 Q-34 94 -29 92 L-22 89 Q-19 88 -19 82 L-20 65 Q-20 57 -24 58 Z" fill="url(#purpleGrad)" stroke="#2c1060" stroke-width="2" stroke-linejoin="round"/>
+                  <g transform="rotate(-10 -36 100)">
+                    <rect x="-50" y="88" width="27" height="21" rx="2.5" fill="url(#redGrad)" stroke="#4d130d" stroke-width="2"/>
+                    <rect x="-47" y="91" width="21" height="15" rx="1.5" fill="none" stroke="#ffd76a" stroke-width="1.6"/>
+                    <path d="M-40 95 L-33 102 M-33 95 L-40 102" stroke="#ffd76a" stroke-width="1.5"/>
+                  </g>
+                  <circle cx="-31" cy="91" r="5.6" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.5"/>
+                </g>
+                <!-- 頭 -->
+                <circle cx="-24" cy="29" r="4.8" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.5"/>
+                <circle cx="24" cy="29" r="4.8" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="1.5"/>
+                <ellipse cx="0" cy="30" rx="24" ry="23" fill="url(#skinGrad)" stroke="#8a5a28" stroke-width="2.2"/>
+                <path d="M-23 20 Q-26 44 -21 52 L-14 52 Q-17 34 -15 20 Z" fill="url(#hairBlond)" stroke="#a87c28" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M23 20 Q26 44 21 52 L14 52 Q17 34 15 20 Z" fill="url(#hairBlond)" stroke="#a87c28" stroke-width="1.6" stroke-linejoin="round"/>
+                <!-- とんがり帽子 -->
+                <path d="M-31 16 Q0 4 31 16 Q33 21 26 22 L-26 22 Q-33 21 -31 16 Z" fill="url(#purpleGrad)" stroke="#2c1060" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M-19 13 Q-12 -22 8 -34 Q22 -41 30 -34 Q20 -30 16 -18 Q12 -4 13 11 Q0 6 -19 13 Z" fill="url(#purpleGrad)" stroke="#2c1060" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M-10 2 Q-4 -18 10 -27" fill="none" stroke="#e9e2ff" stroke-width="3.4" stroke-linecap="round" opacity=".65"/>
+                <path d="M-20 14.5 Q0 8 20 14.5 L20 19 Q0 13 -20 19 Z" fill="url(#goldGrad)" stroke="#7a5514" stroke-width="1.4"/>
+                <path d="M4 -20 L5.4 -15.8 L10 -15.4 L6.6 -12.6 L7.6 -8.4 L4 -10.8 L.4 -8.4 L1.4 -12.6 L-2 -15.4 L2.6 -15.8 Z" fill="#ffd76a" stroke="#b9822e" stroke-width=".8"/>
+                <path d="M-15 28 Q-10.5 25.5 -6 28" fill="none" stroke="#5b3a8a" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M6 28 Q10.5 25.5 15 28" fill="none" stroke="#5b3a8a" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cx="-10" cy="34" rx="3" ry="4.4" fill="#33204d"/><ellipse cx="10" cy="34" rx="3" ry="4.4" fill="#33204d"/>
+                <circle cx="-8.9" cy="32.4" r="1.3" fill="#ffffff"/><circle cx="11.1" cy="32.4" r="1.3" fill="#ffffff"/>
+                <path d="M0 36 Q1.5 39 0 41" fill="none" stroke="#c07f45" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M-4.5 46.5 Q0 49.5 4.5 46.5" fill="none" stroke="#8a4a2a" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="-16.5" cy="42" rx="4.4" ry="2.6" fill="#f49a8a" opacity=".55"/><ellipse cx="16.5" cy="42" rx="4.4" ry="2.6" fill="#f49a8a" opacity=".55"/>
+              </g>
+            </g>
+          </svg>
+
+          <!-- HUD -->
+          <div class="hud left"><span class="dot"></span>12日目<span class="sep">｜</span>昼</div>
+          <div class="hud right">所持金 3,000G<span class="sep">｜</span>名声 12</div>
+
+          <!-- 職業ラベル -->
+          <div class="char-label" style="left:138px"><span class="gem" style="background:#2f5aa8"></span><span class="plaque">剣士</span></div>
+          <div class="char-label" style="left:328px"><span class="gem" style="background:#aeb9c9"></span><span class="plaque">騎士</span></div>
+          <div class="char-label" style="left:518px"><span class="gem" style="background:#2f7d4a"></span><span class="plaque">弓手</span></div>
+          <div class="char-label" style="left:706px"><span class="gem" style="background:#7c3aed"></span><span class="plaque">術師</span></div>
+        </div>
+      </div>
+      <p class="rotate-hint">横向きにすると見本が大きく表示されます</p>
+    </div>
+
+    <script>
+      // 844×390 のステージを、比率を保ったまま画面に収める
+      (function () {
+        var scaler = document.getElementById('scaler');
+        var stage = document.getElementById('stage');
+        var W = 844, H = 390;
+        function fit() {
+          var cw = document.documentElement.clientWidth || window.innerWidth;
+          var ch = document.documentElement.clientHeight || window.innerHeight;
+          if (window.visualViewport) {
+            cw = Math.min(cw, window.visualViewport.width);
+            ch = Math.min(ch, window.visualViewport.height);
+          }
+          var availW = Math.min(cw - 20, 1100);
+          var availH = ch - 44;
+          var s = Math.min(availW / W, availH / H);
+          if (!(s > 0)) s = 1;
+          scaler.style.width = (W * s) + 'px';
+          scaler.style.height = (H * s) + 'px';
+          stage.style.transform = 'scale(' + s + ')';
+        }
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', fit);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+        fit();
+        setTimeout(fit, 60);
+        setTimeout(fit, 300);
+      })();
+    </script>
+  </body>
+</html>
