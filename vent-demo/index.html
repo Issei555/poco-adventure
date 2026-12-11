@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ヴェント町 歩けるデモ</title>
+<style>body{font-family:sans-serif;background:#101418;color:#e8eef2;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}</style>
+</head><body>
+<div id="msg">読み込み中です…</div>
+<script>
+const parts = ["part-00.txt", "part-01.txt", "part-02.txt", "part-03.txt", "part-04.txt", "part-05.txt", "part-06.txt"];
+(async () => {
+  try {
+    let html = '';
+    for (const p of parts) {
+      const r = await fetch(p);
+      if (!r.ok) throw new Error(p + ' ' + r.status);
+      html += await r.text();
+    }
+    const url = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+    location.replace(url);
+  } catch (e) {
+    document.getElementById('msg').textContent = '読み込みに失敗しました: ' + e.message;
+  }
+})();
+</script>
+</body></html>
